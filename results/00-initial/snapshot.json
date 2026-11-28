@@ -1,0 +1,99 @@
+{
+    "rls": {
+        "orders": {
+            "forced": false,
+            "enabled": false
+        },
+        "products": {
+            "forced": false,
+            "enabled": false
+        },
+        "customers": {
+            "forced": false,
+            "enabled": false
+        },
+        "order_items": {
+            "forced": false,
+            "enabled": true
+        }
+    },
+    "grants": [
+        {
+            "role": "anon",
+            "table": "customers",
+            "privilege": "DELETE"
+        },
+        {
+            "role": "anon",
+            "table": "customers",
+            "privilege": "INSERT"
+        },
+        {
+            "role": "anon",
+            "table": "customers",
+            "privilege": "SELECT"
+        },
+        {
+            "role": "anon",
+            "table": "customers",
+            "privilege": "UPDATE"
+        },
+        {
+            "role": "authenticated",
+            "table": "customers",
+            "privilege": "DELETE"
+        },
+        {
+            "role": "authenticated",
+            "table": "customers",
+            "privilege": "INSERT"
+        },
+        {
+            "role": "authenticated",
+            "table": "customers",
+            "privilege": "SELECT"
+        },
+        {
+            "role": "authenticated",
+            "table": "customers",
+            "privilege": "UPDATE"
+        },
+        {
+            "role": "anon",
+            "table": "order_items",
+            "privilege": "SELECT"
+        },
+        {
+            "role": "authenticated",
+            "table": "order_items",
+            "privilege": "SELECT"
+        },
+        {
+            "role": "anon",
+            "table": "products",
+            "privilege": "SELECT"
+        },
+        {
+            "role": "authenticated",
+            "table": "products",
+            "privilege": "SELECT"
+        }
+    ],
+    "policies": [
+        {
+            "cmd": "SELECT",
+            "name": "Enable read access for authenticated users",
+            "roles": [
+                "authenticated"
+            ],
+            "table": "order_items",
+            "using": "true",
+            "permissive": "PERMISSIVE",
+            "with_check": null
+        }
+    ],
+    "public_functions": [
+    ],
+    "other_public_objects": [
+    ]
+}

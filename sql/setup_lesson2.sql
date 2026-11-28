@@ -47,10 +47,12 @@ revoke all on public.customers, public.products, public.orders, public.order_ite
 
 -- products
 grant select on public.products to anon, authenticated;
+-- guardrails-ignore rls_disabled_in_public: intentional lesson starting state; products RLS is deliberately off
 alter table public.products disable row level security;
 
 -- customers
 grant select, insert, update, delete on public.customers to anon, authenticated;
+-- guardrails-ignore rls_disabled_in_public: intentional lesson starting state; customer exposure is the experiment fixture
 alter table public.customers disable row level security;
 
 -- orders
@@ -59,6 +61,7 @@ alter table public.orders disable row level security;
 -- order_items
 grant select on public.order_items to anon, authenticated;
 alter table public.order_items enable row level security;
+-- guardrails-ignore rls_policy_always_true: intentional lesson starting state; overbroad access is the experiment fixture
 create policy "Enable read access for authenticated users"
   on public.order_items for select to authenticated using (true);
 
