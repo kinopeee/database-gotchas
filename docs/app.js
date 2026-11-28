@@ -70,6 +70,7 @@
   }
 
   function discoverIndexes(indexes, now) {
+    indexes = indexes.filter(Boolean);
     const names = new Set(indexes.map((idx) => idx.indexname));
     if (!state.baselineIndexes) {
       state.baselineIndexes = names;
@@ -240,6 +241,7 @@
   }
 
   function renderIndexes(indexes, now) {
+    indexes = indexes.filter(Boolean);
     if (!indexes.length) {
       el.indexList.innerHTML = '<li class="empty-state">No indexes returned yet.</li>';
       return;
@@ -252,6 +254,7 @@
   }
 
   function renderStatements(statements) {
+    statements = statements.filter(Boolean);
     if (!statements.length) {
       el.statementList.innerHTML = '<li class="empty-state">pg_stat_statements has no demo queries yet.</li>';
       return;

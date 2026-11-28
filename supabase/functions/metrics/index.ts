@@ -143,8 +143,8 @@ Deno.serve(async (req) => {
       generatedAt: new Date().toISOString(),
       parameters: { customerId, orderId },
       queries: workload,
-      indexes,
-      statements,
+      indexes: Array.from(indexes).filter(Boolean),
+      statements: Array.from(statements).filter(Boolean),
     });
   } catch (error) {
     console.error(error);
