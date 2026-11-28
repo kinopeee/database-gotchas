@@ -34,8 +34,8 @@ node scripts/create_demo_users.mjs
 
 ```bash
 psql "$SUPABASE_DB_URL" \
-  -v alice_id=<alice uuid> \
-  -v bob_id=<bob uuid> \
+  -v alice_id="$ALICE_ID" \
+  -v bob_id="$BOB_ID" \
   -f sql/setup_lesson2.sql
 ```
 
