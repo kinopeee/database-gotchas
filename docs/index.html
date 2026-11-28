@@ -25,6 +25,19 @@
         <span>4 min · six-client pgbench workload</span>
       </div>
       <video controls preload="metadata" poster="./media/summary.png" src="./media/lesson1.mp4"></video>
+      <div class="walkthrough">
+        <h3>What happens in the recording</h3>
+        <ol>
+          <li><b>0–25 seconds:</b> the reset workload runs under six-client load. The dashboard shows high latency and timeouts because the four queries use sequential scans.</li>
+          <li><b>First index:</b> <code>orders_customer_created_idx</code> fixes the customer order-history scan; <code>pg_stat_statements</code> showed a 579.95 ms mean and the plan removed 499,993 rows by filter.</li>
+          <li><b>Second index:</b> <code>orders_pending_created_idx</code> fixes the recent pending-order scan and sort; the plan had removed 499,724 rows by filter.</li>
+          <li><b>Third index:</b> <code>customers_lower_email_idx</code> fixes the case-insensitive email lookup; the plan scanned all 100,000 customers because the predicate uses <code>lower(email)</code>.</li>
+          <li><b>Fourth index:</b> <code>order_items_order_id_idx</code> fixes the largest total-time statement; the plan removed 999,999 item rows to return only two rows for one order.</li>
+          <li><b>Final 25 seconds:</b> all four latency lines drop, errors stop, and the summary view shows the measured before/after medians.</li>
+        </ol>
+        <p>The linked report contains the complete before/after <code>EXPLAIN (ANALYZE, BUFFERS)</code> plans and the exact evidence for each index.</p>
+      </div>
+
     </section>
 
     <section class="results" aria-labelledby="results-title">

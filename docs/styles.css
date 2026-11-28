@@ -167,3 +167,17 @@ figcaption {
   .section-heading { display: block; }
   .section-heading span { display: block; margin-top: 5px; }
 }
+
+.walkthrough {
+  margin-top: 20px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.025);
+  color: #c4d4e8;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.walkthrough h3 { margin: 0 0 8px; font-size: 18px; }
+.walkthrough ol { margin: 0; padding-left: 24px; }
+.walkthrough li + li { margin-top: 7px; }
+.walkthrough p { margin: 12px 0 0; color: var(--muted); }
