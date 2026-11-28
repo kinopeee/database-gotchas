@@ -22,6 +22,25 @@ A public learning demo that shows how database evidence—not guesswork—turns 
 - `media/` — recorded fix video and screenshots.
 - `REPORT.md` — measurements, plans, index evidence, and index sizes.
 
+## Lesson 2 demo users
+
+Lesson 2 uses `alice@example.com` and `bob@example.com`. Create or recreate them only through the Supabase Auth Admin API; never insert into `auth.users` directly. Set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `DEMO_USER_PASSWORD`, then run:
+
+```bash
+node scripts/create_demo_users.mjs
+```
+
+The script deletes existing demo users with those addresses, recreates them with confirmed email, and prints their user ids. Use those ids when resetting the lesson state:
+
+```bash
+psql "$SUPABASE_DB_URL" \
+  -v alice_id=<alice uuid> \
+  -v bob_id=<bob uuid> \
+  -f sql/setup_lesson2.sql
+```
+
+`SUPABASE_SECRET_KEY` is a server-only service key. Never commit it or put it in browser code.
+
 ## Safety and limits
 
 This is a dedicated disposable demo project. The Edge Function is read-only and has a 3 second statement timeout. The browser stops polling after 5 minutes and only polls while its tab is visible. The database URL, database password, and Supabase access token must never be committed. Only the public anon key and function URL belong in `live-dashboard/config.js` when intentionally reproducing the live dashboard.
