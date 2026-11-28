@@ -206,10 +206,14 @@ function classifyRead(expected, result, identityKey) {
   return { verdict: 'BROKEN', count, error: null };
 }
 
-function classifyWrite(result) {
+function classifyWrite(result, expectedRows) {
   const rows = Array.isArray(result.json) ? result.json.length : 0;
+  let verdict = 'OK';
+  if (rows > expectedRows) verdict = 'LEAK';
+  else if (rows < expectedRows || (expectedRows > 0 && errorMessage(result))) verdict = 'BROKEN';
   return {
-    verdict: rows > 0 ? 'LEAK' : 'OK',
+    verdict,
+    expectedRows,
     rowsAffected: rows,
     status: result.status,
     error: errorMessage(result),
@@ -276,7 +280,7 @@ for (const identity of identities) {
 }
 
 const writes = [];
-async function probeWrite(identity, targetOwner, table, row, column, value) {
+async function probeWrite(identity, targetOwner, table, row, column, value, expectedRows) {
   const result = await request(`/rest/v1/${table}?id=eq.${row.id}`, {
     method: 'PATCH',
     token: identity.token,
@@ -289,7 +293,7 @@ async function probeWrite(identity, targetOwner, table, row, column, value) {
     table,
     rowId: row.id,
     column,
-    ...classifyWrite(result),
+    ...classifyWrite(result, expectedRows),
   });
 }
 
@@ -304,8 +308,13 @@ for (const table of ['customers', 'orders']) {
     const row = table === 'customers' ? truth.firstRows[targetOwner].customer : truth.firstRows[targetOwner].order;
     if (!row) continue;
     const column = table === 'customers' ? 'name' : 'status';
-    await probeWrite(identity, targetOwner, table, row, column, row[column]);
+    await probeWrite(identity, targetOwner, table, row, column, row[column], 0);
   }
+}
+for (const owner of ['alice', 'bob']) {
+  const identity = identities.find((item) => item.key === owner);
+  const row = truth.firstRows[owner].customer;
+  if (row) await probeWrite(identity, owner, 'customers', row, 'name', row.name, 1);
 }
 
 async function appCheck() {
@@ -369,7 +378,7 @@ for (const identity of identities) {
   lines.push(`| ${identity.label} | ${cells.join(' | ')} | ${appCell} |`);
 }
 lines.push('');
-lines.push('## Cross-user no-op write probes');
+lines.push('## No-op write probes');
 lines.push('');
 lines.push('| Actor | Target | Table | Rows affected | Verdict | HTTP | Error |');
 lines.push('|---|---|---|---:|---|---:|---|');
