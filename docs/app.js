@@ -235,6 +235,20 @@
       }
       ctx.stroke();
       ctx.shadowBlur = 0;
+
+      ctx.fillStyle = meta.color;
+      for (const [index, sample] of state.samples.entries()) {
+        const value = sample.values[name];
+        if (!value || !Number.isFinite(value.ms)) continue;
+        const previous = state.samples[index - 1];
+        const next = state.samples[index + 1];
+        const connected = (previous && sample.t - previous.t <= 5000) ||
+          (next && next.t - sample.t <= 5000);
+        if (connected) continue;
+        ctx.beginPath();
+        ctx.arc(xFor(sample.t), yFor(value.ms), 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     ctx.strokeStyle = "rgba(175,197,222,0.42)";
