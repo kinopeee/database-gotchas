@@ -27,10 +27,32 @@ const identities = [
 ];
 
 function sqlRows(query) {
-  const out = execFileSync('psql', [dbUrl, '-AtX', '-c', query], {
-    encoding: 'utf8',
-    maxBuffer: 10 * 1024 * 1024,
-  }).trim();
+  const connection = new URL(dbUrl);
+  const env = {
+    ...process.env,
+    PGHOST: connection.hostname,
+    PGPORT: connection.port || '5432',
+    PGUSER: decodeURIComponent(connection.username || 'postgres'),
+    PGPASSWORD: decodeURIComponent(connection.password || ''),
+    PGDATABASE: connection.pathname.replace(/^\//, '') || 'postgres',
+  };
+  const sslmode = connection.searchParams.get('sslmode');
+  if (sslmode) env.PGSSLMODE = sslmode;
+
+  let out;
+  try {
+    out = execFileSync('psql', ['-AtX', '-c', query], {
+      encoding: 'utf8',
+      env,
+      maxBuffer: 10 * 1024 * 1024,
+    }).trim();
+  } catch (error) {
+    let message = `${error.stderr || ''}\n${error.message || error}`;
+    for (const secret of [dbUrl, connection.password, env.PGPASSWORD].filter(Boolean)) {
+      message = message.split(secret).join('<redacted>');
+    }
+    throw new Error(`psql truth query failed: ${message.trim()}`);
+  }
   return out ? out.split('\n').map((line) => line.split('|')) : [];
 }
 
