@@ -1,8 +1,47 @@
 {
-  "generatedAt": null,
-  "queries": [],
+  "generatedAt": "2026-11-28T12:01:35.261843+00:00",
+  "queries": [
+    {
+      "key": "order_history",
+      "label": "order history",
+      "beforeMedianMs": 49.037,
+      "afterMedianMs": 0.06,
+      "speedup": 817.2833333333333,
+      "indexUsed": "orders_customer_created_idx"
+    },
+    {
+      "key": "order_items",
+      "label": "order items",
+      "beforeMedianMs": 660.398,
+      "afterMedianMs": 0.062,
+      "speedup": 10651.580645161292,
+      "indexUsed": "order_items_order_id_idx"
+    },
+    {
+      "key": "email_lookup",
+      "label": "email lookup",
+      "beforeMedianMs": 67.758,
+      "afterMedianMs": 0.049,
+      "speedup": 1382.816326530612,
+      "indexUsed": "customers_lower_email_idx"
+    },
+    {
+      "key": "pending_orders",
+      "label": "pending orders",
+      "beforeMedianMs": 82.59,
+      "afterMedianMs": 0.124,
+      "speedup": 666.0483870967743,
+      "indexUsed": "orders_pending_created_idx"
+    }
+  ],
   "pgbench": {
-    "before": null,
-    "after": null
+    "before": {
+      "latencyMs": 7378.216,
+      "tps": 0.813205
+    },
+    "after": {
+      "latencyMs": 419.769,
+      "tps": 14.293583
+    }
   }
 }
