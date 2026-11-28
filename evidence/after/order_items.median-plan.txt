@@ -1,0 +1,16 @@
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=0.71..12.38 rows=3 width=35) (actual time=0.023..0.031 rows=2 loops=1)
+   Buffers: shared hit=11
+   ->  Index Scan using order_items_order_id_idx on order_items oi  (cost=0.43..4.88 rows=3 width=18) (actual time=0.013..0.015 rows=2 loops=1)
+         Index Cond: (order_id = 123456)
+         Buffers: shared hit=5
+   ->  Index Scan using products_pkey on products p  (cost=0.28..2.50 rows=1 width=25) (actual time=0.005..0.005 rows=1 loops=2)
+         Index Cond: (id = oi.product_id)
+         Buffers: shared hit=6
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.204 ms
+ Execution Time: 0.062 ms
+(12 rows)
+

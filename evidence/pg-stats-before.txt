@@ -1,0 +1,18 @@
+Top demo statements by total_exec_time
+       queryid        |                                                                     query                                                                      | calls | total_exec_time_ms | mean_exec_time_ms | rows 
+----------------------+------------------------------------------------------------------------------------------------------------------------------------------------+-------+--------------------+-------------------+------
+ -4100014147915497347 | SELECT oi.product_id, p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON p.id = oi.product_id WHERE oi.order_id = $1    |    48 |          174829.80 |           3642.29 |   99
+ -3092555411212815895 | SELECT id, customer_id, total, created_at FROM orders WHERE status = $1 AND created_at > now() - interval $2 ORDER BY created_at DESC LIMIT $3 |    48 |          106770.88 |           2224.39 | 2400
+  -913794859367680878 | SELECT id, status, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT $2                                      |    48 |           27837.79 |            579.95 |  443
+  6509628546235999375 | SELECT id, name FROM customers WHERE lower(email) = lower($1 || $2 || $3)                                                                      |    48 |           15262.05 |            317.96 |   48
+(4 rows)
+
+Index sizes on demo tables
+  tablename  |    indexname     | index_size | index_size_bytes 
+-------------+------------------+------------+------------------
+ customers   | customers_pkey   | 2208 kB    |          2260992
+ order_items | order_items_pkey | 43 MB      |         44941312
+ orders      | orders_pkey      | 21 MB      |         22487040
+ products    | products_pkey    | 128 kB     |           131072
+(4 rows)
+

@@ -1,0 +1,6 @@
+\set cid random(1, 100000)
+\set oid random(1, 1000000)
+SELECT id, status, total, created_at FROM orders WHERE customer_id = :cid ORDER BY created_at DESC LIMIT 20;
+SELECT oi.product_id, p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON p.id = oi.product_id WHERE oi.order_id = :oid;
+SELECT id, name FROM customers WHERE lower(email) = lower('User' || :cid || '@example.com');
+SELECT id, customer_id, total, created_at FROM orders WHERE status = 'pending' AND created_at > now() - interval '30 days' ORDER BY created_at DESC LIMIT 50;

@@ -1,0 +1,10 @@
+{
+  "name": "devin-dba-lesson1",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Evidence-backed Supabase index tuning demo",
+  "devDependencies": {
+    "playwright-core": "1.49.1",
+    "postgres": "3.4.5"
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+.denode/
+.DS_Store
+*.log
+supabase/.temp/
+__pycache__/
+*.pyc

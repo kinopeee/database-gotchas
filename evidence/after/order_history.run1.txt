@@ -1,0 +1,11 @@
+                                                                  QUERY PLAN                                                                   
+-----------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..13.82 rows=11 width=31) (actual time=2.056..14.935 rows=14 loops=1)
+   Buffers: shared hit=13 read=4
+   ->  Index Scan using orders_customer_created_idx on orders  (cost=0.42..13.82 rows=11 width=31) (actual time=2.055..14.929 rows=14 loops=1)
+         Index Cond: (customer_id = 12345)
+         Buffers: shared hit=13 read=4
+ Planning Time: 0.124 ms
+ Execution Time: 15.671 ms
+(7 rows)
+

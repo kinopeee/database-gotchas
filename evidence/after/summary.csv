@@ -1,0 +1,5 @@
+key,label,median_ms,runs_ms
+order_history,order history,0.060,"15.671,0.060,0.059,0.062,0.059"
+order_items,order items,0.062,"2.824,0.062,0.062,0.060,0.059"
+email_lookup,email lookup,0.049,"0.164,0.049,0.045,0.045,0.056"
+pending_orders,pending orders,0.124,"0.179,0.157,0.120,0.123,0.124"

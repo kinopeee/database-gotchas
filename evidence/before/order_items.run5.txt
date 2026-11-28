@@ -1,0 +1,21 @@
+                                                              QUERY PLAN                                                               
+---------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.28..32378.18 rows=3 width=35) (actual time=92.822..147.124 rows=2 loops=1)
+   Workers Planned: 1
+   Workers Launched: 1
+   Buffers: shared hit=16423 read=250
+   ->  Nested Loop  (cost=0.28..31377.88 rows=2 width=35) (actual time=94.299..113.102 rows=1 loops=2)
+         Buffers: shared hit=16423 read=250
+         ->  Parallel Seq Scan on order_items oi  (cost=0.00..31372.88 rows=2 width=18) (actual time=94.282..113.074 rows=1 loops=2)
+               Filter: (order_id = 123456)
+               Rows Removed by Filter: 999999
+               Buffers: shared hit=16417 read=250
+         ->  Index Scan using products_pkey on products p  (cost=0.28..2.50 rows=1 width=25) (actual time=0.016..0.017 rows=1 loops=2)
+               Index Cond: (id = oi.product_id)
+               Buffers: shared hit=6
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.192 ms
+ Execution Time: 147.165 ms
+(17 rows)
+

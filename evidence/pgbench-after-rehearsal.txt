@@ -1,0 +1,11 @@
+pgbench (14.24 (Ubuntu 14.24-0ubuntu0.22.04.1), server 17.12)
+transaction type: sql/workload.pgbench
+scaling factor: 1
+query mode: simple
+number of clients: 6
+number of threads: 1
+duration: 60 s
+number of transactions actually processed: 809
+latency average = 419.769 ms
+initial connection time = 3712.279 ms
+tps = 14.293583 (without initial connection time)

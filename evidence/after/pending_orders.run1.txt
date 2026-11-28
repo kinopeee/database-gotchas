@@ -1,0 +1,11 @@
+                                                                  QUERY PLAN                                                                   
+-----------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..54.75 rows=50 width=30) (actual time=0.030..0.150 rows=50 loops=1)
+   Buffers: shared hit=52
+   ->  Index Scan using orders_pending_created_idx on orders  (cost=0.29..635.29 rows=583 width=30) (actual time=0.029..0.143 rows=50 loops=1)
+         Index Cond: (created_at > (now() - '30 days'::interval))
+         Buffers: shared hit=52
+ Planning Time: 0.135 ms
+ Execution Time: 0.179 ms
+(7 rows)
+
