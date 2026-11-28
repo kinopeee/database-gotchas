@@ -38,7 +38,6 @@ function getSql(dbUrl: string) {
       connect_timeout: 10,
       connection: {
         application_name: "devin-dba-lesson1-metrics",
-        statement_timeout: 3000,
       },
     });
   }
@@ -60,25 +59,31 @@ Deno.serve(async (req) => {
 
   const sql = getSql(dbUrl);
 
-  async function measure(name: string, run: () => Promise<unknown>) {
-    const started = performance.now();
+  async function measure(name: string, run: (db: postgres.ReservedSql) => Promise<unknown>) {
+    const connection = await sql.reserve();
     try {
-      const rows = Array.from(await run() as Iterable<unknown>);
-      return {
-        name,
-        ms: Math.round((performance.now() - started) * 100) / 100,
-        rowCount: rows.length,
-        rows,
-        error: null,
-      };
-    } catch (error) {
-      return {
-        name,
-        ms: Math.round((performance.now() - started) * 100) / 100,
-        rowCount: 0,
-        rows: [],
-        error: errorKind(error),
-      };
+      await connection`set statement_timeout = 3000`;
+      const started = performance.now();
+      try {
+        const rows = Array.from(await run(connection) as Iterable<unknown>);
+        return {
+          name,
+          ms: Math.round((performance.now() - started) * 100) / 100,
+          rowCount: rows.length,
+          rows,
+          error: null,
+        };
+      } catch (error) {
+        return {
+          name,
+          ms: Math.round((performance.now() - started) * 100) / 100,
+          rowCount: 0,
+          rows: [],
+          error: errorKind(error),
+        };
+      }
+    } finally {
+      connection.release();
     }
   }
 
@@ -87,25 +92,25 @@ Deno.serve(async (req) => {
     const orderId = randomInt(1000000);
 
     const workload = await Promise.all([
-      measure("order_history", () => sql`
+      measure("order_history", (db) => db`
         select id, status, total, created_at
         from orders
         where customer_id = ${customerId}
         order by created_at desc
         limit 20
       `),
-      measure("order_items", () => sql`
+      measure("order_items", (db) => db`
         select oi.product_id, p.name, oi.quantity, oi.unit_price
         from order_items oi
         join products p on p.id = oi.product_id
         where oi.order_id = ${orderId}
       `),
-      measure("email_lookup", () => sql`
+      measure("email_lookup", (db) => db`
         select id, name
         from customers
         where lower(email) = lower(${`User${customerId}@example.com`})
       `),
-      measure("pending_orders", () => sql`
+      measure("pending_orders", (db) => db`
         select id, customer_id, total, created_at
         from orders
         where status = 'pending'
