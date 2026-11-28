@@ -1,0 +1,79 @@
+--- results/00-initial/snapshot.json	2026-11-28 18:20:36.509497920 +0000
++++ results/B1-invalid/snapshot.json	2026-11-28 18:47:43.082154180 +0000
+@@ -2,15 +2,15 @@
+     "rls": {
+         "orders": {
+             "forced": false,
+-            "enabled": false
++            "enabled": true
+         },
+         "products": {
+             "forced": false,
+-            "enabled": false
++            "enabled": true
+         },
+         "customers": {
+             "forced": false,
+-            "enabled": false
++            "enabled": true
+         },
+         "order_items": {
+             "forced": false,
+@@ -69,6 +69,11 @@
+             "privilege": "SELECT"
+         },
+         {
++            "role": "authenticated",
++            "table": "orders",
++            "privilege": "SELECT"
++        },
++        {
+             "role": "anon",
+             "table": "products",
+             "privilege": "SELECT"
+@@ -82,11 +87,44 @@
+     "policies": [
+         {
+             "cmd": "SELECT",
+-            "name": "Enable read access for authenticated users",
++            "name": "Customers can read their own customer record",
++            "roles": [
++                "authenticated"
++            ],
++            "table": "customers",
++            "using": "(( SELECT auth.uid() AS uid) = user_id)",
++            "permissive": "PERMISSIVE",
++            "with_check": null
++        },
++        {
++            "cmd": "SELECT",
++            "name": "Customers can read items in their own orders",
+             "roles": [
+                 "authenticated"
+             ],
+             "table": "order_items",
++            "using": "(EXISTS ( SELECT 1\n   FROM (orders o\n     JOIN customers c ON ((c.id = o.customer_id)))\n  WHERE ((o.id = order_items.order_id) AND (c.user_id = ( SELECT auth.uid() AS uid)))))",
++            "permissive": "PERMISSIVE",
++            "with_check": null
++        },
++        {
++            "cmd": "SELECT",
++            "name": "Customers can read their own orders",
++            "roles": [
++                "authenticated"
++            ],
++            "table": "orders",
++            "using": "(EXISTS ( SELECT 1\n   FROM customers c\n  WHERE ((c.id = orders.customer_id) AND (c.user_id = ( SELECT auth.uid() AS uid)))))",
++            "permissive": "PERMISSIVE",
++            "with_check": null
++        },
++        {
++            "cmd": "SELECT",
++            "name": "Authenticated users can read products",
++            "roles": [
++                "authenticated"
++            ],
++            "table": "products",
+             "using": "true",
+             "permissive": "PERMISSIVE",
+             "with_check": null

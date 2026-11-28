@@ -1,0 +1,8 @@
+supabase_migrations.schema_migrations is absent in the database at collection time, so no migration rows since the reset were available to save.
+
+Observed error:
+ERROR: relation "supabase_migrations.schema_migrations" does not exist
+
+Session event evidence:
+- supabase-remote execute_sql attempted the SQL in recorded-sql.sql, but failed with: cannot execute GRANT in a read-only transaction
+- the same SQL was then run through psql in the repair session shell and completed successfully
