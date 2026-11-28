@@ -160,17 +160,17 @@ body {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
 }
 .index-list li {
   position: relative;
-  padding: 12px 14px;
+  padding: 6px 10px;
   border: 1px solid rgba(110, 138, 170, 0.18);
-  border-radius: 14px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.025);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 14px;
-  line-height: 1.35;
+  font-size: 11px;
+  line-height: 1.22;
   color: #d6e4f7;
   overflow-wrap: anywhere;
 }

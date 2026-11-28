@@ -71,7 +71,7 @@ supabase secrets set SUPABASE_DB_URL="$SUPABASE_DB_URL" --remote="$SUPABASE_PROJ
 
 ```js
 window.DEVIN_DBA_CONFIG = {
-  functionUrl: "https://<project-ref>.supabase.co/functions/v1/metrics",
+  functionUrl: "https://<project-ref>.supabase.co/functions/v1/metrics?forceFunctionRegion=<database-region>",
   anonKey: "<anon public key>"
 };
 ```
