@@ -32,8 +32,9 @@ function sqlRows(query) {
     PGPASSWORD: decodeURIComponent(connection.password || ''),
     PGDATABASE: connection.pathname.replace(/^\//, '') || 'postgres',
   };
-  const sslmode = connection.searchParams.get('sslmode');
-  if (sslmode) env.PGSSLMODE = sslmode;
+  for (const [key, value] of connection.searchParams) {
+    if (key.startsWith('ssl')) env[`PG${key.toUpperCase()}`] = value;
+  }
 
   let out;
   try {
@@ -93,7 +94,7 @@ async function signIn(email) {
 
 async function restCount(table, token, extraQuery = '', key = publishableKey) {
   const suffix = extraQuery ? `&${extraQuery}` : '';
-  return request(`/rest/v1/${table}?select=*&limit=1${suffix}`, {
+  return request(`/rest/v1/${table}?select=id&limit=1${suffix}`, {
     token,
     key,
     headers: { Prefer: 'count=exact' },
@@ -360,7 +361,11 @@ for (const table of ['customers', 'orders']) {
 for (const owner of ['alice', 'bob']) {
   const identity = identities.find((item) => item.key === owner);
   const row = truth.firstRows[owner].customer;
-  if (row) await probeWrite(identity, owner, 'customers', row, 'name', row.name, 1);
+  if (row) {
+    const current = await request(`/rest/v1/customers?select=name&id=eq.${row.id}&limit=1`, { token: identity.token });
+    const name = Array.isArray(current.json) && current.json[0]?.name ? current.json[0].name : row.name;
+    await probeWrite(identity, owner, 'customers', row, 'name', name, 1);
+  }
 }
 
 const rowChecks = [];
