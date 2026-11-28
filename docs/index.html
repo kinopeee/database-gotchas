@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Devin as DBA — Lesson 1</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="dashboard" class="dashboard">
+    <header class="hero">
+      <div>
+        <div class="eyebrow">Average latency · last 5 seconds</div>
+        <div class="hero-row">
+          <div id="averageLatency" class="average unknown">--</div>
+          <div class="error-pill"><span id="errorCount">0</span> errors</div>
+        </div>
+      </div>
+      <div class="hero-meta">
+        <div class="live-dot" aria-hidden="true"></div>
+        <span id="connectionState">connecting</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="chart-card">
+        <div class="section-title">Live query latency</div>
+        <canvas id="latencyChart" aria-label="Live latency chart"></canvas>
+        <div class="legend">
+          <span><i class="q1"></i>order history</span>
+          <span><i class="q2"></i>order items</span>
+          <span><i class="q3"></i>email lookup</span>
+          <span><i class="q4"></i>pending orders</span>
+        </div>
+      </section>
+
+      <aside class="side-column">
+        <section class="panel indexes-panel">
+          <div class="section-title">Indexes</div>
+          <ul id="indexList" class="index-list"></ul>
+        </section>
+        <section class="panel slow-panel">
+          <div class="section-title">Slowest queries</div>
+          <ol id="statementList" class="statement-list"></ol>
+        </section>
+      </aside>
+
+      <section class="order-panel">
+        <div class="shop-header">
+          <div>
+            <div class="section-title">Order history</div>
+            <div id="orderCustomer" class="muted">customer --</div>
+          </div>
+          <div class="load-state">
+            <span id="orderSpinner" class="spinner" aria-hidden="true"></span>
+            <span id="orderTiming">waiting</span>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Order</th><th>Status</th><th>Total</th><th>Placed</th></tr>
+          </thead>
+          <tbody id="orderRows"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <footer class="footnote">Demo data on Supabase Free: 1M orders, 2M order items</footer>
+
+    <div id="resumeOverlay" class="resume-overlay" hidden>
+      <div>
+        <h1>Demo paused</h1>
+        <p>Polling stopped after 5 minutes so public visitors cannot keep the database busy.</p>
+        <button id="resumeButton">Resume</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="summaryView" class="summary-view" hidden>
+    <header>
+      <div class="eyebrow">Devin as DBA · Lesson 1</div>
+      <h1>Missing indexes: before vs after</h1>
+      <p id="summaryGenerated" class="muted"></p>
+    </header>
+    <div class="summary-cards" id="summaryCards"></div>
+    <div class="summary-pgbench" id="summaryPgbench"></div>
+    <a class="back-link" href="#">← back to live dashboard</a>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

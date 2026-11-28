@@ -1,0 +1,4 @@
+project_id = "devin-dba-lesson1"
+
+[functions.metrics]
+verify_jwt = false
