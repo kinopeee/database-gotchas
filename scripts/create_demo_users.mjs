@@ -50,5 +50,5 @@ for (const email of ['alice@example.com', 'bob@example.com']) {
   const user = result?.user || result;
   if (!user?.id) throw new Error(`Admin API did not return a user id for ${email}`);
   created[email] = user.id;
-  console.log(`${email} ${user.id}`);
+  console.log(`${email.startsWith('alice@') ? 'ALICE_ID' : 'BOB_ID'}=${user.id}`);
 }

@@ -27,10 +27,10 @@ A public learning demo that shows how database evidence—not guesswork—turns 
 Lesson 2 uses `alice@example.com` and `bob@example.com`. Create or recreate them only through the Supabase Auth Admin API; never insert into `auth.users` directly. Set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `DEMO_USER_PASSWORD`, then run:
 
 ```bash
-node scripts/create_demo_users.mjs
+source <(node scripts/create_demo_users.mjs)
 ```
 
-The script deletes existing demo users with those addresses, recreates them with confirmed email, and prints their user ids. Use those ids when resetting the lesson state:
+The script deletes existing demo users with those addresses, recreates them with confirmed email, and prints shell assignments for their user ids. Use those assignments when resetting the lesson state:
 
 ```bash
 psql "$SUPABASE_DB_URL" \
