@@ -53,7 +53,7 @@ function runPsql(statement, logFile) {
 }
 
 function extractIndexStatements(sql) {
-  return sql.match(/create\s+index\s+concurrently[\s\S]*?;/gi) || [];
+  return sql.match(/^\s*create\s+index\s+concurrently\b[\s\S]*?;/gim) || [];
 }
 
 async function main() {
