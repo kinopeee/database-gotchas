@@ -21,6 +21,40 @@ This report records the evidence-based index fix for the dedicated demo project.
 
 Raw output: [`evidence/pgbench-before.txt`](evidence/pgbench-before.txt), [`evidence/pgbench-after-rehearsal.txt`](evidence/pgbench-after-rehearsal.txt).
 
+## Latency layers: query execution, Postgres under load, and end-to-end latency
+
+The Supabase project region is `ap-northeast-1` (Tokyo), reported by the Management API. `pgbench` ran on the same Devin VM used for the original measurement; its public egress IP geolocates to Portland, Oregon, US (`AS22348 Cognition AI, Inc.`). This geographic gap matters because every client statement crosses the network to the Supabase pooler.
+
+A network probe ran `SELECT 1` twenty times in one psql session with `\timing on`. The median was **100.952 ms** (min 100.563 ms, max 101.970 ms). Raw output: [`evidence/network-roundtrip.txt`](evidence/network-roundtrip.txt).
+
+### Layer 1 — query execution time
+
+These are the median execution times from five `EXPLAIN (ANALYZE, BUFFERS)` runs per query, already shown in the results table above. They measure single executions, not a concurrent client workload.
+
+### Layer 2 — time inside Postgres under load
+
+These are `pg_stat_statements.mean_exec_time` values for the normalized workload statements during the 60-second, six-client runs. They are time spent inside Postgres and exclude the client/network path.
+
+| Query | Before mean | After mean | Evidence |
+|---|---:|---:|---|
+| order history | 579.95 ms | 8.42 ms | 48 calls before; 809 calls after |
+| order items | 3,642.29 ms | 2.56 ms | 48 calls before; 809 calls after |
+| email lookup | 317.96 ms | 0.66 ms | 48 calls before; 809 calls after |
+| pending orders | 2,224.39 ms | 0.46 ms | 48 calls before; 809 calls after |
+
+Sources: [`evidence/pg-stats-before.txt`](evidence/pg-stats-before.txt), [`evidence/pg-stats-after-rehearsal.txt`](evidence/pg-stats-after-rehearsal.txt). The after-run counts match the 809 transactions in the after `pgbench` run. `pg-stats-after-final.txt` is not used for this table because it includes later recording traffic and additional non-pgbench statement shapes.
+
+### Layer 3 — end-to-end pgbench latency
+
+| Run | Latency average | TPS | Network estimate |
+|---|---:|---:|---:|
+| Before indexes | 7,378.216 ms | 0.813205 | 403.808 ms ≈ 5.47% |
+| After indexes | 419.769 ms | 14.293583 | 403.808 ms ≈ 96.20% |
+
+Each workload transaction issues four SELECT statements sequentially. Multiplying the single-statement round trip by four gives **4 × 100.952 = 403.808 ms** as a simple network-floor estimate per transaction. This is an estimate, not a direct measurement of four separate round trips inside `pgbench`.
+
+The layers are close but do not reconcile exactly. The sum of the four pg_stat means is 6,764.59 ms before and 12.10 ms after. Adding the 403.808 ms network estimate gives 7,168.398 ms before and 415.908 ms after, leaving **209.818 ms** unexplained before and **3.861 ms** after. Possible causes are client scheduling, protocol handling, queueing, and aggregation mismatch: pg_stat reports mean statement execution time, while pgbench reports mean transaction latency. These measurements are intentionally shown as separate layers rather than adjusted to force agreement.
+
 ## Added index size
 
 | Index | Size |
