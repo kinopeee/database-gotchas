@@ -13,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
 
-const playwrightPath = process.env.PLAYWRIGHT_CORE || '/tmp/devin-dba-ui-test/node_modules/playwright-core';
+const playwrightPath = process.env.PLAYWRIGHT_CORE || 'playwright-core';
 const { chromium } = require(playwrightPath);
 
 const pageUrl = process.env.PAGE_URL;
