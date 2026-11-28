@@ -100,4 +100,14 @@ Apply the migration in `supabase/migrations/`, repeat the measurements, and comp
 
 ### Re-recording
 
-`scripts/record_fix.js` drives the original live dashboard, not the static Pages home. Serve `live-dashboard/` separately (for example `python3 -m http.server -d live-dashboard 8088`) and pass that URL as `PAGE_URL`. The static production URL will not work because it intentionally has no live `connectionState` or polling UI.
+`scripts/record_fix.js` drives the original live dashboard, not the static Pages home. It does not reset indexes or start the load itself. Serve `live-dashboard/` separately, reset the database, start a long-running workload, then pass the local dashboard URL as `PAGE_URL`:
+
+```bash
+python3 -m http.server -d live-dashboard 8088 &
+psql "$SUPABASE_DB_URL" -f sql/reset_indexes.sql
+pgbench "$SUPABASE_DB_URL" -n -f sql/workload.pgbench -T 300 -c 6 &
+sleep 30
+PAGE_URL=http://127.0.0.1:8088/ SUPABASE_DB_URL="$SUPABASE_DB_URL" MIGRATION_PATH=supabase/migrations/20261128115830_add_indexes.sql node scripts/record_fix.js
+```
+
+The static production URL will not work because it intentionally has no live `connectionState` or polling UI.

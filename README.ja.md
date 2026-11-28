@@ -98,4 +98,14 @@ pgbench "$SUPABASE_DB_URL" -n -f sql/workload.pgbench -T 60 -c 6
 
 ### 再録画
 
-`scripts/record_fix.js` は静的なPages homeではなく、元のライブダッシュボードを操作します。`live-dashboard/` を別途serveし（例: `python3 -m http.server -d live-dashboard 8088`）、そのURLを `PAGE_URL` に渡してください。本番の静的URLには `connectionState` やポーリングUIがないため使えません。`media/before.png`、`media/after.png`、`media/summary.png` は低速状態、改善後、比較画面のスクリーンショットです。
+`scripts/record_fix.js` は静的なPages homeではなく、元のライブダッシュボードを操作します。index reset や負荷開始は自動で行いません。`live-dashboard/` を別途serveし、DBをresetして長時間の負荷を開始してから、そのローカルURLを `PAGE_URL` に渡してください:
+
+```bash
+python3 -m http.server -d live-dashboard 8088 &
+psql "$SUPABASE_DB_URL" -f sql/reset_indexes.sql
+pgbench "$SUPABASE_DB_URL" -n -f sql/workload.pgbench -T 300 -c 6 &
+sleep 30
+PAGE_URL=http://127.0.0.1:8088/ SUPABASE_DB_URL="$SUPABASE_DB_URL" MIGRATION_PATH=supabase/migrations/20261128115830_add_indexes.sql node scripts/record_fix.js
+```
+
+本番の静的URLには `connectionState` やポーリングUIがないため使えません。`media/before.png`、`media/after.png`、`media/summary.png` は低速状態、改善後、比較画面のスクリーンショットです。
