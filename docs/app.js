@@ -218,7 +218,10 @@
       ctx.shadowBlur = 5;
       ctx.beginPath();
       let started = false;
+      let previousTime = null;
       for (const sample of state.samples) {
+        if (previousTime != null && sample.t - previousTime > 5000) started = false;
+        previousTime = sample.t;
         const value = sample.values[name];
         if (!value || !Number.isFinite(value.ms)) continue;
         const x = xFor(sample.t);
