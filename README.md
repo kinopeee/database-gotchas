@@ -73,7 +73,7 @@ Edit `docs/config.js`:
 
 ```js
 window.DEVIN_DBA_CONFIG = {
-  functionUrl: "https://<project-ref>.functions.supabase.co/functions/v1/metrics",
+  functionUrl: "https://<project-ref>.supabase.co/functions/v1/metrics",
   anonKey: "<anon public key>"
 };
 ```
