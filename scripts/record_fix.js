@@ -112,7 +112,7 @@ async function main() {
       '-y', '-i', rawVideo,
       '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
       output,
-    ]);
+    ], { stdio: 'ignore' });
     ffmpeg.on('error', reject);
     ffmpeg.on('close', (code) => code === 0 ? resolve() : reject(new Error(`ffmpeg exited with ${code}`)));
   });
