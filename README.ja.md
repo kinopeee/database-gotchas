@@ -94,7 +94,7 @@ pgbench "$SUPABASE_DB_URL" -n -f sql/workload.pgbench -T 60 -c 6
 
 ## 動画
 
-`media/lesson1.mp4` は全編、`media/lesson1-60s.mp4` はX共有用の59.760秒版です。全編は6クライアントの `pgbench` 負荷をかけた状態でインデックスを追加する様子を記録したものです。公開GitHub Pagesではデータベースへポーリングせず、これらの動画を埋め込み表示します。
+`media/lesson1.mp4` は全編、`media/lesson1-60s.mp4` はX共有用の59.760秒版、`media/lesson1-60s-ja.mp4` は日本語テロップ付き版です。日本語の静的ページは `/ja/` に公開されます。全編は6クライアントの `pgbench` 負荷をかけた状態でインデックスを追加する様子を記録したものです。公開GitHub Pagesではデータベースへポーリングせず、これらの動画を埋め込み表示します。
 
 ### 再録画
 

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Devin as DBA — Lesson 1: インデックス不足</title>
+  <meta name="description" content="Supabase Postgresの遅いクエリをpg_stat_statementsとEXPLAINで診断し、証拠ベースのindexで直す静的動画教材です。">
+  <meta property="og:title" content="Devin as DBA — Lesson 1: インデックス不足">
+  <meta property="og:description" content="証拠ベースのindexで、最も遅いクエリの負荷時平均を3,642.29 msから2.56 msへ。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kinopeee.github.io/devin-dba-lesson1/ja/">
+  <meta property="og:image" content="https://kinopeee.github.io/devin-dba-lesson1/media/social-ja.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Devin as DBA — Lesson 1: インデックス不足">
+  <meta name="twitter:description" content="日本語テロップ付き60秒動画と、EXPLAIN/pgbenchの3層レイテンシ evidence。">
+  <meta name="twitter:image" content="https://kinopeee.github.io/devin-dba-lesson1/media/social-ja.png">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div class="eyebrow">Devin as DBA · Lesson 1</div>
+      <h1>インデックス不足: before vs after</h1>
+      <p>
+        Supabase Postgresの4つの遅いクエリを <code>pg_stat_statements</code> と
+        <code>EXPLAIN (ANALYZE, BUFFERS)</code> で診断し、証拠にもとづくindexで直す静的な動画教材です。
+        このページはデータベースへ一切リクエストしません。
+      </p>
+      <p class="language-switch"><a href="../" hreflang="en" lang="en">English page</a></p>
+    </header>
+
+    <section class="video-panel" aria-labelledby="video-title">
+      <div class="section-heading">
+        <h2 id="video-title">負荷下でindexを追加した記録</h2>
+        <span>6クライアントpgbench · このページからのlive requestなし</span>
+      </div>
+      <div class="video-grid">
+        <article class="video-card">
+          <div class="video-label"><h3>日本語テロップ付き60秒版</h3><span>59.760秒 · 1920×1080 · H.264</span></div>
+          <video controls preload="metadata" poster="../media/after.png" src="../media/lesson1-60s-ja.mp4"></video>
+        </article>
+        <article class="video-card">
+          <div class="video-label"><h3>全編（英語UI）</h3><span>235.280秒 · 元の証拠録画</span></div>
+          <video controls preload="metadata" poster="../media/after.png" src="../media/lesson1.mp4"></video>
+        </article>
+      </div>
+      <div class="walkthrough">
+        <h3>全編で起きていること</h3>
+        <ol>
+          <li><b>0〜25秒:</b> indexを外した状態で6クライアント負荷をかけ、4つのクエリがsequential scanで遅延・timeoutします。</li>
+          <li><b>1つ目:</b> <code>orders_customer_created_idx</code> がcustomer別order historyを改善します。負荷時の平均は579.95 msで、median planではparallel scanが1 loopあたり499,993行をfilterで捨てていました（<code>loops=2</code>）。</li>
+          <li><b>2つ目:</b> <code>orders_pending_created_idx</code> が最近のpending orders検索とsortを改善します。median planでは1 loopあたり499,724行をfilterで捨てていました。</li>
+          <li><b>3つ目:</b> <code>customers_lower_email_idx</code> がcase-insensitiveなemail検索を改善します。predicateが <code>lower(email)</code> なので、通常のemail indexは使えませんでした。</li>
+          <li><b>4つ目:</b> <code>order_items_order_id_idx</code> が総実行時間最大のクエリを改善します。median planでは1 loopあたり999,999行をfilterで捨て、2行だけ返していました。</li>
+          <li><b>最後の25秒:</b> 4本のlatency lineが落ち、errorが止まり、summaryでbefore/afterを確認します。</li>
+        </ol>
+        <p>この時刻は全編のものです。60秒版では中央部分を圧縮し、日本語テロップで各indexの意味を示しています。完全なplanと証拠はリンク先のreportにあります。</p>
+      </div>
+    </section>
+
+    <section class="latency" aria-labelledby="latency-title">
+      <div class="section-heading">
+        <h2 id="latency-title">3つのレイテンシ層</h2>
+        <span>測定値はそのまま。network由来の割合だけ推定と明記</span>
+      </div>
+
+      <div class="layer">
+        <div class="layer-heading"><span>Layer 1</span><h3>クエリ実行時間</h3><p>各クエリ5回の <code>EXPLAIN (ANALYZE, BUFFERS)</code> のmedian。単発実行の中の時間です。</p></div>
+        <div class="table-wrap" tabindex="0"><table>
+          <thead><tr><th>クエリ</th><th>before median</th><th>after median</th><th>高速化</th><th>使われたindex</th></tr></thead>
+          <tbody>
+            <tr><td>order history</td><td>49.037 ms</td><td>0.060 ms</td><td>817.3×</td><td><code>orders_customer_created_idx</code></td></tr>
+            <tr><td>order items</td><td>660.398 ms</td><td>0.062 ms</td><td>10,651.6×</td><td><code>order_items_order_id_idx</code></td></tr>
+            <tr><td>email lookup</td><td>67.758 ms</td><td>0.049 ms</td><td>1,382.8×</td><td><code>customers_lower_email_idx</code></td></tr>
+            <tr><td>pending orders</td><td>82.590 ms</td><td>0.124 ms</td><td>666.0×</td><td><code>orders_pending_created_idx</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="layer">
+        <div class="layer-heading"><span>Layer 2</span><h3>負荷下でPostgres内部に使われた時間</h3><p>60秒・6クライアント実行中の <code>pg_stat_statements.mean_exec_time</code>。client/network経路は含みません。</p></div>
+        <div class="table-wrap" tabindex="0"><table>
+          <thead><tr><th>クエリ</th><th>before mean</th><th>after mean</th><th>証拠</th></tr></thead>
+          <tbody>
+            <tr><td>order history</td><td>579.95 ms</td><td>8.42 ms</td><td>before 48 calls / after 809 calls</td></tr>
+            <tr><td>order items</td><td>3,642.29 ms</td><td>2.56 ms</td><td>before 48 calls / after 809 calls</td></tr>
+            <tr><td>email lookup</td><td>317.96 ms</td><td>0.66 ms</td><td>before 48 calls / after 809 calls</td></tr>
+            <tr><td>pending orders</td><td>2,224.39 ms</td><td>0.46 ms</td><td>before 48 calls / after 809 calls</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="layer">
+        <div class="layer-heading"><span>Layer 3</span><h3>pgbenchが見たend-to-end latency</h3><p>4本のSELECTを順に実行する1 transactionのclient観測平均です。</p></div>
+        <div class="table-wrap" tabindex="0"><table>
+          <thead><tr><th>実行</th><th>latency average</th><th>TPS</th><th>round-trip estimate</th></tr></thead>
+          <tbody>
+            <tr><td>index追加前</td><td>7,378.216 ms</td><td>0.813205</td><td>403.808 ms ≈ 5.47%</td></tr>
+            <tr><td>index追加後</td><td>419.769 ms</td><td>14.293583</td><td>403.808 ms ≈ 96.20%</td></tr>
+          </tbody>
+        </table></div>
+        <div class="network-note">
+          <p><b>クエリ速度とpgbench latencyが一致しない理由:</b> Supabase projectは <code>ap-northeast-1</code>（Tokyo）、pgbenchを実行したDevin VMの公開egressはPortland, Oregon, USにgeolocateされます。psql timingで <code>SELECT 1</code> を20回実行したpooler往復のmedianは <b>100.952 ms</b> でした。1 transactionには4本のSELECTが順に含まれるため、単純なround-trip estimateは <b>4 × 100.952 = 403.808 ms</b> です。</p>
+          <p>これはpureな通信時間ではなく、<code>SELECT 1</code> のわずかなpooler/Postgres処理も含むround-trip overheadです。また、pg_stat mean 4件合計とround-trip estimateを引いても、beforeは <b>209.818 ms</b>、afterは <b>3.861 ms</b> 残ります。client scheduling、protocol処理、queueing、meanとtransaction averageの集計差が考えられるため、数値を合わせるために加工せず、層別に示しています。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="frames" aria-labelledby="frames-title">
+      <div class="section-heading">
+        <h2 id="frames-title">Before / After</h2>
+        <span>元のlive dashboardを録画中に capture</span>
+      </div>
+      <div class="frame-grid">
+        <figure>
+          <img src="../media/before.png" alt="index追加前、赤い高latency表示のdashboard">
+          <figcaption>Before: 負荷下のsequential scan</figcaption>
+        </figure>
+        <figure>
+          <img src="../media/after.png" alt="index追加後、低latency表示のdashboard">
+          <figcaption>After: 証拠ベースのindex適用後</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="evidence" aria-labelledby="evidence-title">
+      <div class="section-heading">
+        <h2 id="evidence-title">証拠</h2>
+      </div>
+      <div class="evidence-grid">
+        <a href="https://github.com/kinopeee/devin-dba-lesson1/blob/main/REPORT.md">完全なreport</a>
+        <a href="https://github.com/kinopeee/devin-dba-lesson1/tree/main/evidence">EXPLAIN planと生測定値</a>
+        <a href="https://github.com/kinopeee/devin-dba-lesson1/blob/main/supabase/migrations/20261128115830_add_indexes.sql">index migration</a>
+        <a href="https://github.com/kinopeee/devin-dba-lesson1">Repository</a>
+      </div>
+      <p class="note">追加index合計: 66.6 MiB。demo data: 1M orders / 2M order items。</p>
+    </section>
+  </main>
+</body>
+</html>

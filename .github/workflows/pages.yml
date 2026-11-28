@@ -26,7 +26,7 @@ jobs:
       - name: Copy video evidence into the Pages artifact
         run: |
           mkdir -p docs/media
-          cp media/lesson1.mp4 media/lesson1-60s.mp4 media/before.png media/after.png media/summary.png media/social.png docs/media/
+          cp media/lesson1.mp4 media/lesson1-60s.mp4 media/lesson1-60s-ja.mp4 media/before.png media/after.png media/summary.png media/social.png media/social-ja.png docs/media/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
