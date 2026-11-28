@@ -393,7 +393,9 @@
 
   function formatMs(value) {
     const number = Number(value);
-    return number >= 100 ? `${Math.round(number)} ms` : `${number.toFixed(1)} ms`;
+    if (number >= 100) return `${Math.round(number)} ms`;
+    if (number < 1) return `${number.toFixed(3)} ms`;
+    return `${number.toFixed(1)} ms`;
   }
 
   function formatDate(value) {
