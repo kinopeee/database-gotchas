@@ -94,4 +94,8 @@ pgbench "$SUPABASE_DB_URL" -n -f sql/workload.pgbench -T 60 -c 6
 
 ## 動画
 
-`media/lesson1.mp4` は、6クライアントの `pgbench` 負荷をかけた状態でインデックスを追加する様子を記録したものです。公開GitHub Pagesではデータベースへポーリングせず、この動画を埋め込み表示します。`media/before.png`、`media/after.png`、`media/summary.png` は低速状態、改善後、比較画面のスクリーンショットです。
+`media/lesson1.mp4` は、6クライアントの `pgbench` 負荷をかけた状態でインデックスを追加する様子を記録したものです。公開GitHub Pagesではデータベースへポーリングせず、この動画を埋め込み表示します。
+
+### 再録画
+
+`scripts/record_fix.js` は静的なPages homeではなく、元のライブダッシュボードを操作します。`live-dashboard/` を別途serveし（例: `python3 -m http.server -d live-dashboard 8088`）、そのURLを `PAGE_URL` に渡してください。本番の静的URLには `connectionState` やポーリングUIがないため使えません。`media/before.png`、`media/after.png`、`media/summary.png` は低速状態、改善後、比較画面のスクリーンショットです。

@@ -97,3 +97,7 @@ Apply the migration in `supabase/migrations/`, repeat the measurements, and comp
 ## Video
 
 `media/lesson1.mp4` records the index fix while the dashboard is under a 6-client `pgbench` load. The public GitHub Pages site embeds this video without polling the database. `media/before.png`, `media/after.png`, and `media/summary.png` capture the slow state, fixed state, and comparison view.
+
+### Re-recording
+
+`scripts/record_fix.js` drives the original live dashboard, not the static Pages home. Serve `live-dashboard/` separately (for example `python3 -m http.server -d live-dashboard 8088`) and pass that URL as `PAGE_URL`. The static production URL will not work because it intentionally has no live `connectionState` or polling UI.

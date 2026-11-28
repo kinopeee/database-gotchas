@@ -2,7 +2,7 @@
 /* Record the live index fix at 1920x1080.
  *
  * Required environment:
- *   PAGE_URL          public dashboard URL
+ *   PAGE_URL          live dashboard URL (serve live-dashboard/; not the static Pages URL)
  *   SUPABASE_DB_URL   database URL (used only in local psql child processes)
  *   MIGRATION_PATH    migration containing CREATE INDEX CONCURRENTLY statements
  *   PLAYWRIGHT_CORE   path to a playwright-core installation (optional on this VM)
