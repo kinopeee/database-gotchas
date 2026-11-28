@@ -17,12 +17,14 @@ order by total_exec_time desc
 limit 10;
 
 \echo 'Index sizes on demo tables'
-select tablename,
-       indexname,
-       pg_size_pretty(pg_relation_size(indexrelid)) as index_size,
-       pg_relation_size(indexrelid) as index_size_bytes
+select pg_indexes.tablename,
+       pg_indexes.indexname,
+       pg_size_pretty(pg_relation_size(pg_class.oid)) as index_size,
+       pg_relation_size(pg_class.oid) as index_size_bytes
 from pg_indexes
-join pg_class on pg_class.relname = indexname
-where schemaname = 'public'
-  and tablename in ('customers', 'products', 'orders', 'order_items')
-order by tablename, pg_relation_size(indexrelid) desc;
+join pg_class on pg_class.relname = pg_indexes.indexname
+join pg_namespace on pg_namespace.oid = pg_class.relnamespace
+  and pg_namespace.nspname = pg_indexes.schemaname
+where pg_indexes.schemaname = 'public'
+  and pg_indexes.tablename in ('customers', 'products', 'orders', 'order_items')
+order by pg_indexes.tablename, pg_relation_size(pg_class.oid) desc;
