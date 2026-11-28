@@ -22,6 +22,28 @@
 - `media/` — 修正動画とスクリーンショット
 - `REPORT.md` — 測定値、実行計画、根拠、インデックスサイズ
 
+## Lesson 2 のデモユーザー
+
+Lesson 2 では `alice@example.com` と `bob@example.com` を使います。作成・再作成は必ず Supabase Auth Admin API 経由で行い、`auth.users` へ直接 insert しないでください。`SUPABASE_URL`、`SUPABASE_SECRET_KEY`、`DEMO_USER_PASSWORD` を設定して次を実行します。
+
+```bash
+ids=$(node scripts/create_demo_users.mjs) &&
+  ALICE_ID=$(printf '%s\n' "$ids" | sed -n 's/^ALICE_ID=//p') &&
+  BOB_ID=$(printf '%s\n' "$ids" | sed -n 's/^BOB_ID=//p') &&
+  test -n "$ALICE_ID" && test -n "$BOB_ID"
+```
+
+このスクリプトは同じメールアドレスの既存デモユーザーを削除し、メール確認済みユーザーとして作り直して、user id を設定する shell 変数を出力します。Lesson の状態を reset するときは、その変数を使います。
+
+```bash
+psql "$SUPABASE_DB_URL" \
+  -v alice_id="$ALICE_ID" \
+  -v bob_id="$BOB_ID" \
+  -f sql/setup_lesson2.sql
+```
+
+`SUPABASE_SECRET_KEY` はサーバー専用の service key です。コミットしたり、ブラウザコードへ入れたりしないでください。
+
 ## 安全性と制限
 
 専用の使い捨てデモプロジェクトを前提にしています。Edge Function は読み取り専用で、statement timeout は3秒です。ブラウザはタブが表示中だけポーリングし、5分で停止します。データベースURL、DBパスワード、Supabase access token はコミットしないでください。公開用 anon key と function URL は、意図的にライブダッシュボードを再現する場合だけ `live-dashboard/config.js` に入れてください。
