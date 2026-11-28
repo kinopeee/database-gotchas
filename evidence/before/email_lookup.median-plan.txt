@@ -1,0 +1,10 @@
+                                                QUERY PLAN                                                
+----------------------------------------------------------------------------------------------------------
+ Seq Scan on customers  (cost=0.00..2530.00 rows=500 width=18) (actual time=8.198..67.732 rows=1 loops=1)
+   Filter: (lower(email) = 'user12345@example.com'::text)
+   Rows Removed by Filter: 99999
+   Buffers: shared hit=1030
+ Planning Time: 0.071 ms
+ Execution Time: 67.758 ms
+(6 rows)
+

@@ -1,0 +1,21 @@
+                                                             QUERY PLAN                                                              
+-------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=22051.11..22056.86 rows=50 width=30) (actual time=61.237..68.070 rows=50 loops=1)
+   Buffers: shared hit=9312
+   ->  Gather Merge  (cost=22051.11..22090.56 rows=343 width=30) (actual time=61.236..68.063 rows=50 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         Buffers: shared hit=9312
+         ->  Sort  (cost=21051.10..21051.96 rows=343 width=30) (actual time=57.877..57.881 rows=40 loops=2)
+               Sort Key: created_at DESC
+               Sort Method: top-N heapsort  Memory: 30kB
+               Buffers: shared hit=9312
+               Worker 0:  Sort Method: top-N heapsort  Memory: 31kB
+               ->  Parallel Seq Scan on orders  (cost=0.00..21039.71 rows=343 width=30) (actual time=0.426..57.653 rows=276 loops=2)
+                     Filter: ((status = 'pending'::text) AND (created_at > (now() - '30 days'::interval)))
+                     Rows Removed by Filter: 499724
+                     Buffers: shared hit=9275
+ Planning Time: 0.099 ms
+ Execution Time: 68.105 ms
+(17 rows)
+

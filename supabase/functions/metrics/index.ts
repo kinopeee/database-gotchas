@@ -139,7 +139,7 @@ Deno.serve(async (req) => {
           and query ~* '\\m(customers|products|orders|order_items)\\M'
           and query !~* '\\m(pg_catalog|information_schema|pg_stat_statements|pg_indexes)\\M'
           and query !~* 'supabase'
-          and query !~* '^\\s*create\\s+index'
+          and query !~* '^create[[:space:]]+index'
         order by total_exec_time desc
         limit 5
       `.catch(() => []),

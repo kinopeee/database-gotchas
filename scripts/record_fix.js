@@ -39,7 +39,7 @@ async function waitUntil(start, ms) {
 
 function runPsql(statement, logFile) {
   return new Promise((resolve, reject) => {
-    const child = spawn('psql', [dbUrl, '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-c', statement]);
+    const child = spawn('psql', [dbUrl, '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-c', 'set statement_timeout = 0', '-c', statement]);
     let output = '';
     child.stdout.on('data', (chunk) => { output += chunk; });
     child.stderr.on('data', (chunk) => { output += chunk; });

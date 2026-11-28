@@ -1,0 +1,22 @@
+Top demo statements by total_exec_time
+       queryid        |                                                                     query                                                                      | calls | total_exec_time_ms | mean_exec_time_ms | rows  
+----------------------+------------------------------------------------------------------------------------------------------------------------------------------------+-------+--------------------+-------------------+-------
+  -913794859367680878 | SELECT id, status, total, created_at FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT $2                                      |   809 |            6815.56 |              8.42 |  8142
+ -4100014147915497347 | SELECT oi.product_id, p.name, oi.quantity, oi.unit_price FROM order_items oi JOIN products p ON p.id = oi.product_id WHERE oi.order_id = $1    |   809 |            2074.48 |              2.56 |  1582
+  6509628546235999375 | SELECT id, name FROM customers WHERE lower(email) = lower($1 || $2 || $3)                                                                      |   809 |             530.89 |              0.66 |   809
+ -3092555411212815895 | SELECT id, customer_id, total, created_at FROM orders WHERE status = $1 AND created_at > now() - interval $2 ORDER BY created_at DESC LIMIT $3 |   809 |             368.84 |              0.46 | 40450
+(4 rows)
+
+Index sizes on demo tables
+  tablename  |          indexname          | index_size | index_size_bytes 
+-------------+-----------------------------+------------+------------------
+ customers   | customers_lower_email_idx   | 3992 kB    |          4087808
+ customers   | customers_pkey              | 2208 kB    |          2260992
+ order_items | order_items_pkey            | 43 MB      |         44941312
+ order_items | order_items_order_id_idx    | 32 MB      |         33677312
+ orders      | orders_customer_created_idx | 30 MB      |         31563776
+ orders      | orders_pkey                 | 21 MB      |         22487040
+ orders      | orders_pending_created_idx  | 456 kB     |           466944
+ products    | products_pkey               | 128 kB     |           131072
+(8 rows)
+
