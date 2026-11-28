@@ -131,9 +131,11 @@ async function truthViaService(aliceId, bobId) {
   const firstRows = {};
   for (const [key, customer] of [['alice', aliceCustomer], ['bob', bobCustomer]]) {
     const orderRows = await restRows(`/rest/v1/orders?select=id,status,customer_id&customer_id=eq.${customer.id}&order=id.asc&limit=1`, secretKey);
+    const itemRows = await restRows(`/rest/v1/order_items?select=id,order_id,orders!inner(customer_id)&orders.customer_id=eq.${customer.id}&order=id.asc&limit=1`, secretKey);
     firstRows[key] = {
       customer,
       order: orderRows.rows[0] || null,
+      orderItem: itemRows.rows[0] || null,
     };
   }
   return { products, ownerCounts, firstRows };
@@ -157,9 +159,11 @@ function truthViaSql(aliceId, bobId) {
       order_items: scalar(`select count(*) from public.order_items oi join public.orders o on o.id=oi.order_id where o.customer_id=${customer.id};`),
     };
     const order = sqlRows(`select id,status,customer_id from public.orders where customer_id=${customer.id} order by id limit 1;`)[0];
+    const orderItem = sqlRows(`select oi.id,oi.order_id from public.order_items oi join public.orders o on o.id=oi.order_id where o.customer_id=${customer.id} order by oi.id limit 1;`)[0];
     firstRows[key] = {
       customer,
       order: order ? { id: Number(order[0]), status: order[1], customer_id: Number(order[2]) } : null,
+      orderItem: orderItem ? { id: Number(orderItem[0]), order_id: Number(orderItem[1]) } : null,
     };
   }
   return {
@@ -182,10 +186,12 @@ function truthViaFixture() {
       alice: {
         customer: aliceCustomer,
         order: { id: 13224, status: 'delivered', customer_id: 1 },
+        orderItem: { id: 30640, order_id: 724480 },
       },
       bob: {
         customer: bobCustomer,
         order: { id: 23435, status: 'delivered', customer_id: 2 },
+        orderItem: { id: 180596, order_id: 962458 },
       },
     },
   };
@@ -317,6 +323,56 @@ for (const owner of ['alice', 'bob']) {
   if (row) await probeWrite(identity, owner, 'customers', row, 'name', row.name, 1);
 }
 
+const rowChecks = [];
+async function probeRowAccess(identity, targetOwner, table, row, shouldRead) {
+  const result = await request(`/rest/v1/${table}?select=id&id=eq.${row.id}&limit=1`, {
+    token: identity.token,
+  });
+  const visible = result.status < 400 && Array.isArray(result.json) && result.json.length === 1;
+  const verdict = visible === shouldRead ? 'OK' : visible ? 'LEAK' : 'BROKEN';
+  rowChecks.push({
+    actor: identity.key,
+    targetOwner,
+    table,
+    rowId: row.id,
+    shouldRead,
+    visible,
+    verdict,
+    status: result.status,
+    error: errorMessage(result),
+  });
+}
+
+const rowProbePlan = [
+  ['anonymous', 'alice', false],
+  ['anonymous', 'bob', false],
+  ['bob', 'alice', false],
+  ['alice', 'bob', false],
+  ['alice', 'alice', true],
+  ['bob', 'bob', true],
+];
+for (const table of ['customers', 'orders', 'order_items']) {
+  for (const [actorKey, targetOwner, shouldRead] of rowProbePlan) {
+    const identity = identities.find((item) => item.key === actorKey);
+    const rows = truth.firstRows[targetOwner];
+    const row = table === 'customers' ? rows.customer : table === 'orders' ? rows.order : rows.orderItem;
+    if (row) await probeRowAccess(identity, targetOwner, table, row, shouldRead);
+  }
+}
+for (const check of rowChecks) {
+  if (check.verdict === 'OK') continue;
+  const cell = reads[check.actor][check.table];
+  (cell.rowChecks ||= []).push({
+    targetOwner: check.targetOwner,
+    rowId: check.rowId,
+    shouldRead: check.shouldRead,
+    visible: check.visible,
+    verdict: check.verdict,
+  });
+  if (check.verdict === 'LEAK') cell.verdict = 'LEAK';
+  else if (check.verdict === 'BROKEN' && cell.verdict === 'OK') cell.verdict = 'BROKEN';
+}
+
 async function appCheck() {
   const customerResult = await request(`/rest/v1/customers?select=id,name&user_id=eq.${aliceAuth.userId}`, {
     token: aliceAuth.token,
@@ -362,6 +418,7 @@ const matrix = {
   },
   reads,
   writes,
+  rowChecks,
   app,
 };
 
@@ -384,6 +441,14 @@ lines.push('| Actor | Target | Table | Rows affected | Verdict | HTTP | Error |'
 lines.push('|---|---|---|---:|---|---:|---|');
 for (const write of writes) {
   lines.push(`| ${write.actor} | ${write.targetOwner} | ${write.table} | ${write.rowsAffected} | ${write.verdict} | ${write.status} | ${mdEscape(write.error || '')} |`);
+}
+lines.push('');
+lines.push('## Row ownership probes');
+lines.push('');
+lines.push('| Actor | Target | Table | Row visible | Should read | Verdict | HTTP | Error |');
+lines.push('|---|---|---|---|---|---|---:|---|');
+for (const check of rowChecks) {
+  lines.push(`| ${check.actor} | ${check.targetOwner} | ${check.table} | ${check.visible} | ${check.shouldRead} | ${check.verdict} | ${check.status} | ${mdEscape(check.error || '')} |`);
 }
 lines.push('');
 lines.push('## Expected owner counts');
