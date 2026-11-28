@@ -27,8 +27,9 @@
 Lesson 2 では `alice@example.com` と `bob@example.com` を使います。作成・再作成は必ず Supabase Auth Admin API 経由で行い、`auth.users` へ直接 insert しないでください。`SUPABASE_URL`、`SUPABASE_SECRET_KEY`、`DEMO_USER_PASSWORD` を設定して次を実行します。
 
 ```bash
-node scripts/create_demo_users.mjs > /tmp/lesson2-user-ids &&
-  source /tmp/lesson2-user-ids &&
+ids=$(node scripts/create_demo_users.mjs) &&
+  ALICE_ID=$(printf '%s\n' "$ids" | sed -n 's/^ALICE_ID=//p') &&
+  BOB_ID=$(printf '%s\n' "$ids" | sed -n 's/^BOB_ID=//p') &&
   test -n "$ALICE_ID" && test -n "$BOB_ID"
 ```
 
