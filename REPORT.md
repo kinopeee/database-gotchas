@@ -39,7 +39,7 @@ The baseline `pg_stat_statements` rows are in [`evidence/pg-stats-before.txt`](e
 
 ### order items — `order_items_order_id_idx` on `order_items(order_id)`
 
-`pg_stat_statements` baseline: 48 calls, total 174,829.80 ms, mean 3,642.29 ms. This was the largest total-time statement. The baseline plan used a parallel sequential scan of `order_items` and discarded 999,999 rows to find two rows for one order. A plain `order_id` btree changes that node to an index scan.
+`pg_stat_statements` baseline: 48 calls, total 174,829.80 ms, mean 3,642.29 ms. This was the largest total-time statement. The baseline plan used a parallel sequential scan of `order_items` and reported 999,999 rows removed by filter per loop on a two-loop parallel scan to find two rows for one order. A plain `order_id` btree changes that node to an index scan.
 
 Median before plan:
 
@@ -88,7 +88,7 @@ Median after plan:
 
 ### pending orders — `orders_pending_created_idx` on `orders(created_at DESC) WHERE status = 'pending'`
 
-`pg_stat_statements` baseline: 48 calls, total 106,770.88 ms, mean 2,224.39 ms. The baseline scanned `orders`, filtered out 499,724 rows, and sorted the survivors. A partial index contains only pending orders and stores them in descending creation order, so the scan can stop after the requested limit.
+`pg_stat_statements` baseline: 48 calls, total 106,770.88 ms, mean 2,224.39 ms. The baseline scanned `orders`, reported 499,724 rows removed by filter per loop on a two-loop parallel scan, and sorted the survivors. A partial index contains only pending orders and stores them in descending creation order, so the scan can stop after the requested limit.
 
 Median before plan:
 
@@ -132,7 +132,7 @@ Median after plan:
 
 ### order history — `orders_customer_created_idx` on `orders(customer_id, created_at DESC)`
 
-`pg_stat_statements` baseline: 48 calls, total 27,837.79 ms, mean 579.95 ms. The baseline plan scanned `orders` and discarded 499,993 rows before sorting the few rows for one customer. The composite key puts `customer_id` first and pre-orders matching rows by `created_at DESC`, turning the plan into an index scan with no sort.
+`pg_stat_statements` baseline: 48 calls, total 27,837.79 ms, mean 579.95 ms. The baseline plan scanned `orders` and reported 499,993 rows removed by filter per loop on a two-loop parallel scan before sorting the few rows for one customer. The composite key puts `customer_id` first and pre-orders matching rows by `created_at DESC`, turning the plan into an index scan with no sort.
 
 Median before plan:
 
