@@ -102,6 +102,8 @@ Apply the migration in `supabase/migrations/`, repeat the measurements, and comp
 
 `scripts/record_fix.js` drives the original live dashboard, not the static Pages home. It does not reset indexes or start the load itself. Serve `live-dashboard/` separately, reset the database, start a long-running workload, then pass the local dashboard URL as `PAGE_URL`:
 
+Prerequisites: run `npm install` for `playwright-core`, install FFmpeg, and install Chrome. If Chrome is not `/home/ubuntu/.local/bin/google-chrome`, set `CHROME_PATH` to its binary.
+
 ```bash
 python3 -m http.server -d live-dashboard 8088 &
 psql "$SUPABASE_DB_URL" -f sql/reset_indexes.sql

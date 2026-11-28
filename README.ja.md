@@ -100,6 +100,8 @@ pgbench "$SUPABASE_DB_URL" -n -f sql/workload.pgbench -T 60 -c 6
 
 `scripts/record_fix.js` は静的なPages homeではなく、元のライブダッシュボードを操作します。index reset や負荷開始は自動で行いません。`live-dashboard/` を別途serveし、DBをresetして長時間の負荷を開始してから、そのローカルURLを `PAGE_URL` に渡してください:
 
+前提: `playwright-core` のため `npm install` を実行し、FFmpeg と Chrome を入れてください。Chrome が `/home/ubuntu/.local/bin/google-chrome` にない場合は `CHROME_PATH` にバイナリのパスを設定してください。
+
 ```bash
 python3 -m http.server -d live-dashboard 8088 &
 psql "$SUPABASE_DB_URL" -f sql/reset_indexes.sql
