@@ -78,7 +78,7 @@ window.DEVIN_DBA_CONFIG = {
 };
 ```
 
-Publish `docs/` with GitHub Pages. Do not commit the database URL or access token.
+Publish `docs/` with GitHub Pages. The first time only, open the repository **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**. Later deployments run automatically through `.github/workflows/pages.yml`. Do not commit the database URL or access token.
 
 ### 5. Capture the baseline
 

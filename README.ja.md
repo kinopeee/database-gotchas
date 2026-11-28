@@ -76,7 +76,7 @@ window.DEVIN_DBA_CONFIG = {
 };
 ```
 
-`docs/` を GitHub Pages で公開します。データベースURLや access token はコミットしないでください。
+`docs/` を GitHub Pages で公開します。初回だけリポジトリの **Settings → Pages → Build and deployment → Source** で **GitHub Actions** を選んでください。以後は `.github/workflows/pages.yml` が自動公開します。データベースURLや access token はコミットしないでください。
 
 ### 5. ベースライン測定
 
