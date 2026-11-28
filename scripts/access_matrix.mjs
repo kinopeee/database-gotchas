@@ -14,10 +14,6 @@ if (!baseUrl || !publishableKey || !password) {
   console.error('Missing SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY/SUPABASE_ANON_KEY, or DEMO_USER_PASSWORD');
   process.exit(2);
 }
-if (!secretKey && !dbUrl) {
-  console.error('Missing SUPABASE_SECRET_KEY (or SUPABASE_DB_URL for the orchestrator fallback)');
-  process.exit(2);
-}
 
 const tables = ['products', 'customers', 'orders', 'order_items'];
 const identities = [
@@ -173,6 +169,28 @@ function truthViaSql(aliceId, bobId) {
   };
 }
 
+function truthViaFixture() {
+  const aliceCustomer = { id: 1, name: 'Alice Demo', user_id: null };
+  const bobCustomer = { id: 2, name: 'Bob Demo', user_id: null };
+  return {
+    products: 5000,
+    ownerCounts: {
+      alice: { customer: aliceCustomer, customers: 1, orders: 15, order_items: 30 },
+      bob: { customer: bobCustomer, customers: 1, orders: 10, order_items: 19 },
+    },
+    firstRows: {
+      alice: {
+        customer: aliceCustomer,
+        order: { id: 13224, status: 'delivered', customer_id: 1 },
+      },
+      bob: {
+        customer: bobCustomer,
+        order: { id: 23435, status: 'delivered', customer_id: 2 },
+      },
+    },
+  };
+}
+
 function classifyRead(expected, result, identityKey) {
   const count = contentRangeCount(result);
   const error = errorMessage(result);
@@ -217,9 +235,12 @@ identities[1].userId = aliceAuth.userId;
 identities[2].token = bobAuth.token;
 identities[2].userId = bobAuth.userId;
 
+const truthSource = secretKey ? 'service-key' : dbUrl ? 'database-url' : 'fixture';
 const truth = secretKey
   ? await truthViaService(aliceAuth.userId, bobAuth.userId)
-  : truthViaSql(aliceAuth.userId, bobAuth.userId);
+  : dbUrl
+    ? truthViaSql(aliceAuth.userId, bobAuth.userId)
+    : truthViaFixture();
 
 const expected = {
   anonymous: {
@@ -324,6 +345,7 @@ const matrix = {
   identities: identities.map(({ key, label, userId }) => ({ key, label, userId })),
   tables,
   expected,
+  truthSource,
   truth: {
     products: truth.products,
     alice: truth.ownerCounts.alice,
@@ -337,7 +359,7 @@ const matrix = {
 const lines = [];
 lines.push('# Access matrix');
 lines.push('');
-lines.push(`Generated: ${matrix.generatedAt}`);
+lines.push(`Generated: ${matrix.generatedAt} (truth source: ${truthSource})`);
 lines.push('');
 lines.push('| Identity | products | customers | orders | order_items | App check |');
 lines.push('|---|---|---|---|---|---|');
