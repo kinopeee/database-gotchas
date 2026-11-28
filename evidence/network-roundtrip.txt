@@ -1,0 +1,125 @@
+Supabase project region: ap-northeast-1 (Tokyo; Management API region field)
+pgbench machine: this Devin VM; public egress geolocation Portland, Oregon, US (AS22348 Cognition AI, Inc.)
+Measurement: one psql session, \timing on, SELECT 1 repeated 20 times
+Median: 100.952 ms; min: 100.563 ms; max: 101.970 ms
+
+ ?column? 
+----------
+        1
+(1 row)
+
+Time: 101.970 ms
+ ?column? 
+----------
+        1
+(1 row)
+
+Time: 101.155 ms
+ ?column? 
+----------
+        1
+(1 row)
+
+Time: 101.155 ms
+ ?column? 
+----------
+        1
+(1 row)
+
+Time: 100.867 ms
+ ?column? 
+----------
+        1
+(1 row)
+
+Time: 101.253 ms
+ ?column? 
+----------
+        1
+(1 row)
+
+Time: 101.086 ms
+ ?column? 
+----------
+        1
+(1 row)
+
+Time: 101.062 ms
+ ?column? 
+----------
+        1
+(1 row)
+
+Time: 100.922 ms
+ ?column? 
+----------
+        1
+(1 row)
+
+Time: 100.971 ms
+ ?column? 
+----------
+        1
+(1 row)
+
+Time: 100.744 ms
+ ?column? 
+----------
+        1
+(1 row)
+
+Time: 100.563 ms
+ ?column? 
+----------
+        1
+(1 row)
+
+Time: 100.957 ms
+ ?column? 
+----------
+        1
+(1 row)
+
+Time: 100.920 ms
+ ?column? 
+----------
+        1
+(1 row)
+
+Time: 100.947 ms
+ ?column? 
+----------
+        1
+(1 row)
+
+Time: 100.905 ms
+ ?column? 
+----------
+        1
+(1 row)
+
+Time: 100.835 ms
+ ?column? 
+----------
+        1
+(1 row)
+
+Time: 100.766 ms
+ ?column? 
+----------
+        1
+(1 row)
+
+Time: 100.577 ms
+ ?column? 
+----------
+        1
+(1 row)
+
+Time: 101.071 ms
+ ?column? 
+----------
+        1
+(1 row)
+
+Time: 100.958 ms

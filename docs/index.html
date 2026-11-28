@@ -4,6 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Devin as DBA — Lesson 1: Missing indexes</title>
+  <meta name="description" content="A static video walkthrough of diagnosing slow Supabase Postgres queries and fixing them with evidence-backed indexes.">
+  <meta property="og:title" content="Devin as DBA — Lesson 1: Missing indexes">
+  <meta property="og:description" content="Watch evidence-backed indexes cut the slowest workload query from a 3,642.29 ms mean under load to 2.56 ms.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kinopeee.github.io/devin-dba-lesson1/">
+  <meta property="og:image" content="https://kinopeee.github.io/devin-dba-lesson1/media/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Devin as DBA — Lesson 1: Missing indexes">
+  <meta name="twitter:description" content="A 60-second and full-length video walkthrough of evidence-backed Postgres indexing.">
+  <meta name="twitter:image" content="https://kinopeee.github.io/devin-dba-lesson1/media/social.png">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -22,11 +34,20 @@
     <section class="video-panel" aria-labelledby="video-title">
       <div class="section-heading">
         <h2 id="video-title">Recorded fix under load</h2>
-        <span>4 min · six-client pgbench workload</span>
+        <span>six-client pgbench workload · no live database requests from this page</span>
       </div>
-      <video controls preload="metadata" poster="./media/after.png" src="./media/lesson1.mp4"></video>
+      <div class="video-grid">
+        <article class="video-card">
+          <div class="video-label"><h3>60-second cut for X</h3><span>59.760 s · 1920×1080 · H.264</span></div>
+          <video controls preload="metadata" poster="./media/after.png" src="./media/lesson1-60s.mp4"></video>
+        </article>
+        <article class="video-card">
+          <div class="video-label"><h3>Full recording</h3><span>235.280 s · original evidence capture</span></div>
+          <video controls preload="metadata" poster="./media/after.png" src="./media/lesson1.mp4"></video>
+        </article>
+      </div>
       <div class="walkthrough">
-        <h3>What happens in the recording</h3>
+        <h3>What happens in the full recording</h3>
         <ol>
           <li><b>0–25 seconds:</b> the reset workload runs under six-client load. The dashboard shows high latency and timeouts because the four queries use sequential scans.</li>
           <li><b>First index:</b> <code>orders_customer_created_idx</code> fixes the customer order-history scan; <code>pg_stat_statements</code> showed a 579.95 ms mean and the median plan shows a parallel scan with 499,993 rows removed by filter per loop (<code>loops=2</code>).</li>
@@ -35,44 +56,56 @@
           <li><b>Fourth index:</b> <code>order_items_order_id_idx</code> fixes the largest total-time statement; the median plan shows a parallel scan with 999,999 rows removed by filter per loop (<code>loops=2</code>) to return only two rows for one order.</li>
           <li><b>Final 25 seconds:</b> all four latency lines drop, errors stop, and the summary view shows the measured before/after medians.</li>
         </ol>
-        <p>The linked report contains the complete before/after <code>EXPLAIN (ANALYZE, BUFFERS)</code> plans and the exact evidence for each index.</p>
+        <p>The timings below are for the full recording; the 60-second cut compresses the middle section. The linked report contains the complete before/after <code>EXPLAIN (ANALYZE, BUFFERS)</code> plans and the exact evidence for each index.</p>
       </div>
 
     </section>
 
-    <section class="results" aria-labelledby="results-title">
+    <section class="latency" aria-labelledby="latency-title">
       <div class="section-heading">
-        <h2 id="results-title">Measured result</h2>
-        <span>median of 5 EXPLAIN ANALYZE runs per query</span>
+        <h2 id="latency-title">Three latency layers</h2>
+        <span>exact measured values; derived network shares are labeled as estimates</span>
       </div>
-      <div class="result-grid">
-        <article>
-          <h3>order history</h3>
-          <strong>817.3×</strong>
-          <p><span>before</span>49.037 ms</p>
-          <p><span>after</span>0.060 ms</p>
-        </article>
-        <article>
-          <h3>order items</h3>
-          <strong>10,651.6×</strong>
-          <p><span>before</span>660.398 ms</p>
-          <p><span>after</span>0.062 ms</p>
-        </article>
-        <article>
-          <h3>email lookup</h3>
-          <strong>1,382.8×</strong>
-          <p><span>before</span>67.758 ms</p>
-          <p><span>after</span>0.049 ms</p>
-        </article>
-        <article>
-          <h3>pending orders</h3>
-          <strong>666.0×</strong>
-          <p><span>before</span>82.590 ms</p>
-          <p><span>after</span>0.124 ms</p>
-        </article>
+
+      <div class="layer">
+        <div class="layer-heading"><span>Layer 1</span><h3>Query execution time</h3><p>Median of five <code>EXPLAIN (ANALYZE, BUFFERS)</code> runs, measured inside a single execution.</p></div>
+        <div class="table-wrap" tabindex="0"><table>
+          <thead><tr><th>Query</th><th>Before median</th><th>After median</th><th>Speedup</th><th>Index used</th></tr></thead>
+          <tbody>
+            <tr><td>order history</td><td>49.037 ms</td><td>0.060 ms</td><td>817.3×</td><td><code>orders_customer_created_idx</code></td></tr>
+            <tr><td>order items</td><td>660.398 ms</td><td>0.062 ms</td><td>10,651.6×</td><td><code>order_items_order_id_idx</code></td></tr>
+            <tr><td>email lookup</td><td>67.758 ms</td><td>0.049 ms</td><td>1,382.8×</td><td><code>customers_lower_email_idx</code></td></tr>
+            <tr><td>pending orders</td><td>82.590 ms</td><td>0.124 ms</td><td>666.0×</td><td><code>orders_pending_created_idx</code></td></tr>
+          </tbody>
+        </table></div>
       </div>
-      <div class="pgbench">
-        pgbench: <b>7,378.216 ms / 0.813205 TPS</b> before → <b>419.769 ms / 14.293583 TPS</b> after
+
+      <div class="layer">
+        <div class="layer-heading"><span>Layer 2</span><h3>Time inside Postgres under load</h3><p><code>pg_stat_statements.mean_exec_time</code> for the normalized workload statements during each 60-second, six-client run. This excludes the client/network path.</p></div>
+        <div class="table-wrap" tabindex="0"><table>
+          <thead><tr><th>Query</th><th>Before mean</th><th>After mean</th><th>Evidence</th></tr></thead>
+          <tbody>
+            <tr><td>order history</td><td>579.95 ms</td><td>8.42 ms</td><td>48 calls before; 809 calls after</td></tr>
+            <tr><td>order items</td><td>3,642.29 ms</td><td>2.56 ms</td><td>48 calls before; 809 calls after</td></tr>
+            <tr><td>email lookup</td><td>317.96 ms</td><td>0.66 ms</td><td>48 calls before; 809 calls after</td></tr>
+            <tr><td>pending orders</td><td>2,224.39 ms</td><td>0.46 ms</td><td>48 calls before; 809 calls after</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="layer">
+        <div class="layer-heading"><span>Layer 3</span><h3>End-to-end pgbench latency</h3><p>Client-observed average latency for one transaction containing the four SELECT statements.</p></div>
+        <div class="table-wrap" tabindex="0"><table>
+          <thead><tr><th>Run</th><th>Latency average</th><th>TPS</th><th>Round-trip estimate</th></tr></thead>
+          <tbody>
+            <tr><td>Before indexes</td><td>7,378.216 ms</td><td>0.813205</td><td>403.808 ms ≈ 5.47%</td></tr>
+            <tr><td>After indexes</td><td>419.769 ms</td><td>14.293583</td><td>403.808 ms ≈ 96.20%</td></tr>
+          </tbody>
+        </table></div>
+        <div class="network-note">
+          <p><b>Why query speed and pgbench latency differ:</b> the Supabase project region is <code>ap-northeast-1</code> (Tokyo), while pgbench ran on this Devin VM whose public egress geolocates to Portland, Oregon, US. The median <code>SELECT 1</code> round trip to the pooler was <b>100.952 ms</b> over 20 psql-timed executions. Each pgbench transaction sends four SELECT statements sequentially, so the simple statement round-trip estimate is <b>4 × 100.952 = 403.808 ms</b> per transaction.</p>
+          <p>This round-trip estimate (which also includes minimal pooler/Postgres work for SELECT 1) explains most of the fixed-state latency, but it is not a complete accounting: subtracting the four pg_stat means plus the round-trip estimate leaves <b>209.818 ms</b> unexplained before and <b>3.861 ms</b> after. The remainder can come from client scheduling, protocol handling, queueing, and the fact that workload means and transaction averages are different aggregations. The measurements are therefore shown separately rather than forced to reconcile.</p>
+        </div>
       </div>
     </section>
 
