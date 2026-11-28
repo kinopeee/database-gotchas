@@ -122,11 +122,17 @@ Deno.serve(async (req) => {
 
     const [indexes, statements] = await Promise.all([
       sql`
-        select tablename, indexname, indexdef
-        from pg_indexes
-        where schemaname = 'public'
-          and tablename = any(${demoTables})
-        order by tablename, indexname
+        select p.tablename, p.indexname, p.indexdef
+        from pg_indexes p
+        join pg_class index_class on index_class.relname = p.indexname
+        join pg_namespace index_schema
+          on index_schema.oid = index_class.relnamespace
+         and index_schema.nspname = p.schemaname
+        join pg_index pi on pi.indexrelid = index_class.oid
+        where p.schemaname = 'public'
+          and p.tablename = any(${demoTables})
+          and pi.indisvalid
+        order by p.tablename, p.indexname
       `,
       sql`
         select queryid,
@@ -140,6 +146,7 @@ Deno.serve(async (req) => {
           and query !~* '\\m(pg_catalog|information_schema|pg_stat_statements|pg_indexes)\\M'
           and query !~* 'supabase'
           and query !~* '^create[[:space:]]+index'
+          and query !~* '^insert[[:space:]]+into'
         order by total_exec_time desc
         limit 5
       `.catch(() => []),

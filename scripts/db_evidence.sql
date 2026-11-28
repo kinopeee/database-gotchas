@@ -14,6 +14,7 @@ where dbid = (select oid from pg_database where datname = current_database())
   and query !~* '\m(pg_catalog|information_schema|pg_stat_statements|pg_indexes)\M'
   and query !~* 'supabase'
   and query !~* '^create[[:space:]]+index'
+  and query !~* '^insert[[:space:]]+into'
 order by total_exec_time desc
 limit 10;
 
