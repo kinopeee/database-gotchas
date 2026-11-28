@@ -26,6 +26,10 @@ jobs:
       - uses: actions/configure-pages@v4
         with:
           enablement: true
+      - name: Copy video evidence into the Pages artifact
+        run: |
+          mkdir -p docs/media
+          cp media/lesson1.mp4 media/before.png media/after.png media/summary.png docs/media/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
