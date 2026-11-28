@@ -27,7 +27,9 @@
 Lesson 2 では `alice@example.com` と `bob@example.com` を使います。作成・再作成は必ず Supabase Auth Admin API 経由で行い、`auth.users` へ直接 insert しないでください。`SUPABASE_URL`、`SUPABASE_SECRET_KEY`、`DEMO_USER_PASSWORD` を設定して次を実行します。
 
 ```bash
-source <(node scripts/create_demo_users.mjs)
+node scripts/create_demo_users.mjs > /tmp/lesson2-user-ids &&
+  source /tmp/lesson2-user-ids &&
+  test -n "$ALICE_ID" && test -n "$BOB_ID"
 ```
 
 このスクリプトは同じメールアドレスの既存デモユーザーを削除し、メール確認済みユーザーとして作り直して、user id を設定する shell 変数を出力します。Lesson の状態を reset するときは、その変数を使います。
