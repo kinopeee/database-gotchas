@@ -92,6 +92,8 @@
             "with_check": null
         }
     ],
+    "column_grants": [
+    ],
     "public_functions": [
     ],
     "other_public_objects": [

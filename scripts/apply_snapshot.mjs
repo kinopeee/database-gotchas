@@ -38,6 +38,25 @@ lines.push("    execute format('drop policy %I on %I.%I', p.policyname, p.schema
 lines.push('  end loop;');
 lines.push('end $$;');
 lines.push('');
+lines.push('do $$');
+lines.push('declare g record;');
+lines.push('begin');
+lines.push('  for g in');
+lines.push("    select c.relname as table_name, a.attname as column_name, grantee.rolname as grantee, acl.privilege_type");
+lines.push("    from pg_attribute a");
+lines.push("    join pg_class c on c.oid = a.attrelid");
+lines.push("    join pg_namespace n on n.oid = c.relnamespace");
+lines.push("    cross join lateral aclexplode(a.attacl) acl");
+lines.push("    join pg_roles grantee on grantee.oid = acl.grantee");
+lines.push("    where n.nspname = 'public'");
+lines.push("      and c.relname in ('customers', 'products', 'orders', 'order_items')");
+lines.push("      and a.attnum > 0 and not a.attisdropped and a.attacl is not null");
+lines.push("      and grantee.rolname in ('anon', 'authenticated')");
+lines.push('  loop');
+lines.push("    execute format('revoke %s (%I) on table public.%I from %I', g.privilege_type, g.column_name, g.table_name, g.grantee);");
+lines.push('  end loop;');
+lines.push('end $$;');
+lines.push('');
 lines.push('revoke all on public.customers, public.products, public.orders, public.order_items');
 lines.push('  from anon, authenticated;');
 lines.push('');
@@ -65,6 +84,22 @@ for (const grant of grants) {
   lines.push(`grant ${privilege} on public.${table} to ${role};`);
 }
 if (grants.length) lines.push('');
+
+const columnPrivileges = new Set(['SELECT', 'INSERT', 'UPDATE', 'REFERENCES']);
+const columnGrants = [...(snapshot.column_grants || [])].sort((a, b) =>
+  `${a.table}|${a.column}|${a.role}|${a.privilege}`.localeCompare(`${b.table}|${b.column}|${b.role}|${b.privilege}`)
+);
+for (const grant of columnGrants) {
+  const table = ident(grant.table);
+  const column = ident(grant.column);
+  const role = ident(grant.role);
+  const privilege = String(grant.privilege).toUpperCase();
+  if (!tables.includes(table)) throw new Error(`column grant for unexpected table: ${table}`);
+  if (!roles.includes(role)) throw new Error(`column grant for unexpected role: ${role}`);
+  if (!columnPrivileges.has(privilege)) throw new Error(`unexpected column privilege: ${privilege}`);
+  lines.push(`grant ${privilege} (${column}) on public.${table} to ${role};`);
+}
+if (columnGrants.length) lines.push('');
 
 for (const policy of snapshot.policies || []) {
   const table = ident(policy.table);

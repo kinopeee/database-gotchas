@@ -23,6 +23,22 @@ select jsonb_pretty(jsonb_build_object(
       and table_name in (select name from t)
       and grantee in ('anon', 'authenticated')
   ),
+  'column_grants', (
+    select coalesce(jsonb_agg(jsonb_build_object(
+             'table', c.relname, 'column', a.attname, 'role', grantee.rolname, 'privilege', acl.privilege_type)
+           order by c.relname, a.attname, grantee.rolname, acl.privilege_type), '[]'::jsonb)
+    from pg_attribute a
+    join pg_class c on c.oid = a.attrelid
+    join pg_namespace n on n.oid = c.relnamespace
+    cross join lateral aclexplode(a.attacl) acl
+    join pg_roles grantee on grantee.oid = acl.grantee
+    where n.nspname = 'public'
+      and c.relname in (select name from t)
+      and a.attnum > 0
+      and not a.attisdropped
+      and a.attacl is not null
+      and grantee.rolname in ('anon', 'authenticated')
+  ),
   'policies', (
     select coalesce(jsonb_agg(jsonb_build_object(
              'table', tablename, 'name', policyname, 'permissive', permissive,
