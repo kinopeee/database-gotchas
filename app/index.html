@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Shop · My orders</title>
+<style>
+  :root { --ink: #1c1d21; --muted: #6b6f78; --line: #e4e5e9; --accent: #1f7a4d; --bad: #b42318; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #f6f7f9; }
+  header { background: #fff; border-bottom: 1px solid var(--line); padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+  header b { font-size: 20px; }
+  main { max-width: 880px; margin: 32px auto; padding: 0 16px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 24px; }
+  h1 { font-size: 28px; margin: 0 0 16px; }
+  form { display: grid; gap: 12px; max-width: 360px; }
+  input, button { font: inherit; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); }
+  button { background: var(--accent); color: #fff; border: 0; cursor: pointer; }
+  button.link { background: none; color: var(--muted); padding: 0; }
+  .error { background: #fef3f2; color: var(--bad); border: 1px solid #fecdca; border-radius: 8px; padding: 12px 16px; font-family: ui-monospace, monospace; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.num { text-align: right; white-space: nowrap; }
+  .status { font-size: 13px; padding: 2px 8px; border-radius: 99px; background: #eef4ff; }
+  .muted { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<header><b>Demo Shop</b><span id="who" class="muted"></span></header>
+<main>
+  <div class="card">
+    <h1>My orders</h1>
+    <form id="login">
+      <input id="email" type="email" placeholder="Email" autocomplete="username" required>
+      <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
+      <button type="submit">Sign in</button>
+    </form>
+    <div id="out"></div>
+  </div>
+  <p class="muted">Demo data only.</p>
+</main>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+  const sb = supabase.createClient(window.SHOP_CONFIG.url, window.SHOP_CONFIG.publishableKey);
+  const out = document.getElementById('out');
+  const loginForm = document.getElementById('login');
+  const who = document.getElementById('who');
+
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const showError = (e) => { out.innerHTML = '<div class="error">' + esc(e.message || e) + '</div>'; };
+
+  async function loadOrders(user) {
+    loginForm.hidden = true;
+    who.innerHTML = esc(user.email) + ' · <button class="link" id="logout">Sign out</button>';
+    document.getElementById('logout').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+    out.textContent = 'Loading…';
+
+    const { data: me, error: e1 } = await sb.from('customers').select('id, name').eq('user_id', user.id).single();
+    if (e1) return showError(e1);
+
+    const { data: orders, error: e2 } = await sb
+      .from('orders')
+      .select('id, status, total, created_at, order_items(quantity, unit_price, products(name))')
+      .eq('customer_id', me.id)
+      .order('created_at', { ascending: false })
+      .limit(20);
+    if (e2) return showError(e2);
+
+    if (!orders.length) { out.innerHTML = '<p>No orders yet.</p>'; return; }
+    out.innerHTML = '<p>Hello, ' + esc(me.name) + '.</p><table><thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Status</th><th class="num">Total</th></tr></thead><tbody>' +
+      orders.map((o) => '<tr><td>#' + esc(o.id) + '</td><td>' + esc(new Date(o.created_at).toLocaleDateString()) + '</td><td>' +
+        (o.order_items || []).map((i) => esc(i.products?.name) + ' × ' + esc(i.quantity)).join('<br>') +
+        '</td><td><span class="status">' + esc(o.status) + '</span></td><td class="num">$' + esc(Number(o.total).toFixed(2)) + '</td></tr>').join('') +
+      '</tbody></table>';
+  }
+
+  loginForm.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const { data, error } = await sb.auth.signInWithPassword({
+      email: document.getElementById('email').value,
+      password: document.getElementById('password').value,
+    });
+    if (error) return showError(error);
+    loadOrders(data.user);
+  });
+
+  sb.auth.getSession().then(({ data }) => { if (data.session) loadOrders(data.session.user); });
+}
+</script>
+</body>
+</html>
