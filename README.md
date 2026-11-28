@@ -16,14 +16,15 @@ A public learning demo that shows how database evidence—not guesswork—turns 
 - `sql/workload.pgbench` — the four application queries with random parameters.
 - `sql/reset_indexes.sql` — drops non-primary-key demo indexes and resets statement statistics.
 - `supabase/functions/metrics/index.ts` — read-only Edge Function used by the dashboard.
-- `docs/` — static GitHub Pages dashboard.
+- `docs/` — static video-first GitHub Pages publication.
+- `live-dashboard/` — original live dashboard implementation used to produce the recording.
 - `supabase/migrations/` — evidence-backed index migration.
 - `media/` — recorded fix video and screenshots.
 - `REPORT.md` — measurements, plans, index evidence, and index sizes.
 
 ## Safety and limits
 
-This is a dedicated disposable demo project. The Edge Function is read-only and has a 3 second statement timeout. The browser stops polling after 5 minutes and only polls while its tab is visible. The database URL, database password, and Supabase access token must never be committed. Only the public anon key and function URL belong in `docs/config.js`.
+This is a dedicated disposable demo project. The Edge Function is read-only and has a 3 second statement timeout. The browser stops polling after 5 minutes and only polls while its tab is visible. The database URL, database password, and Supabase access token must never be committed. Only the public anon key and function URL belong in `live-dashboard/config.js` when intentionally reproducing the live dashboard.
 
 ## Reproduce it on your own free Supabase project
 
@@ -67,9 +68,9 @@ If the database URL secret is missing, set it as an Edge Function secret:
 supabase secrets set SUPABASE_DB_URL="$SUPABASE_DB_URL" --remote="$SUPABASE_PROJECT_REF"
 ```
 
-### 4. Publish the dashboard
+### 4. Publish the static video page
 
-Edit `docs/config.js`:
+The public `docs/` page is static and makes no database requests. The Pages workflow copies `media/lesson1.mp4` and the screenshots into the deployment artifact. To reproduce the original live dashboard locally or on a separate deployment, edit `live-dashboard/config.js`:
 
 ```js
 window.DEVIN_DBA_CONFIG = {
@@ -78,7 +79,7 @@ window.DEVIN_DBA_CONFIG = {
 };
 ```
 
-Publish `docs/` with GitHub Pages. The first time only, open the repository **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**. Later deployments run automatically through `.github/workflows/pages.yml`. Do not commit the database URL or access token.
+Publish `docs/` with GitHub Pages. The first time only, open the repository **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**. Later deployments run automatically through `.github/workflows/pages.yml`. Do not commit the database URL or access token. Do not publish `live-dashboard/config.js` unless you intentionally want a live polling deployment.
 
 ### 5. Capture the baseline
 
@@ -91,8 +92,8 @@ Then inspect `pg_stat_statements` and run `EXPLAIN (ANALYZE, BUFFERS)` for each 
 
 ### 6. Apply the evidence-backed indexes
 
-Apply the migration in `supabase/migrations/`, repeat the measurements, and compare the results in `REPORT.md` and `docs/results.json`.
+Apply the migration in `supabase/migrations/`, repeat the measurements, and compare the results in `REPORT.md` and `live-dashboard/results.json`.
 
 ## Video
 
-`media/lesson1.mp4` records the index fix while the dashboard is under a 6-client `pgbench` load. `media/before.png`, `media/after.png`, and `media/summary.png` capture the slow state, fixed state, and comparison view.
+`media/lesson1.mp4` records the index fix while the dashboard is under a 6-client `pgbench` load. The public GitHub Pages site embeds this video without polling the database. `media/before.png`, `media/after.png`, and `media/summary.png` capture the slow state, fixed state, and comparison view.

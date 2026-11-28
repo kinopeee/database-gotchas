@@ -16,14 +16,15 @@
 - `sql/workload.pgbench` — ランダムな引数を使う4つのアプリケーションクエリ
 - `sql/reset_indexes.sql` — 主キー以外のデモ用インデックス削除と統計リセット
 - `supabase/functions/metrics/index.ts` — ダッシュボード用の読み取り専用 Edge Function
-- `docs/` — GitHub Pages 用の静的ダッシュボード
+- `docs/` — 動画中心の静的な GitHub Pages 公開ページ
+- `live-dashboard/` — 録画時に使った元のライブダッシュボード実装
 - `supabase/migrations/` — 証拠に基づくインデックス migration
 - `media/` — 修正動画とスクリーンショット
 - `REPORT.md` — 測定値、実行計画、根拠、インデックスサイズ
 
 ## 安全性と制限
 
-専用の使い捨てデモプロジェクトを前提にしています。Edge Function は読み取り専用で、statement timeout は3秒です。ブラウザはタブが表示中だけポーリングし、5分で停止します。データベースURL、DBパスワード、Supabase access token はコミットしないでください。`docs/config.js` に入れてよいのは公開用 anon key と function URL だけです。
+専用の使い捨てデモプロジェクトを前提にしています。Edge Function は読み取り専用で、statement timeout は3秒です。ブラウザはタブが表示中だけポーリングし、5分で停止します。データベースURL、DBパスワード、Supabase access token はコミットしないでください。公開用 anon key と function URL は、意図的にライブダッシュボードを再現する場合だけ `live-dashboard/config.js` に入れてください。
 
 ## 自分の無料 Supabase プロジェクトで再現する
 
@@ -65,9 +66,9 @@ DB URL の secret がなければ設定します。
 supabase secrets set SUPABASE_DB_URL="$SUPABASE_DB_URL" --remote="$SUPABASE_PROJECT_REF"
 ```
 
-### 4. ダッシュボード公開
+### 4. 静的動画ページの公開
 
-`docs/config.js` を編集します。
+公開用 `docs/` は静的ページで、データベースへリクエストしません。Pages workflowが `media/lesson1.mp4` とスクリーンショットをデプロイ成果物へコピーします。元のライブダッシュボードをローカルまたは別デプロイで再現する場合だけ、`live-dashboard/config.js` を編集します。
 
 ```js
 window.DEVIN_DBA_CONFIG = {
@@ -76,7 +77,7 @@ window.DEVIN_DBA_CONFIG = {
 };
 ```
 
-`docs/` を GitHub Pages で公開します。初回だけリポジトリの **Settings → Pages → Build and deployment → Source** で **GitHub Actions** を選んでください。以後は `.github/workflows/pages.yml` が自動公開します。データベースURLや access token はコミットしないでください。
+`docs/` を GitHub Pages で公開します。初回だけリポジトリの **Settings → Pages → Build and deployment → Source** で **GitHub Actions** を選んでください。以後は `.github/workflows/pages.yml` が自動公開します。データベースURLや access token はコミットしないでください。live pollingさせたい場合以外、`live-dashboard/config.js` は公開しないでください。
 
 ### 5. ベースライン測定
 
@@ -89,8 +90,8 @@ pgbench "$SUPABASE_DB_URL" -n -f sql/workload.pgbench -T 60 -c 6
 
 ### 6. インデックス適用
 
-`supabase/migrations/` の migration を適用し、同じ条件で再測定します。結果は `REPORT.md` と `docs/results.json` で比較できます。
+`supabase/migrations/` の migration を適用し、同じ条件で再測定します。結果は `REPORT.md` と `live-dashboard/results.json` で比較できます。
 
 ## 動画
 
-`media/lesson1.mp4` は、6クライアントの `pgbench` 負荷をかけた状態でインデックスを追加する様子を記録したものです。`media/before.png`、`media/after.png`、`media/summary.png` は低速状態、改善後、比較画面のスクリーンショットです。
+`media/lesson1.mp4` は、6クライアントの `pgbench` 負荷をかけた状態でインデックスを追加する様子を記録したものです。公開GitHub Pagesではデータベースへポーリングせず、この動画を埋め込み表示します。`media/before.png`、`media/after.png`、`media/summary.png` は低速状態、改善後、比較画面のスクリーンショットです。

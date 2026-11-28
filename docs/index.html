@@ -3,93 +3,95 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Devin as DBA — Lesson 1</title>
+  <title>Devin as DBA — Lesson 1: Missing indexes</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <div id="dashboard" class="dashboard">
+  <main class="page">
     <header class="hero">
-      <div>
-        <div class="eyebrow">Average latency · last 5 seconds</div>
-        <div class="hero-row">
-          <div id="averageLatency" class="average unknown">--</div>
-          <div class="error-pill"><span id="errorCount">0</span> errors</div>
-        </div>
-      </div>
-      <div class="hero-meta">
-        <div class="live-dot" aria-hidden="true"></div>
-        <span id="connectionState">connecting</span>
-        <a class="summary-link" href="#summary">summary</a>
-      </div>
-    </header>
-
-    <main class="layout">
-      <section class="chart-card">
-        <div class="section-title">Live query latency</div>
-        <canvas id="latencyChart" aria-label="Live latency chart"></canvas>
-        <div class="legend">
-          <span><i class="q1"></i>order history</span>
-          <span><i class="q2"></i>order items</span>
-          <span><i class="q3"></i>email lookup</span>
-          <span><i class="q4"></i>pending orders</span>
-        </div>
-      </section>
-
-      <aside class="side-column">
-        <section class="panel indexes-panel">
-          <div class="section-title">Indexes</div>
-          <ul id="indexList" class="index-list"></ul>
-        </section>
-        <section class="panel slow-panel">
-          <div class="section-title">Slowest queries</div>
-          <ol id="statementList" class="statement-list"></ol>
-        </section>
-      </aside>
-
-      <section class="order-panel">
-        <div class="shop-header">
-          <div>
-            <div class="section-title">Order history</div>
-            <div id="orderCustomer" class="muted">customer --</div>
-          </div>
-          <div class="load-state">
-            <span id="orderSpinner" class="spinner" aria-hidden="true"></span>
-            <span id="orderTiming">waiting</span>
-          </div>
-        </div>
-        <table>
-          <thead>
-            <tr><th>Order</th><th>Status</th><th>Total</th><th>Placed</th></tr>
-          </thead>
-          <tbody id="orderRows"></tbody>
-        </table>
-      </section>
-    </main>
-
-    <footer class="footnote">Demo data on Supabase Free: 1M orders, 2M order items</footer>
-
-    <div id="resumeOverlay" class="resume-overlay" hidden>
-      <div>
-        <h1>Demo paused</h1>
-        <p>Polling stopped after 5 minutes so public visitors cannot keep the database busy.</p>
-        <button id="resumeButton">Resume</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="summaryView" class="summary-view" hidden>
-    <header>
       <div class="eyebrow">Devin as DBA · Lesson 1</div>
       <h1>Missing indexes: before vs after</h1>
-      <p id="summaryGenerated" class="muted"></p>
+      <p>
+        A static video walkthrough of diagnosing four slow Supabase Postgres queries with
+        <code>pg_stat_statements</code> and <code>EXPLAIN (ANALYZE, BUFFERS)</code>, then fixing them with evidence-backed indexes.
+        This page makes no live database requests.
+      </p>
     </header>
-    <div class="summary-cards" id="summaryCards"></div>
-    <div class="summary-pgbench" id="summaryPgbench"></div>
-    <a class="back-link" href="#">← back to live dashboard</a>
-  </div>
 
-  <script src="./config.js"></script>
-  <script src="./app.js"></script>
+    <section class="video-panel" aria-labelledby="video-title">
+      <div class="section-heading">
+        <h2 id="video-title">Recorded fix under load</h2>
+        <span>4 min · six-client pgbench workload</span>
+      </div>
+      <video controls preload="metadata" poster="./media/summary.png" src="./media/lesson1.mp4"></video>
+    </section>
+
+    <section class="results" aria-labelledby="results-title">
+      <div class="section-heading">
+        <h2 id="results-title">Measured result</h2>
+        <span>median of 5 EXPLAIN ANALYZE runs per query</span>
+      </div>
+      <div class="result-grid">
+        <article>
+          <h3>order history</h3>
+          <strong>817.3×</strong>
+          <p><span>before</span>49.037 ms</p>
+          <p><span>after</span>0.060 ms</p>
+        </article>
+        <article>
+          <h3>order items</h3>
+          <strong>10,651.6×</strong>
+          <p><span>before</span>660.398 ms</p>
+          <p><span>after</span>0.062 ms</p>
+        </article>
+        <article>
+          <h3>email lookup</h3>
+          <strong>1,382.8×</strong>
+          <p><span>before</span>67.758 ms</p>
+          <p><span>after</span>0.049 ms</p>
+        </article>
+        <article>
+          <h3>pending orders</h3>
+          <strong>666.0×</strong>
+          <p><span>before</span>82.590 ms</p>
+          <p><span>after</span>0.124 ms</p>
+        </article>
+      </div>
+      <div class="pgbench">
+        pgbench: <b>7,378.216 ms / 0.813205 TPS</b> before → <b>419.769 ms / 14.293583 TPS</b> after
+      </div>
+    </section>
+
+    <section class="frames" aria-labelledby="frames-title">
+      <div class="section-heading">
+        <h2 id="frames-title">Before and after</h2>
+        <span>the live dashboard captured during the original run</span>
+      </div>
+      <div class="frame-grid">
+        <figure>
+          <img src="./media/before.png" alt="Dashboard before indexes with red high latency">
+          <figcaption>Before: sequential scans under load</figcaption>
+        </figure>
+        <figure>
+          <img src="./media/after.png" alt="Dashboard after indexes with low latency">
+          <figcaption>After: evidence-backed indexes in place</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="evidence" aria-labelledby="evidence-title">
+      <div class="section-heading">
+        <h2 id="evidence-title">Evidence</h2>
+      </div>
+      <div class="evidence-grid">
+        <a href="https://github.com/kinopeee/devin-dba-lesson1/blob/main/REPORT.md">Full report</a>
+        <a href="https://github.com/kinopeee/devin-dba-lesson1/tree/main/evidence">EXPLAIN plans and raw measurements</a>
+        <a href="https://github.com/kinopeee/devin-dba-lesson1/blob/main/supabase/migrations/20261128115830_add_indexes.sql">Index migration</a>
+        <a href="https://github.com/kinopeee/devin-dba-lesson1">Repository</a>
+      </div>
+      <p class="note">Added index total: 66.6 MiB. Demo data on Supabase Free: 1M orders, 2M order items.</p>
+    </section>
+  </main>
 </body>
 </html>
