@@ -46,14 +46,14 @@ Sources: [`evidence/pg-stats-before.txt`](evidence/pg-stats-before.txt), [`evide
 
 ### Layer 3 — end-to-end pgbench latency
 
-| Run | Latency average | TPS | Network estimate |
+| Run | Latency average | TPS | Round-trip estimate |
 |---|---:|---:|---:|
 | Before indexes | 7,378.216 ms | 0.813205 | 403.808 ms ≈ 5.47% |
 | After indexes | 419.769 ms | 14.293583 | 403.808 ms ≈ 96.20% |
 
-Each workload transaction issues four SELECT statements sequentially. Multiplying the single-statement round trip by four gives **4 × 100.952 = 403.808 ms** as a simple network-floor estimate per transaction. This is an estimate, not a direct measurement of four separate round trips inside `pgbench`.
+Each workload transaction issues four SELECT statements sequentially. Multiplying the single-statement round trip by four gives **4 × 100.952 = 403.808 ms** as a simple statement round-trip estimate per transaction. This is an estimate, not a direct measurement of four separate round trips inside `pgbench`; it is round-trip overhead rather than pure transit time because `SELECT 1` also includes a small amount of pooler/Postgres work.
 
-The layers are close but do not reconcile exactly. The sum of the four pg_stat means is 6,764.59 ms before and 12.10 ms after. Adding the 403.808 ms network estimate gives 7,168.398 ms before and 415.908 ms after, leaving **209.818 ms** unexplained before and **3.861 ms** after. Possible causes are client scheduling, protocol handling, queueing, and aggregation mismatch: pg_stat reports mean statement execution time, while pgbench reports mean transaction latency. These measurements are intentionally shown as separate layers rather than adjusted to force agreement.
+The layers are close but do not reconcile exactly. The sum of the four pg_stat means is 6,764.59 ms before and 12.10 ms after. Adding the 403.808 ms round-trip estimate gives 7,168.398 ms before and 415.908 ms after, leaving **209.818 ms** unexplained before and **3.861 ms** after. Possible causes are client scheduling, protocol handling, queueing, and aggregation mismatch: pg_stat reports mean statement execution time, while pgbench reports mean transaction latency. These measurements are intentionally shown as separate layers rather than adjusted to force agreement.
 
 ## Added index size
 
