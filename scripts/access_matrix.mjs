@@ -94,7 +94,8 @@ async function signIn(email) {
 
 async function restCount(table, token, extraQuery = '', key = publishableKey) {
   const suffix = extraQuery ? `&${extraQuery}` : '';
-  return request(`/rest/v1/${table}?select=id&limit=1${suffix}`, {
+  const select = table === 'products' ? 'id,name,category,price' : 'id';
+  return request(`/rest/v1/${table}?select=${select}&limit=1${suffix}`, {
     token,
     key,
     headers: { Prefer: 'count=exact' },
