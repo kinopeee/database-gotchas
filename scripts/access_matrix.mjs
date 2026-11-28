@@ -117,13 +117,20 @@ async function truthViaService(aliceId, bobId) {
   const bobCustomer = customers.rows.find((row) => row.user_id === bobId);
   if (!aliceCustomer || !bobCustomer) throw new Error('Alice or Bob customer row is missing');
 
+  const orderIdsFor = async (customer) => {
+    const result = await restRows(`/rest/v1/orders?select=id&customer_id=eq.${customer.id}`, secretKey);
+    return result.rows.map((row) => row.id);
+  };
   const ownerCounts = {};
   for (const [key, customer] of [['alice', aliceCustomer], ['bob', bobCustomer]]) {
+    const orderIds = await orderIdsFor(customer);
     ownerCounts[key] = {
       customer,
       customers: await countOnly(`/rest/v1/customers?select=id&limit=1&user_id=eq.${customer.user_id}`),
       orders: await countOnly(`/rest/v1/orders?select=id&limit=1&customer_id=eq.${customer.id}`),
-      order_items: await countOnly(`/rest/v1/order_items?select=id,orders!inner(customer_id)&limit=1&orders.customer_id=eq.${customer.id}`),
+      order_items: orderIds.length
+        ? await countOnly(`/rest/v1/order_items?select=id&limit=1&order_id=in.(${orderIds.join(',')})`)
+        : 0,
     };
   }
   const products = await countOnly('/rest/v1/products?select=id&limit=1');
@@ -131,7 +138,10 @@ async function truthViaService(aliceId, bobId) {
   const firstRows = {};
   for (const [key, customer] of [['alice', aliceCustomer], ['bob', bobCustomer]]) {
     const orderRows = await restRows(`/rest/v1/orders?select=id,status,customer_id&customer_id=eq.${customer.id}&order=id.asc&limit=1`, secretKey);
-    const itemRows = await restRows(`/rest/v1/order_items?select=id,order_id,orders!inner(customer_id)&orders.customer_id=eq.${customer.id}&order=id.asc&limit=1`, secretKey);
+    const orderIds = await orderIdsFor(customer);
+    const itemRows = orderIds.length
+      ? await restRows(`/rest/v1/order_items?select=id,order_id&order_id=in.(${orderIds.join(',')})&order=id.asc&limit=1`, secretKey)
+      : { rows: [] };
     firstRows[key] = {
       customer,
       order: orderRows.rows[0] || null,
@@ -197,6 +207,14 @@ function truthViaFixture() {
   };
 }
 
+function denialFor(result, table, tableHasRows) {
+  const error = errorMessage(result);
+  if (error?.includes('permission denied for table')) return 'grant';
+  const count = contentRangeCount(result);
+  if (!error && count === 0 && tableHasRows[table]) return 'rls';
+  return null;
+}
+
 function classifyRead(expected, result, identityKey) {
   const count = contentRangeCount(result);
   const error = errorMessage(result);
@@ -234,6 +252,7 @@ function cellText(cell) {
   if (!cell) return '—';
   const parts = [cell.verdict];
   if (cell.count != null) parts.push(String(cell.count));
+  if (cell.denial) parts.push(`denial=${cell.denial}`);
   if (cell.error) parts.push(mdEscape(cell.error));
   return parts.join(' ');
 }
@@ -273,6 +292,13 @@ const expected = {
   },
 };
 
+const tableHasRows = {
+  products: truth.products > 0,
+  customers: truth.ownerCounts.alice.customers + truth.ownerCounts.bob.customers > 0,
+  orders: truth.ownerCounts.alice.orders + truth.ownerCounts.bob.orders > 0,
+  order_items: truth.ownerCounts.alice.order_items + truth.ownerCounts.bob.order_items > 0,
+};
+
 const reads = {};
 for (const identity of identities) {
   reads[identity.key] = {};
@@ -280,10 +306,24 @@ for (const identity of identities) {
     const result = await restCount(table, identity.token);
     reads[identity.key][table] = {
       status: result.status,
+      denial: denialFor(result, table, tableHasRows),
       ...classifyRead(expected[identity.key][table], result, identity.key),
     };
   }
 }
+
+const anonymousGates = ['orders', 'order_items'].map((table) => {
+  const cell = reads.anonymous[table];
+  const verdict = cell.count !== 0 ? 'LEAK' : cell.denial === 'rls' ? 'OK (RLS)' : cell.denial === 'grant' ? 'OK (GRANT)' : 'BROKEN';
+  return {
+    table,
+    count: cell.count,
+    status: cell.status,
+    denial: cell.denial,
+    verdict,
+    error: cell.error,
+  };
+});
 
 const writes = [];
 async function probeWrite(identity, targetOwner, table, row, column, value, expectedRows) {
@@ -417,6 +457,7 @@ const matrix = {
     bob: truth.ownerCounts.bob,
   },
   reads,
+  anonymousGates,
   writes,
   rowChecks,
   app,
@@ -433,6 +474,14 @@ for (const identity of identities) {
   const cells = tables.map((table) => cellText(reads[identity.key][table]));
   const appCell = identity.key === 'alice' ? `${app.verdict}${app.error ? ' ' + mdEscape(app.error) : ''}` : '—';
   lines.push(`| ${identity.label} | ${cells.join(' | ')} | ${appCell} |`);
+}
+lines.push('');
+lines.push('## Anonymous zero-row gates');
+lines.push('');
+lines.push('| Table | Count | Denial | Verdict | HTTP | Error |');
+lines.push('|---|---:|---|---|---:|---|');
+for (const gate of anonymousGates) {
+  lines.push(`| ${gate.table} | ${gate.count} | ${gate.denial || ''} | ${gate.verdict} | ${gate.status} | ${mdEscape(gate.error || '')} |`);
 }
 lines.push('');
 lines.push('## No-op write probes');
@@ -472,6 +521,9 @@ for (const identity of identities) {
     const verdict = reads[identity.key][table].verdict;
     if (verdict !== 'OK') bad.push(`${identity.key}.${table}: ${verdict}`);
   }
+}
+for (const gate of anonymousGates) {
+  if (!gate.verdict.startsWith('OK')) bad.push(`anonymous gate ${gate.table}: ${gate.verdict}`);
 }
 for (const write of writes) {
   if (write.verdict !== 'OK') bad.push(`${write.actor}->${write.targetOwner}.${write.table}: ${write.verdict}`);
