@@ -5,6 +5,7 @@
 
 set statement_timeout = 0;
 
+-- guardrails-ignore drop_table: dedicated disposable demo project; setup intentionally recreates empty demo tables
 drop table if exists order_items, orders, products, customers cascade;
 
 create table customers (
