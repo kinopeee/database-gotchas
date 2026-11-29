@@ -3,30 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Devin as DBA — Lesson 1: インデックス不足</title>
+  <title>データベースあるある #1: インデックス不足</title>
   <meta name="description" content="Supabase Postgresの遅いクエリをpg_stat_statementsとEXPLAINで診断し、証拠ベースのindexで直す静的動画教材です。">
-  <meta property="og:title" content="Devin as DBA — Lesson 1: インデックス不足">
+  <meta property="og:title" content="データベースあるある #1: インデックス不足">
   <meta property="og:description" content="証拠ベースのindexで、最も遅いクエリの負荷時平均を3,642.29 msから2.56 msへ。">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://kinopeee.github.io/devin-dba-lesson1/ja/">
-  <meta property="og:image" content="https://kinopeee.github.io/devin-dba-lesson1/media/social-ja.png">
+  <meta property="og:url" content="https://kinopeee.github.io/database-gotchas/ja/">
+  <meta property="og:image" content="https://kinopeee.github.io/database-gotchas/media/social-ja.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="675">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Devin as DBA — Lesson 1: インデックス不足">
+  <meta name="twitter:title" content="データベースあるある #1: インデックス不足">
   <meta name="twitter:description" content="日本語テロップ付き60秒動画と、EXPLAIN/pgbenchの3層レイテンシ evidence。">
-  <meta name="twitter:image" content="https://kinopeee.github.io/devin-dba-lesson1/media/social-ja.png">
+  <meta name="twitter:image" content="https://kinopeee.github.io/database-gotchas/media/social-ja.png">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../styles.css">
 </head>
 <body>
   <main class="page">
     <header class="hero">
-      <div class="eyebrow">Devin as DBA · Lesson 1</div>
+      <div class="eyebrow">データベースあるある · #1</div>
       <h1>インデックス不足: before vs after</h1>
       <p>
         Supabase Postgresの4つの遅いクエリを <code>pg_stat_statements</code> と
-        <code>EXPLAIN (ANALYZE, BUFFERS)</code> で診断し、証拠にもとづくindexで直す静的な動画教材です。
+        <code>EXPLAIN (ANALYZE, BUFFERS)</code> で診断し、証拠にもとづくindexで直す静的な動画教材です。実験には AI エージェントの Devin を使いました。
         このページはデータベースへ一切リクエストしません。
       </p>
       <p class="language-switch"><a href="../" hreflang="en" lang="en">English page</a></p>
@@ -131,10 +131,10 @@
         <h2 id="evidence-title">証拠</h2>
       </div>
       <div class="evidence-grid">
-        <a href="https://github.com/kinopeee/devin-dba-lesson1/blob/main/REPORT.md">完全なreport</a>
-        <a href="https://github.com/kinopeee/devin-dba-lesson1/tree/main/evidence">EXPLAIN planと生測定値</a>
-        <a href="https://github.com/kinopeee/devin-dba-lesson1/blob/main/supabase/migrations/20261128115830_add_indexes.sql">index migration</a>
-        <a href="https://github.com/kinopeee/devin-dba-lesson1">Repository</a>
+        <a href="https://github.com/kinopeee/database-gotchas/blob/main/REPORT.md">完全なreport</a>
+        <a href="https://github.com/kinopeee/database-gotchas/tree/main/evidence">EXPLAIN planと生測定値</a>
+        <a href="https://github.com/kinopeee/database-gotchas/blob/main/supabase/migrations/20261128115830_add_indexes.sql">index migration</a>
+        <a href="https://github.com/kinopeee/database-gotchas">Repository</a>
       </div>
       <p class="note">追加index合計: 66.6 MiB。demo data: 1M orders / 2M order items。</p>
     </section>

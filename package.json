@@ -1,5 +1,5 @@
 {
-  "name": "devin-dba-lesson1",
+  "name": "database-gotchas",
   "private": true,
   "version": "1.0.0",
   "description": "Evidence-backed Supabase index tuning demo",

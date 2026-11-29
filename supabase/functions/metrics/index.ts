@@ -37,7 +37,7 @@ function getSql(dbUrl: string) {
       idle_timeout: 20,
       connect_timeout: 10,
       connection: {
-        application_name: "devin-dba-lesson1-metrics",
+        application_name: "database-gotchas-metrics",
       },
     });
   }

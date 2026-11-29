@@ -1,4 +1,6 @@
-# Devin as DBA — Lesson 1: missing indexes
+# Database Gotchas #1: Missing indexes
+
+Database Gotchas is a series that demonstrates one common database pitfall at a time through experiments. In this lesson, Devin is the AI agent used to run the experiment, measure the database evidence, and apply the fix.
 
 A public learning demo that shows how database evidence—not guesswork—turns a slow workload into a fast one. The demo database contains 100k customers, 5k products, 1M orders, and 2M order items on a Supabase Free project. The tables start with primary keys only; the workload is then diagnosed with `pg_stat_statements` and `EXPLAIN (ANALYZE, BUFFERS)`, and fixed with the smallest justified set of indexes.
 

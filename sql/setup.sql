@@ -1,4 +1,4 @@
--- Devin as DBA demo: schema + sample data for Supabase (Postgres)
+-- Database Gotchas demo: schema + sample data for Supabase (Postgres)
 -- Intentionally NO secondary indexes (only primary keys), so the workload is slow.
 -- Run with psql:  psql "$DATABASE_URL" -f setup.sql
 -- Size: about 100k customers, 5k products, 1M orders, 2M order_items (roughly 250MB)
