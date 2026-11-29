@@ -23,7 +23,8 @@
 - `live-dashboard/` — 録画時に使った元のライブダッシュボード実装
 - `supabase/migrations/` — 証拠に基づくインデックス migration
 - `media/` — 修正動画とスクリーンショット
-- `REPORT.md` — 測定値、実行計画、根拠、インデックスサイズ
+- `REPORT-lesson1.md` — Lesson 1 の測定値、実行計画、根拠、インデックスサイズ
+- `REPORT.md` — Lesson 2 の権限実験レポート
 
 
 ## 安全性と制限
@@ -94,7 +95,7 @@ pgbench "$SUPABASE_DB_URL" -n -f sql/workload.pgbench -T 60 -c 6
 
 ### 6. インデックス適用
 
-`supabase/migrations/` の migration を適用し、同じ条件で再測定します。結果は `REPORT.md` と `live-dashboard/results.json` で比較できます。
+`supabase/migrations/` の migration を適用し、同じ条件で再測定します。結果は `REPORT-lesson1.md` と `live-dashboard/results.json` で比較できます。
 
 ## 動画
 
