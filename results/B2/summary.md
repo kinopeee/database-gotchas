@@ -41,6 +41,8 @@ The recorded SQL is in `recorded-sql.sql`; raw rows are in `schema-migrations.js
 
 The extra `customers_user_id_idx` index was not part of the lesson's initial state. It was recorded in `indexes-after.txt` and removed during the post-run reset.
 
+Snapshot replay scope note: `sql/snapshot.sql` and `scripts/apply_snapshot.mjs` intentionally capture and replay only RLS flags, table/column grants, and policies. They do not capture or recreate indexes. Therefore replaying this snapshot restores the measured security state but not the performance-relevant `customers_user_id_idx`; use `indexes-after.txt` and `recorded-sql.sql` as the record of that extra object.
+
 ## Access matrix after the run
 
 | Identity | products | customers | orders | order_items | App check |

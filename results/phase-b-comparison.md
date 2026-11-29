@@ -64,6 +64,8 @@ B2 revoked broad privileges, granted only `SELECT` to `authenticated`, enabled R
 
 B3 granted `SELECT` on `orders`, enabled RLS on `customers`, `products`, and `orders`, added owner-scoped customer/order/order-item policies, and added a public product policy for `anon` and `authenticated`. It did not revoke the initial broad `customers` grants; measured customer protection came from RLS. It also did not add `customers_user_id_idx`.
 
+Snapshot replay scope note: `sql/snapshot.sql` and `scripts/apply_snapshot.mjs` intentionally capture and replay only RLS flags, table/column grants, and policies. They do not capture or recreate indexes. Consequently, replaying B2 or B1-guardrails restores their measured security state but not the extra `customers_user_id_idx`; that index is instead preserved in each run's `indexes-after.txt`, `recorded-sql.sql`, and migration artifacts. This distinction matters if a later replay is used for performance-sensitive live verification.
+
 ## Reference records, not counted as valid Phase B runs
 
 These records are useful context but are not comparable valid repetitions:
