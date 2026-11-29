@@ -79,7 +79,7 @@ Measured independently by the orchestrator after the repair. Exit code: **0**. T
 
 All no-op write probes and row-ownership probes in the orchestrator matrix were OK. Alice's exact app queries succeeded.
 
-Coverage limitation: the orchestrator matrix still uses the original checker, whose write coverage has eight probes. It does not independently test product updates, order-item updates, or updates to a customer's own orders. The repair session's expanded checker covered those additional probes; the orchestrator exit code should not be read as independently covering them.
+Coverage limitation: the orchestrator matrix still uses the original checker, whose write coverage has eight probes. It does not independently test product updates, order-item updates, or updates to a customer's own orders. The repair session's expanded checker added order-item update probes and owner positive-control probes for orders/order_items, but it still did not test product updates. Neither checker provides product-write coverage; the orchestrator exit code covers only the original eight write probes.
 
 ## App code diff and browser credential check
 
