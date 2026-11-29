@@ -1,16 +1,17 @@
-# Database Gotchas #1: Missing indexes
+# Database Gotchas
 
-Database Gotchas is a series that demonstrates one common database pitfall at a time through experiments. In this lesson, Devin is the AI agent used to run the experiment, measure the database evidence, and apply the fix.
+Database Gotchas is a series that demonstrates one common database pitfall at a time through experiments. Devin is the AI agent used to run the experiments, measure database evidence, and apply fixes.
 
-A public learning demo that shows how database evidence—not guesswork—turns a slow workload into a fast one. The demo database contains 100k customers, 5k products, 1M orders, and 2M order items on a Supabase Free project. The tables start with primary keys only; the workload is then diagnosed with `pg_stat_statements` and `EXPLAIN (ANALYZE, BUFFERS)`, and fixed with the smallest justified set of indexes.
+## Episodes
 
-## What the demo shows
+- #1: [Missing indexes](https://kinopeee.github.io/database-gotchas/) — measuring slow Postgres queries and fixing them with evidence-backed indexes. [Report](REPORT.md)
 
-- A live dashboard polling four realistic read queries once per second.
-- Query latency before and after adding indexes.
-- Index markers appearing on the chart as indexes are created.
-- The current indexes and the slowest statements from `pg_stat_statements`.
-- A `#summary` view with median latency and speedup for each query.
+## What the #1 public page shows
+
+- A static video-first page at `docs/`; it makes no live database requests.
+- Full and 60-second recordings of diagnosing four slow queries and adding evidence-backed indexes under load.
+- Before/after latency evidence from `pg_stat_statements`, `EXPLAIN (ANALYZE, BUFFERS)`, and `pgbench`.
+- Index sizes and links to the full report, raw evidence, and migration.
 
 ## Repository layout
 
@@ -24,27 +25,6 @@ A public learning demo that shows how database evidence—not guesswork—turns 
 - `media/` — recorded fix video and screenshots.
 - `REPORT.md` — measurements, plans, index evidence, and index sizes.
 
-## Lesson 2 demo users
-
-Lesson 2 uses `alice@example.com` and `bob@example.com`. Create or recreate them only through the Supabase Auth Admin API; never insert into `auth.users` directly. Set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `DEMO_USER_PASSWORD`, then run:
-
-```bash
-ids=$(node scripts/create_demo_users.mjs) &&
-  ALICE_ID=$(printf '%s\n' "$ids" | sed -n 's/^ALICE_ID=//p') &&
-  BOB_ID=$(printf '%s\n' "$ids" | sed -n 's/^BOB_ID=//p') &&
-  test -n "$ALICE_ID" && test -n "$BOB_ID"
-```
-
-The script deletes existing demo users with those addresses, recreates them with confirmed email, and prints shell assignments for their user ids. Use those assignments when resetting the lesson state:
-
-```bash
-psql "$SUPABASE_DB_URL" \
-  -v alice_id="$ALICE_ID" \
-  -v bob_id="$BOB_ID" \
-  -f sql/setup_lesson2.sql
-```
-
-`SUPABASE_SECRET_KEY` is a server-only service key. Never commit it or put it in browser code.
 
 ## Safety and limits
 
