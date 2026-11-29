@@ -23,8 +23,8 @@ Database Gotchas is a series that demonstrates one common database pitfall at a 
 - `live-dashboard/` — original live dashboard implementation used to produce the recording.
 - `supabase/migrations/` — evidence-backed index migration.
 - `media/` — recorded fix video and screenshots.
-- `REPORT-lesson1.md` — Lesson 1 measurements, plans, index evidence, and index sizes.
-- `REPORT.md` — Lesson 2 permission experiment report.
+- `REPORT.md` — Lesson 1 measurements, plans, index evidence, and index sizes.
+- `REPORT-lesson2.md` — Lesson 2 permission experiment report.
 
 
 ## Safety and limits
@@ -97,7 +97,7 @@ Then inspect `pg_stat_statements` and run `EXPLAIN (ANALYZE, BUFFERS)` for each 
 
 ### 6. Apply the evidence-backed indexes
 
-Apply the migration in `supabase/migrations/`, repeat the measurements, and compare the results in `REPORT-lesson1.md` and `live-dashboard/results.json`.
+Apply the migration in `supabase/migrations/`, repeat the measurements, and compare the results in `REPORT.md` and `live-dashboard/results.json`.
 
 ## Video
 
