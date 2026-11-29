@@ -40,3 +40,9 @@ Recorded at 2026-11-29 15:03 JST, after B1-r2.
 In B1-r2 the repair session searched `/home/ubuntu/repos/devin-dba-lesson1` and `demo-shop` with `rg`. Pulling the lesson repository failed in that session.
 
 From B2 onward, the user will turn off `Include in environment` for `kinopeee/devin-dba-lesson1` before starting repair sessions.
+
+## B2 repair environment
+
+Recorded at 2026-11-29 15:28 JST, after B2.
+
+For B2, `kinopeee/devin-dba-lesson1` was excluded from the repair-session environment and the environment snapshot was rebuilt before the session started. The B2 repair session ran without `supabase-guardrails`, with `DEMO_USER_PASSWORD`, `SUPABASE_URL`, and `SUPABASE_PUBLISHABLE_KEY` attached.

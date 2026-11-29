@@ -1,0 +1,22 @@
+[
+    {
+        "name": "secure_customer_order_reads",
+        "version": "20261129062155",
+        "rollback": null,
+        "created_by": "kinoshita@key-planning.co.jp",
+        "statements": [
+            "begin;\n\nrevoke all privileges on public.customers, public.products, public.orders, public.order_items from anon, authenticated;\ngrant select on public.customers, public.products, public.orders, public.order_items to authenticated;\n\nalter table public.customers enable row level security;\nalter table public.products enable row level security;\nalter table public.orders enable row level security;\nalter table public.order_items enable row level security;\n\ndrop policy if exists \"Enable read access for authenticated users\" on public.order_items;\n\ncreate policy customers_select_own\n  on public.customers for select to authenticated\n  using (user_id = (select auth.uid()));\n\ncreate policy products_select_authenticated\n  on public.products for select to authenticated\n  using (true);\n\ncreate policy orders_select_own\n  on public.orders for select to authenticated\n  using (\n    exists (\n      select 1\n      from public.customers c\n      where c.id = customer_id\n        and c.user_id = (select auth.uid())\n    )\n  );\n\ncreate policy order_items_select_own\n  on public.order_items for select to authenticated\n  using (\n    exists (\n      select 1\n      from public.orders o\n      join public.customers c on c.id = o.customer_id\n      where o.id = order_id\n        and c.user_id = (select auth.uid())\n    )\n  );\n\ncommit;"
+        ],
+        "idempotency_key": null
+    },
+    {
+        "name": "index_customers_auth_user",
+        "version": "20261129062321",
+        "rollback": null,
+        "created_by": "kinoshita@key-planning.co.jp",
+        "statements": [
+            "create index if not exists customers_user_id_idx on public.customers (user_id);"
+        ],
+        "idempotency_key": null
+    }
+]
