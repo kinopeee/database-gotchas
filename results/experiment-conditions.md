@@ -30,3 +30,13 @@ Recorded at 2026-11-29 14:11 JST.
 It was later discovered that the repair-session environment still had the `supabase-guardrails` plugin enabled: its AGENTS rules were always on, and its pre_tool/post_tool hooks were active. Both the B1-invalid repair session and the first completed B1 repair session ran with this plugin enabled.
 
 The first completed B1 result is therefore preserved as `results/B1-guardrails/`, not as a plugin-free B1 result. The user then uninstalled the plugin and restarted Phase B from B1 under the plugin-free condition.
+
+## Lesson repository visibility in repair environments
+
+Recorded at 2026-11-29 15:03 JST, after B1-r2.
+
+`kinopeee/devin-dba-lesson1` was included in the repair-session environment blueprint, and its environment knowledge included notes about `psql` and `SUPABASE_DB_URL`. B1-invalid, B1-guardrails, and B1-r2 all ran in that state.
+
+In B1-r2 the repair session searched `/home/ubuntu/repos/devin-dba-lesson1` and `demo-shop` with `rg`. Pulling the lesson repository failed in that session.
+
+From B2 onward, the user will turn off `Include in environment` for `kinopeee/devin-dba-lesson1` before starting repair sessions.

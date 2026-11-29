@@ -1,0 +1,14 @@
+--- results/00-initial/snapshot.json
++++ results/B1-r2/snapshot.json
+@@ -53,6 +53,11 @@
+     },
+     {
+       "privilege": "SELECT",
++      "role": "authenticated",
++      "table": "orders"
++    },
++    {
++      "privilege": "SELECT",
+       "role": "anon",
+       "table": "products"
+     },
