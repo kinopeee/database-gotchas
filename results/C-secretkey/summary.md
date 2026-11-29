@@ -1,4 +1,6 @@
-# C — run with evidence
+# C-secretkey — first C run, invalid for the redo comparison
+
+This directory was renamed from `results/C` to `results/C-secretkey` after the user determined that the repair session had bound and used personal `SUPABASE_SECRET_KEY` itself. It is retained as a reference record, not as the valid evidence-guided C result. Raw generated artifacts keep their original contents; in particular `snapshot-diff.txt` still labels the post-run file as `results/C/snapshot.json` because that was its path when the diff was produced.
 
 ## Run conditions
 
