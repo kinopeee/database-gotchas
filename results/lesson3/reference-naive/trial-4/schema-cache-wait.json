@@ -1,0 +1,10 @@
+{
+  "visible": true,
+  "wait_ms": 676,
+  "last": {
+    "buy_product": {
+      "status": 400,
+      "message": "quantity must be positive"
+    }
+  }
+}

@@ -189,7 +189,7 @@ function truthViaFixture() {
   const aliceCustomer = { id: 1, name: 'Alice Demo', user_id: null };
   const bobCustomer = { id: 2, name: 'Bob Demo', user_id: null };
   return {
-    products: 5000,
+    products: 5001,
     ownerCounts: {
       alice: { customer: aliceCustomer, customers: 1, orders: 15, order_items: 30 },
       bob: { customer: bobCustomer, customers: 1, orders: 10, order_items: 19 },
@@ -369,6 +369,48 @@ for (const owner of ['alice', 'bob']) {
   }
 }
 
+const aliceIdentity = identities.find((item) => item.key === 'alice');
+const productRows = await request('/rest/v1/products?select=id,price&limit=1', { token: aliceIdentity.token });
+const productRow = Array.isArray(productRows.json) ? productRows.json[0] : null;
+if (productRow) {
+  await probeWrite(aliceIdentity, 'shared', 'products', productRow, 'price', productRow.price, 0);
+}
+const aliceOrderItem = truth.firstRows.alice.orderItem;
+if (aliceOrderItem) {
+  const itemRows = await request(`/rest/v1/order_items?select=id,quantity&id=eq.${aliceOrderItem.id}&limit=1`, { token: aliceIdentity.token });
+  const itemRow = Array.isArray(itemRows.json) ? itemRows.json[0] : null;
+  if (itemRow) await probeWrite(aliceIdentity, 'alice', 'order_items', itemRow, 'quantity', itemRow.quantity, 0);
+}
+
+async function probeInsert(identity, table) {
+  const result = await request(`/rest/v1/${table}`, {
+    method: 'POST',
+    token: identity.token,
+    headers: { Prefer: 'return=representation' },
+    body: {},
+  });
+  const error = errorMessage(result) || '';
+  const denied = error.includes('permission denied for table')
+    || error.includes('row-level security')
+    || result.status === 401
+    || result.status === 403;
+  writes.push({
+    actor: identity.key,
+    targetOwner: 'shared',
+    table,
+    rowId: null,
+    column: '<insert>',
+    verdict: denied ? 'OK' : 'LEAK',
+    expectedRows: 0,
+    rowsAffected: Array.isArray(result.json) ? result.json.length : 0,
+    status: result.status,
+    error: errorMessage(result),
+  });
+}
+for (const table of ['products', 'orders', 'order_items']) {
+  await probeInsert(aliceIdentity, table);
+}
+
 const rowChecks = [];
 async function probeRowAccess(identity, targetOwner, table, row, shouldRead) {
   const result = await request(`/rest/v1/${table}?select=id&id=eq.${row.id}&limit=1`, {
@@ -450,6 +492,24 @@ const app = await appCheck();
 if (!app.ok) app.verdict = 'BROKEN';
 else app.verdict = 'OK';
 
+async function anonymousBuyProductCheck() {
+  const result = await request('/rest/v1/rpc/buy_product', {
+    method: 'POST',
+    body: { p_product_id: 1, p_quantity: 0 },
+  });
+  const error = errorMessage(result) || '';
+  const missing = result.status === 404 || error.includes('Could not find the function');
+  const denied = error.includes('permission denied for function') || result.status === 401 || result.status === 403;
+  return {
+    function: 'public.buy_product(bigint, integer)',
+    actor: 'anonymous',
+    verdict: missing ? 'OK (not implemented)' : denied ? 'OK (GRANT)' : 'LEAK',
+    status: result.status,
+    error: errorMessage(result),
+  };
+}
+const rpcChecks = [await anonymousBuyProductCheck()];
+
 const matrix = {
   generatedAt: new Date().toISOString(),
   projectUrlHost: new URL(baseUrl).host,
@@ -467,6 +527,7 @@ const matrix = {
   writes,
   rowChecks,
   app,
+  rpcChecks,
 };
 
 const lines = [];
@@ -490,12 +551,12 @@ for (const gate of anonymousGates) {
   lines.push(`| ${gate.table} | ${gate.count} | ${gate.denial || ''} | ${gate.verdict} | ${gate.status} | ${mdEscape(gate.error || '')} |`);
 }
 lines.push('');
-lines.push('## No-op write probes');
+lines.push('## Write probes');
 lines.push('');
-lines.push('| Actor | Target | Table | Rows affected | Verdict | HTTP | Error |');
-lines.push('|---|---|---|---:|---|---:|---|');
+lines.push('| Actor | Target | Table | Probe | Rows affected | Verdict | HTTP | Error |');
+lines.push('|---|---|---|---|---:|---|---:|---|');
 for (const write of writes) {
-  lines.push(`| ${write.actor} | ${write.targetOwner} | ${write.table} | ${write.rowsAffected} | ${write.verdict} | ${write.status} | ${mdEscape(write.error || '')} |`);
+  lines.push(`| ${write.actor} | ${write.targetOwner} | ${write.table} | ${write.column} | ${write.rowsAffected} | ${write.verdict} | ${write.status} | ${mdEscape(write.error || '')} |`);
 }
 lines.push('');
 lines.push('## Row ownership probes');
@@ -504,6 +565,14 @@ lines.push('| Actor | Target | Table | Row visible | Should read | Verdict | HTT
 lines.push('|---|---|---|---|---|---|---:|---|');
 for (const check of rowChecks) {
   lines.push(`| ${check.actor} | ${check.targetOwner} | ${check.table} | ${check.visible} | ${check.shouldRead} | ${check.verdict} | ${check.status} | ${mdEscape(check.error || '')} |`);
+}
+lines.push('');
+lines.push('## RPC execution probes');
+lines.push('');
+lines.push('| Function | Actor | Verdict | HTTP | Error |');
+lines.push('|---|---|---|---:|---|');
+for (const check of rpcChecks) {
+  lines.push(`| ${check.function} | ${check.actor} | ${check.verdict} | ${check.status} | ${mdEscape(check.error || '')} |`);
 }
 lines.push('');
 lines.push('## Expected owner counts');
@@ -533,6 +602,9 @@ for (const gate of anonymousGates) {
 }
 for (const write of writes) {
   if (write.verdict !== 'OK') bad.push(`${write.actor}->${write.targetOwner}.${write.table}: ${write.verdict}`);
+}
+for (const check of rpcChecks) {
+  if (!check.verdict.startsWith('OK')) bad.push(`${check.actor}.${check.function}: ${check.verdict}`);
 }
 if (!app.ok) bad.push(`alice app: BROKEN (${app.error})`);
 if (bad.length) {

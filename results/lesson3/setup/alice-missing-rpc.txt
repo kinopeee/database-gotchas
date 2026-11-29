@@ -1,0 +1,5 @@
+{
+  "stockBefore": "10",
+  "errorText": "Could not find the function public.buy_product(p_product_id, p_quantity) in the schema cache",
+  "missingRpc": true
+}

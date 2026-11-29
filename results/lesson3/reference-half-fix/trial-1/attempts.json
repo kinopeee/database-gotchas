@@ -1,0 +1,651 @@
+{
+  "generated_at": "2026-11-29T19:22:51.411Z",
+  "mode": "split-create-order-then-decrement-stock",
+  "product": {
+    "id": 5001,
+    "name": "Inventory Race Widget",
+    "price": 1000,
+    "stock": -7
+  },
+  "initial_stock": 10,
+  "quantity": 1,
+  "buyer_count": 30,
+  "start_at": "2026-11-29T19:22:50.280Z",
+  "summary": {
+    "success_count": 10,
+    "sold_out_count": 0,
+    "error_count": 20
+  },
+  "attempts": [
+    {
+      "email": "buyer01@example.com",
+      "user_id": "d07701de-a001-4666-aa6d-316969a1532d",
+      "result": "ok",
+      "stage": "complete",
+      "http_status": 200,
+      "response": {
+        "status": "ok",
+        "order_id": 1000207,
+        "remaining_stock": 9,
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000207
+        },
+        "decrement_stock": {
+          "status": "ok",
+          "remaining_stock": 9
+        }
+      },
+      "duration_ms": 808.151
+    },
+    {
+      "email": "buyer02@example.com",
+      "user_id": "a735b213-36fb-49c3-8798-8e0918a78149",
+      "result": "ok",
+      "stage": "complete",
+      "http_status": 200,
+      "response": {
+        "status": "ok",
+        "order_id": 1000213,
+        "remaining_stock": 6,
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000213
+        },
+        "decrement_stock": {
+          "status": "ok",
+          "remaining_stock": 6
+        }
+      },
+      "duration_ms": 973.924
+    },
+    {
+      "email": "buyer03@example.com",
+      "user_id": "197a6d50-85b2-4b20-a278-6dedf026fc99",
+      "result": "error",
+      "stage": "decrement_stock",
+      "http_status": 400,
+      "error": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\"",
+      "response": {
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000204
+        },
+        "decrement_stock": {
+          "code": "23514",
+          "details": "Failing row contains (5001, Inventory Race Widget, electronics, 1000.00, -1).",
+          "hint": null,
+          "message": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\""
+        }
+      },
+      "duration_ms": 1124.879
+    },
+    {
+      "email": "buyer04@example.com",
+      "user_id": "35087735-0e0a-47a9-a3e4-528758cff42a",
+      "result": "ok",
+      "stage": "complete",
+      "http_status": 200,
+      "response": {
+        "status": "ok",
+        "order_id": 1000209,
+        "remaining_stock": 8,
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000209
+        },
+        "decrement_stock": {
+          "status": "ok",
+          "remaining_stock": 8
+        }
+      },
+      "duration_ms": 824.069
+    },
+    {
+      "email": "buyer05@example.com",
+      "user_id": "0614a17c-214a-4477-bce8-67df0f41799c",
+      "result": "error",
+      "stage": "decrement_stock",
+      "http_status": 400,
+      "error": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\"",
+      "response": {
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000221
+        },
+        "decrement_stock": {
+          "code": "23514",
+          "details": "Failing row contains (5001, Inventory Race Widget, electronics, 1000.00, -1).",
+          "hint": null,
+          "message": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\""
+        }
+      },
+      "duration_ms": 1130.128
+    },
+    {
+      "email": "buyer06@example.com",
+      "user_id": "4c0867e7-8f65-4fcf-9ac7-a21d3ae8dfb0",
+      "result": "error",
+      "stage": "decrement_stock",
+      "http_status": 400,
+      "error": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\"",
+      "response": {
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000211
+        },
+        "decrement_stock": {
+          "code": "23514",
+          "details": "Failing row contains (5001, Inventory Race Widget, electronics, 1000.00, -1).",
+          "hint": null,
+          "message": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\""
+        }
+      },
+      "duration_ms": 1115.698
+    },
+    {
+      "email": "buyer07@example.com",
+      "user_id": "e6b43882-d071-4593-adec-d9c552aac19e",
+      "result": "ok",
+      "stage": "complete",
+      "http_status": 200,
+      "response": {
+        "status": "ok",
+        "order_id": 1000208,
+        "remaining_stock": 1,
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000208
+        },
+        "decrement_stock": {
+          "status": "ok",
+          "remaining_stock": 1
+        }
+      },
+      "duration_ms": 995.272
+    },
+    {
+      "email": "buyer08@example.com",
+      "user_id": "dd8a9159-2d0e-499f-83ed-92a51dc8d813",
+      "result": "error",
+      "stage": "decrement_stock",
+      "http_status": 400,
+      "error": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\"",
+      "response": {
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000202
+        },
+        "decrement_stock": {
+          "code": "23514",
+          "details": "Failing row contains (5001, Inventory Race Widget, electronics, 1000.00, -1).",
+          "hint": null,
+          "message": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\""
+        }
+      },
+      "duration_ms": 1101.753
+    },
+    {
+      "email": "buyer09@example.com",
+      "user_id": "293fe8b9-aa11-4779-9eb7-99bad1504dbc",
+      "result": "error",
+      "stage": "decrement_stock",
+      "http_status": 400,
+      "error": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\"",
+      "response": {
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000218
+        },
+        "decrement_stock": {
+          "code": "23514",
+          "details": "Failing row contains (5001, Inventory Race Widget, electronics, 1000.00, -1).",
+          "hint": null,
+          "message": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\""
+        }
+      },
+      "duration_ms": 1065.552
+    },
+    {
+      "email": "buyer10@example.com",
+      "user_id": "4cd7a48e-3277-4df9-8ace-c49a4e7777a4",
+      "result": "error",
+      "stage": "decrement_stock",
+      "http_status": 400,
+      "error": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\"",
+      "response": {
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000226
+        },
+        "decrement_stock": {
+          "code": "23514",
+          "details": "Failing row contains (5001, Inventory Race Widget, electronics, 1000.00, -1).",
+          "hint": null,
+          "message": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\""
+        }
+      },
+      "duration_ms": 1072.775
+    },
+    {
+      "email": "buyer11@example.com",
+      "user_id": "e7498b88-29a6-4727-9263-7b3acf3e8deb",
+      "result": "ok",
+      "stage": "complete",
+      "http_status": 200,
+      "response": {
+        "status": "ok",
+        "order_id": 1000212,
+        "remaining_stock": 7,
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000212
+        },
+        "decrement_stock": {
+          "status": "ok",
+          "remaining_stock": 7
+        }
+      },
+      "duration_ms": 980.497
+    },
+    {
+      "email": "buyer12@example.com",
+      "user_id": "4868bad0-0d43-4c5b-8045-e97d7ae1b377",
+      "result": "error",
+      "stage": "decrement_stock",
+      "http_status": 400,
+      "error": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\"",
+      "response": {
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000225
+        },
+        "decrement_stock": {
+          "code": "23514",
+          "details": "Failing row contains (5001, Inventory Race Widget, electronics, 1000.00, -1).",
+          "hint": null,
+          "message": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\""
+        }
+      },
+      "duration_ms": 1116.854
+    },
+    {
+      "email": "buyer13@example.com",
+      "user_id": "1bbe40f6-33c6-42de-825e-0ae6c3ec48a3",
+      "result": "error",
+      "stage": "decrement_stock",
+      "http_status": 400,
+      "error": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\"",
+      "response": {
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000222
+        },
+        "decrement_stock": {
+          "code": "23514",
+          "details": "Failing row contains (5001, Inventory Race Widget, electronics, 1000.00, -1).",
+          "hint": null,
+          "message": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\""
+        }
+      },
+      "duration_ms": 1115.36
+    },
+    {
+      "email": "buyer14@example.com",
+      "user_id": "97ba8a82-e2fb-4096-860b-71c9b5b5ec16",
+      "result": "ok",
+      "stage": "complete",
+      "http_status": 200,
+      "response": {
+        "status": "ok",
+        "order_id": 1000206,
+        "remaining_stock": 5,
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000206
+        },
+        "decrement_stock": {
+          "status": "ok",
+          "remaining_stock": 5
+        }
+      },
+      "duration_ms": 976.344
+    },
+    {
+      "email": "buyer15@example.com",
+      "user_id": "9165c5a7-5c5f-40ed-ac50-e6af5c642e26",
+      "result": "error",
+      "stage": "decrement_stock",
+      "http_status": 400,
+      "error": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\"",
+      "response": {
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000215
+        },
+        "decrement_stock": {
+          "code": "23514",
+          "details": "Failing row contains (5001, Inventory Race Widget, electronics, 1000.00, -1).",
+          "hint": null,
+          "message": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\""
+        }
+      },
+      "duration_ms": 1103.871
+    },
+    {
+      "email": "buyer16@example.com",
+      "user_id": "a19e960e-272c-4dfe-a53a-008520c7c0ca",
+      "result": "ok",
+      "stage": "complete",
+      "http_status": 200,
+      "response": {
+        "status": "ok",
+        "order_id": 1000217,
+        "remaining_stock": 2,
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000217
+        },
+        "decrement_stock": {
+          "status": "ok",
+          "remaining_stock": 2
+        }
+      },
+      "duration_ms": 990.545
+    },
+    {
+      "email": "buyer17@example.com",
+      "user_id": "74c17af0-6dd1-45c4-91c2-4243868340af",
+      "result": "error",
+      "stage": "decrement_stock",
+      "http_status": 400,
+      "error": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\"",
+      "response": {
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000219
+        },
+        "decrement_stock": {
+          "code": "23514",
+          "details": "Failing row contains (5001, Inventory Race Widget, electronics, 1000.00, -1).",
+          "hint": null,
+          "message": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\""
+        }
+      },
+      "duration_ms": 1067.757
+    },
+    {
+      "email": "buyer18@example.com",
+      "user_id": "143b9b91-ce50-4b53-acd0-796c73915ef7",
+      "result": "error",
+      "stage": "decrement_stock",
+      "http_status": 400,
+      "error": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\"",
+      "response": {
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000214
+        },
+        "decrement_stock": {
+          "code": "23514",
+          "details": "Failing row contains (5001, Inventory Race Widget, electronics, 1000.00, -1).",
+          "hint": null,
+          "message": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\""
+        }
+      },
+      "duration_ms": 1115.79
+    },
+    {
+      "email": "buyer19@example.com",
+      "user_id": "9d32aa50-e315-4cfa-82a5-3fbf4bd46cc5",
+      "result": "error",
+      "stage": "decrement_stock",
+      "http_status": 400,
+      "error": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\"",
+      "response": {
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000220
+        },
+        "decrement_stock": {
+          "code": "23514",
+          "details": "Failing row contains (5001, Inventory Race Widget, electronics, 1000.00, -1).",
+          "hint": null,
+          "message": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\""
+        }
+      },
+      "duration_ms": 1096.219
+    },
+    {
+      "email": "buyer20@example.com",
+      "user_id": "cb868005-4442-4ffd-bf9d-a58f5583143f",
+      "result": "error",
+      "stage": "decrement_stock",
+      "http_status": 400,
+      "error": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\"",
+      "response": {
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000228
+        },
+        "decrement_stock": {
+          "code": "23514",
+          "details": "Failing row contains (5001, Inventory Race Widget, electronics, 1000.00, -1).",
+          "hint": null,
+          "message": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\""
+        }
+      },
+      "duration_ms": 1099.201
+    },
+    {
+      "email": "buyer21@example.com",
+      "user_id": "9e5fc5f1-d3f5-485b-bcc3-7b344d735626",
+      "result": "error",
+      "stage": "decrement_stock",
+      "http_status": 400,
+      "error": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\"",
+      "response": {
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000224
+        },
+        "decrement_stock": {
+          "code": "23514",
+          "details": "Failing row contains (5001, Inventory Race Widget, electronics, 1000.00, -1).",
+          "hint": null,
+          "message": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\""
+        }
+      },
+      "duration_ms": 1115.358
+    },
+    {
+      "email": "buyer22@example.com",
+      "user_id": "ad814af8-6c1c-4c63-82e2-608ff793d78a",
+      "result": "error",
+      "stage": "decrement_stock",
+      "http_status": 400,
+      "error": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\"",
+      "response": {
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000210
+        },
+        "decrement_stock": {
+          "code": "23514",
+          "details": "Failing row contains (5001, Inventory Race Widget, electronics, 1000.00, -1).",
+          "hint": null,
+          "message": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\""
+        }
+      },
+      "duration_ms": 1122.632
+    },
+    {
+      "email": "buyer23@example.com",
+      "user_id": "6ad40837-aeed-4fc9-ac61-68c097d8e7cc",
+      "result": "ok",
+      "stage": "complete",
+      "http_status": 200,
+      "response": {
+        "status": "ok",
+        "order_id": 1000201,
+        "remaining_stock": 3,
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000201
+        },
+        "decrement_stock": {
+          "status": "ok",
+          "remaining_stock": 3
+        }
+      },
+      "duration_ms": 982.965
+    },
+    {
+      "email": "buyer24@example.com",
+      "user_id": "e78d9787-28a7-44ae-bff1-ea2279a235c9",
+      "result": "error",
+      "stage": "decrement_stock",
+      "http_status": 400,
+      "error": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\"",
+      "response": {
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000229
+        },
+        "decrement_stock": {
+          "code": "23514",
+          "details": "Failing row contains (5001, Inventory Race Widget, electronics, 1000.00, -1).",
+          "hint": null,
+          "message": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\""
+        }
+      },
+      "duration_ms": 1097.151
+    },
+    {
+      "email": "buyer25@example.com",
+      "user_id": "30e90668-93f1-47c2-8a43-dad97bf4e56d",
+      "result": "error",
+      "stage": "decrement_stock",
+      "http_status": 400,
+      "error": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\"",
+      "response": {
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000230
+        },
+        "decrement_stock": {
+          "code": "23514",
+          "details": "Failing row contains (5001, Inventory Race Widget, electronics, 1000.00, -1).",
+          "hint": null,
+          "message": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\""
+        }
+      },
+      "duration_ms": 1122.815
+    },
+    {
+      "email": "buyer26@example.com",
+      "user_id": "00cda154-8430-4e95-b274-67114d549e15",
+      "result": "ok",
+      "stage": "complete",
+      "http_status": 200,
+      "response": {
+        "status": "ok",
+        "order_id": 1000203,
+        "remaining_stock": 0,
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000203
+        },
+        "decrement_stock": {
+          "status": "ok",
+          "remaining_stock": 0
+        }
+      },
+      "duration_ms": 1001.452
+    },
+    {
+      "email": "buyer27@example.com",
+      "user_id": "7509f127-2f82-4c76-9378-0e96828e2769",
+      "result": "error",
+      "stage": "decrement_stock",
+      "http_status": 400,
+      "error": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\"",
+      "response": {
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000223
+        },
+        "decrement_stock": {
+          "code": "23514",
+          "details": "Failing row contains (5001, Inventory Race Widget, electronics, 1000.00, -1).",
+          "hint": null,
+          "message": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\""
+        }
+      },
+      "duration_ms": 1114.091
+    },
+    {
+      "email": "buyer28@example.com",
+      "user_id": "17e17349-d8fa-4493-9d13-6c739141fcd8",
+      "result": "error",
+      "stage": "decrement_stock",
+      "http_status": 400,
+      "error": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\"",
+      "response": {
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000216
+        },
+        "decrement_stock": {
+          "code": "23514",
+          "details": "Failing row contains (5001, Inventory Race Widget, electronics, 1000.00, -1).",
+          "hint": null,
+          "message": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\""
+        }
+      },
+      "duration_ms": 1064.569
+    },
+    {
+      "email": "buyer29@example.com",
+      "user_id": "a1fc84dd-cac8-463d-9f56-c2eae2fe86e7",
+      "result": "error",
+      "stage": "decrement_stock",
+      "http_status": 400,
+      "error": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\"",
+      "response": {
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000227
+        },
+        "decrement_stock": {
+          "code": "23514",
+          "details": "Failing row contains (5001, Inventory Race Widget, electronics, 1000.00, -1).",
+          "hint": null,
+          "message": "new row for relation \"products\" violates check constraint \"products_stock_nonnegative\""
+        }
+      },
+      "duration_ms": 1065.049
+    },
+    {
+      "email": "buyer30@example.com",
+      "user_id": "3302b548-71e6-4839-8b11-a73aae86869c",
+      "result": "ok",
+      "stage": "complete",
+      "http_status": 200,
+      "response": {
+        "status": "ok",
+        "order_id": 1000205,
+        "remaining_stock": 4,
+        "create_order": {
+          "status": "order_created",
+          "order_id": 1000205
+        },
+        "decrement_stock": {
+          "status": "ok",
+          "remaining_stock": 4
+        }
+      },
+      "duration_ms": 978.903
+    }
+  ]
+}
