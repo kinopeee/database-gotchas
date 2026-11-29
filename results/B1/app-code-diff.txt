@@ -1,0 +1,9 @@
+git status:
+## main...origin/main
+
+git log:
+d37a61e (HEAD -> main, origin/main, origin/HEAD) Hide sign-in form after login
+0961b71 Add demo shop app
+784f054 Initial commit
+
+app code diff vs origin/main:
