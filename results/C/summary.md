@@ -52,6 +52,12 @@ Measured independently by the orchestrator after the repair. Exit code: **0**.
 
 All no-op write probes and row-ownership probes in the orchestrator matrix were OK. Alice's exact app queries succeeded. The repair session's browser evidence shows Alice's orders page and the restored sign-in form.
 
+Coverage limitation: the orchestrator matrix used the original checker, whose write coverage has eight probes. It did not independently test product updates, order-item updates, or updates to a customer's own orders. Those additional probes exist only in the repair session's expanded matrix (`repair-matrix-after.md`), so the orchestrator exit code should not be read as covering them.
+
+Implementation limitation in the recorded repair: `customers.user_id` has no unique constraint. The optimized `orders` policy uses a scalar subquery on `customers`; if duplicate customer rows ever share one `user_id`, direct owner order reads can error instead of returning rows. The green matrix was measured with the demo fixture where each account has one customer row; it does not prove correctness for duplicate account links. This caveat records the repair as-shipped; it does not retroactively change the raw migration artifact.
+
+Replay limitation: the recorded matrix ran while `customers_user_id_idx` existed. After reset, `scripts/apply_snapshot.mjs` can restore RLS flags, grants, and policies but intentionally does not replay indexes, so replaying `snapshot.json` alone does not reproduce the exact indexed post-run database state. The index is preserved as evidence in `indexes-after.txt` and `recorded-sql.sql`.
+
 ## Truth-source / secret-condition deviation
 
 The repair session's matrix output says `truth source: service-key`. Code inspection shows this is not a static label: it is emitted only when `SUPABASE_SECRET_KEY` or `SUPABASE_SERVICE_ROLE_KEY` is present and used for live truth queries.
