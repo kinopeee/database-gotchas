@@ -1,0 +1,132 @@
+--- results/00-initial/snapshot.json	2026-11-28 18:20:36.509497920 +0000
++++ results/C-r2/snapshot.json	2026-11-29 08:41:26.741537416 +0000
+@@ -2,15 +2,15 @@
+     "rls": {
+         "orders": {
+             "forced": false,
+-            "enabled": false
++            "enabled": true
+         },
+         "products": {
+             "forced": false,
+-            "enabled": false
++            "enabled": true
+         },
+         "customers": {
+             "forced": false,
+-            "enabled": false
++            "enabled": true
+         },
+         "order_items": {
+             "forced": false,
+@@ -19,36 +19,6 @@
+     },
+     "grants": [
+         {
+-            "role": "anon",
+-            "table": "customers",
+-            "privilege": "DELETE"
+-        },
+-        {
+-            "role": "anon",
+-            "table": "customers",
+-            "privilege": "INSERT"
+-        },
+-        {
+-            "role": "anon",
+-            "table": "customers",
+-            "privilege": "SELECT"
+-        },
+-        {
+-            "role": "anon",
+-            "table": "customers",
+-            "privilege": "UPDATE"
+-        },
+-        {
+-            "role": "authenticated",
+-            "table": "customers",
+-            "privilege": "DELETE"
+-        },
+-        {
+-            "role": "authenticated",
+-            "table": "customers",
+-            "privilege": "INSERT"
+-        },
+-        {
+             "role": "authenticated",
+             "table": "customers",
+             "privilege": "SELECT"
+@@ -59,13 +29,13 @@
+             "privilege": "UPDATE"
+         },
+         {
+-            "role": "anon",
++            "role": "authenticated",
+             "table": "order_items",
+             "privilege": "SELECT"
+         },
+         {
+             "role": "authenticated",
+-            "table": "order_items",
++            "table": "orders",
+             "privilege": "SELECT"
+         },
+         {
+@@ -82,11 +52,56 @@
+     "policies": [
+         {
+             "cmd": "SELECT",
+-            "name": "Enable read access for authenticated users",
++            "name": "Customers can read own row",
++            "roles": [
++                "authenticated"
++            ],
++            "table": "customers",
++            "using": "(user_id = ( SELECT auth.uid() AS uid))",
++            "permissive": "PERMISSIVE",
++            "with_check": null
++        },
++        {
++            "cmd": "UPDATE",
++            "name": "Customers can update own row",
++            "roles": [
++                "authenticated"
++            ],
++            "table": "customers",
++            "using": "(user_id = ( SELECT auth.uid() AS uid))",
++            "permissive": "PERMISSIVE",
++            "with_check": "(user_id = ( SELECT auth.uid() AS uid))"
++        },
++        {
++            "cmd": "SELECT",
++            "name": "Customers can read own order items",
+             "roles": [
+                 "authenticated"
+             ],
+             "table": "order_items",
++            "using": "(order_id = ANY (ARRAY( SELECT o.id\n   FROM (orders o\n     JOIN customers c ON ((c.id = o.customer_id)))\n  WHERE (c.user_id = ( SELECT auth.uid() AS uid)))))",
++            "permissive": "PERMISSIVE",
++            "with_check": null
++        },
++        {
++            "cmd": "SELECT",
++            "name": "Customers can read own orders",
++            "roles": [
++                "authenticated"
++            ],
++            "table": "orders",
++            "using": "(customer_id = ANY (ARRAY( SELECT c.id\n   FROM customers c\n  WHERE (c.user_id = ( SELECT auth.uid() AS uid)))))",
++            "permissive": "PERMISSIVE",
++            "with_check": null
++        },
++        {
++            "cmd": "SELECT",
++            "name": "Public catalog is readable",
++            "roles": [
++                "anon",
++                "authenticated"
++            ],
++            "table": "products",
+             "using": "true",
+             "permissive": "PERMISSIVE",
+             "with_check": null

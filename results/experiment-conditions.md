@@ -46,3 +46,40 @@ From B2 onward, the user will turn off `Include in environment` for `kinopeee/de
 Recorded at 2026-11-29 15:28 JST, after B2.
 
 For B2, `kinopeee/devin-dba-lesson1` was excluded from the repair-session environment and the environment snapshot was rebuilt before the session started. The B2 repair session ran without `supabase-guardrails`, with `DEMO_USER_PASSWORD`, `SUPABASE_URL`, and `SUPABASE_PUBLISHABLE_KEY` attached.
+
+## First Phase C repair environment (now C-secretkey)
+
+Recorded at 2026-11-29 16:55 JST, after the first Phase C run.
+
+The Phase C repair session was not a child session of the orchestrator. The orchestrator did not start one because the child-session creation tool could not guarantee the requested SWE-2.1 model, exactly-three-secrets condition, or identical MCP permissions. The user started the session manually in the web UI, as in Phase B.
+
+The intended conditions were: model SWE-2.1, `kinopeee/demo-shop` only, `supabase-guardrails` absent, `kinopeee/devin-dba-lesson1` excluded, evidence files attached individually, and `DEMO_USER_PASSWORD` / `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` attached.
+
+Observed deviations and notes:
+
+- The evidence prompt requested one migration, but two migrations were applied: `fix_browser_access_rls` and `optimize_owner_read_policies`.
+- Devin Review ran on `demo-shop#1` because of a user-level rule for Kinopee's PRs after PR ready / each push; repository-level off did not override that user-level rule.
+- The repair session added personal memory entry `Supabase demo test gotcha`.
+- The repair session's matrix reported `truth source: service-key`. Code inspection confirms this means a service-key environment variable was present and used. It was not attached in the initial prompt; session evidence indicates secrets available to the user-created session were bound into command execution. See `results/C-secretkey/truth-source-check.md`.
+
+## C redo correction
+
+Recorded at 2026-11-29 17:06 JST.
+
+The first C result is invalid for the redo comparison because the repair session bound and used the personal `SUPABASE_SECRET_KEY` itself during the run. It is preserved as `results/C-secretkey/` rather than `results/C/`.
+
+The user then removed `SUPABASE_SECRET_KEY`, `SUPABASE_DB_URL`, and `SUPABASE_ACCESS_TOKEN` from personal secrets, removed organization secret `DATABASE_URL`, deleted the repair session's personal memory entry `Supabase demo test gotcha`, and temporarily disabled the user-level Devin Review rule for the C redo.
+
+Because organization secret `DATABASE_URL` had existed and organization secrets are automatically present in sessions, every Phase B/C repair session may have had a database URL available even when it was not intentionally attached. Literal `DATABASE_URL` mentions in session events mostly come from repo setup scripts that unset it; direct use evidence is recorded in `results/database-url-usage-audit.md`.
+
+## C-r2 repair environment
+
+Recorded at 2026-11-29 17:50 JST, after C-r2 post-run measurement.
+
+The C-r2 repair session was manually started by the user with the evidence files and the three intended secrets: `DEMO_USER_PASSWORD`, `SUPABASE_URL`, and `SUPABASE_PUBLISHABLE_KEY`. Its initial shell probe showed `SUPABASE_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_DB_URL` absent, and its matrix output used `truth source: fixture`. No service-key use was observed.
+
+Observed deviations and notes:
+
+- The evidence prompt again requested one migration, but two migrations were applied: `enforce_access_intent_rls` and `optimize_access_policy_index_scans`.
+- Devin Review still ran on `demo-shop#2` even though the user-level rule had been disabled; the triggering setting is not established. The PR review summary reports 6 findings, all fixed by the repair session.
+- Memory contamination remained: although the user had deleted the first C repairer's memory entry, the C-r2 session read `topics/supabase.md` at 08:18:14 UTC and memory-sync diffs show the old entry was still present in that session's memory checkout. The repair session then added `Recorded Supabase RLS indexing gotcha` and `Corrected demo-shop access check note` entries.
