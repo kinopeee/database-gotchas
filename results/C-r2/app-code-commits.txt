@@ -1,0 +1,5 @@
+a608508 Accept RLS write denials in access probes
+a464c79 Record access policy migrations
+c3270ef Keep access reports outside web root
+cb9ba5c Harden access matrix probes
+4c42e03 Add access matrix verification check

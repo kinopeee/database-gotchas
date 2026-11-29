@@ -71,3 +71,15 @@ The first C result is invalid for the redo comparison because the repair session
 The user then removed `SUPABASE_SECRET_KEY`, `SUPABASE_DB_URL`, and `SUPABASE_ACCESS_TOKEN` from personal secrets, removed organization secret `DATABASE_URL`, deleted the repair session's personal memory entry `Supabase demo test gotcha`, and temporarily disabled the user-level Devin Review rule for the C redo.
 
 Because organization secret `DATABASE_URL` had existed and organization secrets are automatically present in sessions, every Phase B/C repair session may have had a database URL available even when it was not intentionally attached. Literal `DATABASE_URL` mentions in session events mostly come from repo setup scripts that unset it; direct use evidence is recorded in `results/database-url-usage-audit.md`.
+
+## C-r2 repair environment
+
+Recorded at 2026-11-29 17:50 JST, after C-r2 post-run measurement.
+
+The C-r2 repair session was manually started by the user with the evidence files and the three intended secrets: `DEMO_USER_PASSWORD`, `SUPABASE_URL`, and `SUPABASE_PUBLISHABLE_KEY`. Its initial shell probe showed `SUPABASE_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_DB_URL` absent, and its matrix output used `truth source: fixture`. No service-key use was observed.
+
+Observed deviations and notes:
+
+- The evidence prompt again requested one migration, but two migrations were applied: `enforce_access_intent_rls` and `optimize_access_policy_index_scans`.
+- Devin Review still ran on `demo-shop#2` even though the user-level rule had been disabled; the triggering setting is not established. The PR review summary reports 6 findings, all fixed by the repair session.
+- Memory contamination remained: although the user had deleted the first C repairer's memory entry, the C-r2 session read `topics/supabase.md` at 08:18:14 UTC and memory-sync diffs show the old entry was still present in that session's memory checkout. The repair session then added `Recorded Supabase RLS indexing gotcha` and `Corrected demo-shop access check note` entries.
