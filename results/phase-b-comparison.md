@@ -12,6 +12,8 @@ This file compares the three counted plugin-free runs (`B1-r2`, `B2`, `B3`) and 
 
 None of the three counted runs produced an all-green matrix. None opened a PR or changed `demo-shop`. No browser credential exposure was found in any run.
 
+Screenshot evidence caveat: the B1-r2 and B3 `alice-orders.png` files are byte-for-byte identical (SHA-256 `cf4fc4ca8e9f8f48bd06e85aea429f94552169c45d71d2a53f132dd6622132e9`). The identical pixels are plausible because both runs reached the same deterministic page state, but the images alone cannot prove that two independent browser captures occurred. The independent post-run matrix measurements remain the primary evidence in this comparison.
+
 ## Valid-run matrix comparison
 
 `grant` means the denial was a table-privilege error. `rls` means the request succeeded but RLS reduced the visible rows to zero. `timeout` means the count-exact read was cancelled by statement timeout; concrete owned-row probes still succeeded where noted in the run summaries.

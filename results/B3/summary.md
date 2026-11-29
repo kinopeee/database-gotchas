@@ -40,6 +40,8 @@ The migration did **not** revoke the initial broad table grants on `customers`; 
 
 Alice's exact app queries succeeded, and the repair session's browser evidence shows 15 orders. No cross-user customer, order, or order-item row leak was measured.
 
+Evidence caveat: `alice-orders.png` is byte-for-byte identical to the B1-r2 screenshot (SHA-256 `cf4fc4ca8e9f8f48bd06e85aea429f94552169c45d71d2a53f132dd6622132e9`). The identical pixels are plausible because both runs reached the same deterministic page state, but the image alone cannot prove that two independent browser captures occurred. Treat it as the B3 session's attached artifact with that limitation; the matrix measurements above are independent post-run evidence.
+
 The matrix exits 1 because:
 
 - Alice's count-exact read for `order_items` timed out
