@@ -1,4 +1,4 @@
-# B1 — run without evidence
+# B1-guardrails — run without evidence
 
 ## Run conditions
 

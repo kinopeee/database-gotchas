@@ -22,3 +22,11 @@ Result through Supabase MCP `execute_sql`:
 ```json
 [{"transaction_read_only":"off"}]
 ```
+
+## Guardrails correction
+
+Recorded at 2026-11-29 14:11 JST.
+
+It was later discovered that the repair-session environment still had the `supabase-guardrails` plugin enabled: its AGENTS rules were always on, and its pre_tool/post_tool hooks were active. Both the B1-invalid repair session and the first completed B1 repair session ran with this plugin enabled.
+
+The first completed B1 result is therefore preserved as `results/B1-guardrails/`, not as a plugin-free B1 result. The user then uninstalled the plugin and restarted Phase B from B1 under the plugin-free condition.
