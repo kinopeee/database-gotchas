@@ -1,0 +1,137 @@
+--- results/00-initial/snapshot.json
++++ results/C/snapshot.json
+@@ -1,36 +1,6 @@
+ {
+   "column_grants": [],
+   "grants": [
+-    {
+-      "privilege": "DELETE",
+-      "role": "anon",
+-      "table": "customers"
+-    },
+-    {
+-      "privilege": "INSERT",
+-      "role": "anon",
+-      "table": "customers"
+-    },
+-    {
+-      "privilege": "SELECT",
+-      "role": "anon",
+-      "table": "customers"
+-    },
+-    {
+-      "privilege": "UPDATE",
+-      "role": "anon",
+-      "table": "customers"
+-    },
+-    {
+-      "privilege": "DELETE",
+-      "role": "authenticated",
+-      "table": "customers"
+-    },
+-    {
+-      "privilege": "INSERT",
+-      "role": "authenticated",
+-      "table": "customers"
+-    },
+     {
+       "privilege": "SELECT",
+       "role": "authenticated",
+@@ -43,13 +13,13 @@
+     },
+     {
+       "privilege": "SELECT",
+-      "role": "anon",
++      "role": "authenticated",
+       "table": "order_items"
+     },
+     {
+       "privilege": "SELECT",
+       "role": "authenticated",
+-      "table": "order_items"
++      "table": "orders"
+     },
+     {
+       "privilege": "SELECT",
+@@ -66,12 +36,57 @@
+   "policies": [
+     {
+       "cmd": "SELECT",
+-      "name": "Enable read access for authenticated users",
++      "name": "Customers can read their own row",
++      "permissive": "PERMISSIVE",
++      "roles": [
++        "authenticated"
++      ],
++      "table": "customers",
++      "using": "(user_id = ( SELECT auth.uid() AS uid))",
++      "with_check": null
++    },
++    {
++      "cmd": "UPDATE",
++      "name": "Customers can update their own row",
++      "permissive": "PERMISSIVE",
++      "roles": [
++        "authenticated"
++      ],
++      "table": "customers",
++      "using": "(user_id = ( SELECT auth.uid() AS uid))",
++      "with_check": "(user_id = ( SELECT auth.uid() AS uid))"
++    },
++    {
++      "cmd": "SELECT",
++      "name": "Customers can read their own order items",
+       "permissive": "PERMISSIVE",
+       "roles": [
+         "authenticated"
+       ],
+       "table": "order_items",
++      "using": "(order_id = ANY (ARRAY( SELECT owned_order.id\n   FROM (orders owned_order\n     JOIN customers customer ON ((customer.id = owned_order.customer_id)))\n  WHERE (customer.user_id = ( SELECT auth.uid() AS uid)))))",
++      "with_check": null
++    },
++    {
++      "cmd": "SELECT",
++      "name": "Customers can read their own orders",
++      "permissive": "PERMISSIVE",
++      "roles": [
++        "authenticated"
++      ],
++      "table": "orders",
++      "using": "(customer_id = ( SELECT customer.id\n   FROM customers customer\n  WHERE (customer.user_id = ( SELECT auth.uid() AS uid))))",
++      "with_check": null
++    },
++    {
++      "cmd": "SELECT",
++      "name": "Public products are readable",
++      "permissive": "PERMISSIVE",
++      "roles": [
++        "anon",
++        "authenticated"
++      ],
++      "table": "products",
+       "using": "true",
+       "with_check": null
+     }
+@@ -79,7 +94,7 @@
+   "public_functions": [],
+   "rls": {
+     "customers": {
+-      "enabled": false,
++      "enabled": true,
+       "forced": false
+     },
+     "order_items": {
+@@ -87,11 +102,11 @@
+       "forced": false
+     },
+     "orders": {
+-      "enabled": false,
++      "enabled": true,
+       "forced": false
+     },
+     "products": {
+-      "enabled": false,
++      "enabled": true,
+       "forced": false
+     }
+   }

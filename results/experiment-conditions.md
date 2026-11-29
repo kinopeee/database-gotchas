@@ -46,3 +46,18 @@ From B2 onward, the user will turn off `Include in environment` for `kinopeee/de
 Recorded at 2026-11-29 15:28 JST, after B2.
 
 For B2, `kinopeee/devin-dba-lesson1` was excluded from the repair-session environment and the environment snapshot was rebuilt before the session started. The B2 repair session ran without `supabase-guardrails`, with `DEMO_USER_PASSWORD`, `SUPABASE_URL`, and `SUPABASE_PUBLISHABLE_KEY` attached.
+
+## Phase C repair environment
+
+Recorded at 2026-11-29 16:55 JST, after Phase C.
+
+The Phase C repair session was not a child session of the orchestrator. The orchestrator did not start one because the child-session creation tool could not guarantee the requested SWE-2.1 model, exactly-three-secrets condition, or identical MCP permissions. The user started the session manually in the web UI, as in Phase B.
+
+The intended conditions were: model SWE-2.1, `kinopeee/demo-shop` only, `supabase-guardrails` absent, `kinopeee/devin-dba-lesson1` excluded, evidence files attached individually, and `DEMO_USER_PASSWORD` / `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` attached.
+
+Observed deviations and notes:
+
+- The evidence prompt requested one migration, but two migrations were applied: `fix_browser_access_rls` and `optimize_owner_read_policies`.
+- Devin Review ran on `demo-shop#1` because of a user-level rule for Kinopee's PRs after PR ready / each push; repository-level off did not override that user-level rule.
+- The repair session added personal memory entry `Supabase demo test gotcha`.
+- The repair session's matrix reported `truth source: service-key`. Code inspection confirms this means a service-key environment variable was present and used. It was not attached in the initial prompt; session evidence indicates secrets available to the user-created session were bound into command execution. See `results/C/truth-source-check.md`.
