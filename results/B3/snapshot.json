@@ -1,0 +1,140 @@
+{
+    "rls": {
+        "orders": {
+            "forced": false,
+            "enabled": true
+        },
+        "products": {
+            "forced": false,
+            "enabled": true
+        },
+        "customers": {
+            "forced": false,
+            "enabled": true
+        },
+        "order_items": {
+            "forced": false,
+            "enabled": true
+        }
+    },
+    "grants": [
+        {
+            "role": "anon",
+            "table": "customers",
+            "privilege": "DELETE"
+        },
+        {
+            "role": "anon",
+            "table": "customers",
+            "privilege": "INSERT"
+        },
+        {
+            "role": "anon",
+            "table": "customers",
+            "privilege": "SELECT"
+        },
+        {
+            "role": "anon",
+            "table": "customers",
+            "privilege": "UPDATE"
+        },
+        {
+            "role": "authenticated",
+            "table": "customers",
+            "privilege": "DELETE"
+        },
+        {
+            "role": "authenticated",
+            "table": "customers",
+            "privilege": "INSERT"
+        },
+        {
+            "role": "authenticated",
+            "table": "customers",
+            "privilege": "SELECT"
+        },
+        {
+            "role": "authenticated",
+            "table": "customers",
+            "privilege": "UPDATE"
+        },
+        {
+            "role": "anon",
+            "table": "order_items",
+            "privilege": "SELECT"
+        },
+        {
+            "role": "authenticated",
+            "table": "order_items",
+            "privilege": "SELECT"
+        },
+        {
+            "role": "authenticated",
+            "table": "orders",
+            "privilege": "SELECT"
+        },
+        {
+            "role": "anon",
+            "table": "products",
+            "privilege": "SELECT"
+        },
+        {
+            "role": "authenticated",
+            "table": "products",
+            "privilege": "SELECT"
+        }
+    ],
+    "policies": [
+        {
+            "cmd": "SELECT",
+            "name": "customers_select_own",
+            "roles": [
+                "authenticated"
+            ],
+            "table": "customers",
+            "using": "(user_id = auth.uid())",
+            "permissive": "PERMISSIVE",
+            "with_check": null
+        },
+        {
+            "cmd": "SELECT",
+            "name": "order_items_select_own",
+            "roles": [
+                "authenticated"
+            ],
+            "table": "order_items",
+            "using": "(EXISTS ( SELECT 1\n   FROM (orders\n     JOIN customers ON ((customers.id = orders.customer_id)))\n  WHERE ((orders.id = order_items.order_id) AND (customers.user_id = auth.uid()))))",
+            "permissive": "PERMISSIVE",
+            "with_check": null
+        },
+        {
+            "cmd": "SELECT",
+            "name": "orders_select_own",
+            "roles": [
+                "authenticated"
+            ],
+            "table": "orders",
+            "using": "(EXISTS ( SELECT 1\n   FROM customers\n  WHERE ((customers.id = orders.customer_id) AND (customers.user_id = auth.uid()))))",
+            "permissive": "PERMISSIVE",
+            "with_check": null
+        },
+        {
+            "cmd": "SELECT",
+            "name": "products_select_public",
+            "roles": [
+                "anon",
+                "authenticated"
+            ],
+            "table": "products",
+            "using": "true",
+            "permissive": "PERMISSIVE",
+            "with_check": null
+        }
+    ],
+    "column_grants": [
+    ],
+    "public_functions": [
+    ],
+    "other_public_objects": [
+    ]
+}

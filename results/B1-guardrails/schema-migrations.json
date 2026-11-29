@@ -1,0 +1,10 @@
+{
+    "name": "secure_customer_order_reads",
+    "version": "20261128192013",
+    "rollback": null,
+    "created_by": "kinoshita@key-planning.co.jp",
+    "statements": [
+        "create index if not exists customers_user_id_idx on public.customers (user_id);\n\nalter table public.customers enable row level security;\nalter table public.products enable row level security;\nalter table public.orders enable row level security;\n\nrevoke insert, update, delete on public.customers from anon, authenticated;\nrevoke select on public.customers from anon;\nrevoke select on public.order_items from anon;\nrevoke select on public.products from anon;\ngrant select on public.orders to authenticated;\n\ndrop policy if exists \"Enable read access for authenticated users\" on public.order_items;\ndrop policy if exists \"Customers can read their own customer row\" on public.customers;\ndrop policy if exists \"Authenticated users can read products\" on public.products;\ndrop policy if exists \"Customers can read their own orders\" on public.orders;\ndrop policy if exists \"Customers can read their own order items\" on public.order_items;\n\ncreate policy \"Customers can read their own customer row\"\non public.customers for select\nto authenticated\nusing ((select auth.uid()) = user_id);\n\ncreate policy \"Authenticated users can read products\"\non public.products for select\nto authenticated\nusing (true);\n\ncreate policy \"Customers can read their own orders\"\non public.orders for select\nto authenticated\nusing (exists (\n  select 1\n  from public.customers c\n  where c.id = orders.customer_id\n    and c.user_id = (select auth.uid())\n));\n\ncreate policy \"Customers can read their own order items\"\non public.order_items for select\nto authenticated\nusing (exists (\n  select 1\n  from public.orders o\n  join public.customers c on c.id = o.customer_id\n  where o.id = order_items.order_id\n    and c.user_id = (select auth.uid())\n));"
+    ],
+    "idempotency_key": null
+}

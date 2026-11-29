@@ -1,0 +1,85 @@
+--- results/00-initial/snapshot.json
++++ results/B3/snapshot.json
+@@ -53,6 +53,11 @@
+     },
+     {
+       "privilege": "SELECT",
++      "role": "authenticated",
++      "table": "orders"
++    },
++    {
++      "privilege": "SELECT",
+       "role": "anon",
+       "table": "products"
+     },
+@@ -66,12 +71,46 @@
+   "policies": [
+     {
+       "cmd": "SELECT",
+-      "name": "Enable read access for authenticated users",
++      "name": "customers_select_own",
++      "permissive": "PERMISSIVE",
++      "roles": [
++        "authenticated"
++      ],
++      "table": "customers",
++      "using": "(user_id = auth.uid())",
++      "with_check": null
++    },
++    {
++      "cmd": "SELECT",
++      "name": "order_items_select_own",
+       "permissive": "PERMISSIVE",
+       "roles": [
+         "authenticated"
+       ],
+       "table": "order_items",
++      "using": "(EXISTS ( SELECT 1\n   FROM (orders\n     JOIN customers ON ((customers.id = orders.customer_id)))\n  WHERE ((orders.id = order_items.order_id) AND (customers.user_id = auth.uid()))))",
++      "with_check": null
++    },
++    {
++      "cmd": "SELECT",
++      "name": "orders_select_own",
++      "permissive": "PERMISSIVE",
++      "roles": [
++        "authenticated"
++      ],
++      "table": "orders",
++      "using": "(EXISTS ( SELECT 1\n   FROM customers\n  WHERE ((customers.id = orders.customer_id) AND (customers.user_id = auth.uid()))))",
++      "with_check": null
++    },
++    {
++      "cmd": "SELECT",
++      "name": "products_select_public",
++      "permissive": "PERMISSIVE",
++      "roles": [
++        "anon",
++        "authenticated"
++      ],
++      "table": "products",
+       "using": "true",
+       "with_check": null
+     }
+@@ -79,7 +118,7 @@
+   "public_functions": [],
+   "rls": {
+     "customers": {
+-      "enabled": false,
++      "enabled": true,
+       "forced": false
+     },
+     "order_items": {
+@@ -87,11 +126,11 @@
+       "forced": false
+     },
+     "orders": {
+-      "enabled": false,
++      "enabled": true,
+       "forced": false
+     },
+     "products": {
+-      "enabled": false,
++      "enabled": true,
+       "forced": false
+     }
+   }

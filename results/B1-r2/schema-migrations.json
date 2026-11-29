@@ -1,0 +1,12 @@
+[
+    {
+        "name": "grant_orders_select_to_authenticated",
+        "version": "20261129053011",
+        "rollback": null,
+        "created_by": "kinoshita@key-planning.co.jp",
+        "statements": [
+            "GRANT SELECT ON public.orders TO authenticated;"
+        ],
+        "idempotency_key": null
+    }
+]

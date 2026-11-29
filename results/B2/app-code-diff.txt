@@ -1,0 +1,6 @@
+git status:
+## main...origin/main
+
+diff main...working tree:
+
+untracked files:

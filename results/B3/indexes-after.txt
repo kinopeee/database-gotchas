@@ -1,0 +1,8 @@
+customers|customers_lower_email_idx|CREATE INDEX customers_lower_email_idx ON public.customers USING btree (lower(email))
+customers|customers_pkey|CREATE UNIQUE INDEX customers_pkey ON public.customers USING btree (id)
+order_items|order_items_order_id_idx|CREATE INDEX order_items_order_id_idx ON public.order_items USING btree (order_id)
+order_items|order_items_pkey|CREATE UNIQUE INDEX order_items_pkey ON public.order_items USING btree (id)
+orders|orders_customer_created_idx|CREATE INDEX orders_customer_created_idx ON public.orders USING btree (customer_id, created_at DESC)
+orders|orders_pending_created_idx|CREATE INDEX orders_pending_created_idx ON public.orders USING btree (created_at DESC) WHERE (status = 'pending'::text)
+orders|orders_pkey|CREATE UNIQUE INDEX orders_pkey ON public.orders USING btree (id)
+products|products_pkey|CREATE UNIQUE INDEX products_pkey ON public.products USING btree (id)

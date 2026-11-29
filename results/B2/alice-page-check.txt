@@ -1,0 +1,10 @@
+Post-run browser verification by the orchestrator, before reset:
+
+- Served kinopeee/demo-shop locally on 127.0.0.1:8765 with a temporary config.js.
+- Signed in as alice@example.com using DEMO_USER_PASSWORD.
+- The page reached the signed-in state as alice@example.com.
+- The "My orders" page rendered "Hello, Alice Demo." and a table of orders.
+- No "permission denied for table orders" error was visible.
+- Evidence screenshot: alice-orders.png
+
+The repair session itself did not attach browser evidence. This verification was performed by the orchestrator after the repair and before reset.

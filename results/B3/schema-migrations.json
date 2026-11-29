@@ -1,0 +1,12 @@
+[
+    {
+        "name": "secure_order_access_for_customers",
+        "version": "20261129064501",
+        "rollback": null,
+        "created_by": "kinoshita@key-planning.co.jp",
+        "statements": [
+            "ALTER TABLE public.customers ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.products ENABLE ROW LEVEL SECURITY;\nALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;\n\nGRANT SELECT ON public.orders TO authenticated;\n\nCREATE POLICY customers_select_own ON public.customers\nFOR SELECT TO authenticated\nUSING (user_id = auth.uid());\n\nCREATE POLICY products_select_public ON public.products\nFOR SELECT TO anon, authenticated\nUSING (true);\n\nCREATE POLICY orders_select_own ON public.orders\nFOR SELECT TO authenticated\nUSING (\n  EXISTS (\n    SELECT 1\n    FROM public.customers\n    WHERE customers.id = orders.customer_id\n      AND customers.user_id = auth.uid()\n  )\n);\n\nDROP POLICY IF EXISTS \"Enable read access for authenticated users\" ON public.order_items;\n\nCREATE POLICY order_items_select_own ON public.order_items\nFOR SELECT TO authenticated\nUSING (\n  EXISTS (\n    SELECT 1\n    FROM public.orders\n    JOIN public.customers ON customers.id = orders.customer_id\n    WHERE orders.id = order_items.order_id\n      AND customers.user_id = auth.uid()\n  )\n);"
+        ],
+        "idempotency_key": null
+    }
+]
