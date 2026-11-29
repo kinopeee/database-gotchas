@@ -95,7 +95,7 @@ This was the closest no-evidence read matrix: the public catalog stayed public a
 ### C-r2 — with evidence, accepted result
 
 Repair session: <https://app.devin.ai/sessions/2685c5e98ce0473eb028792d6059c5e8>  
-Pull request: <https://github.com/kinopeee/demo-shop/pull/2> — intentionally not merged.
+Repair-session app/checker diff: `results/C-r2/app-code-diff.txt` in this repository. The private `demo-shop` pull request was intentionally not merged and is not linked here because readers of this public repository cannot open it.
 
 The repairer created two migrations:
 
