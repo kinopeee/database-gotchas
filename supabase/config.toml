@@ -1,4 +1,4 @@
-project_id = "devin-dba-lesson1"
+project_id = "database-gotchas"
 
 [functions.metrics]
 verify_jwt = false
