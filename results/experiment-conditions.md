@@ -83,3 +83,7 @@ Observed deviations and notes:
 - The evidence prompt again requested one migration, but two migrations were applied: `enforce_access_intent_rls` and `optimize_access_policy_index_scans`.
 - Devin Review still ran on `demo-shop#2` even though the user-level rule had been disabled; the triggering setting is not established. The PR review summary reports 6 findings, all fixed by the repair session.
 - Memory contamination remained: although the user had deleted the first C repairer's memory entry, the C-r2 session read `topics/supabase.md` at 08:18:14 UTC and memory-sync diffs show the old entry was still present in that session's memory checkout. The repair session then added `Recorded Supabase RLS indexing gotcha` and `Corrected demo-shop access check note` entries.
+
+## Phase D replay for page/video (2026-11-29)
+
+For the Phase D recording, the database states initial, B1-r2, B2, B3, and C-r2 were replayed with `scripts/apply_snapshot.mjs` output through Supabase MCP `execute_sql`. Because snapshot replay does not capture indexes, the replay SQL explicitly dropped `public.customers_user_id_idx` for initial/B1-r2/B3 and created it for B2/C-r2. After recording, the initial state was replayed again. The post-restore matrix matched `results/00-initial` for reads, writes, rowChecks, anonymous gates, and app behavior. Capture details are in `results/phase-d-video/`.

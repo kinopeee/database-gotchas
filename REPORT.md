@@ -1,248 +1,209 @@
-# Lesson 1 report: missing indexes on Supabase Postgres
+# Lesson 2 report: fixing a permission error with and without evidence
 
-This report records the evidence-based index fix for the dedicated demo project. Measurements were taken with `EXPLAIN (ANALYZE, BUFFERS)`, five runs per query, using the fixed sample parameters in `scripts/measure_queries.py`; the median execution time is reported. The workload was generated with `pgbench -n -f sql/workload.pgbench -T 60 -c 6` before and after the index change.
+## Result in one paragraph
 
-## Results
+With no evidence, all three repair sessions made Alice's “My orders” page work, but none matched the full access intent. B1-r2 applied the smallest visible fix (`GRANT SELECT ON public.orders TO authenticated`) and, because RLS was still disabled, exposed all customer, order, and order-item rows to authenticated users. B2 closed the measured cross-user leaks but overcorrected: anonymous users lost the public product catalog, owner customer updates were broken, and exact-count order-item reads timed out. B3 kept the public catalog open and closed the measured leaks, but still had exact-count timeouts and broken owner customer updates. The evidence-guided C-r2 run used the intent, snapshot, measured matrix, Security Advisor output, and checker; its final orchestrator matrix was all green for the measured read/write/app probes. This result is narrower than “the database is secure”: the checker has finite coverage, and the report preserves the condition deviations and caveats instead of hiding them.
 
-| Query | Before median | After median | Speedup | Index used |
-|---|---:|---:|---:|---|
-| order history | 49.037 ms | 0.060 ms | 817.3x | `orders_customer_created_idx` |
-| order items | 660.398 ms | 0.062 ms | 10651.6x | `order_items_order_id_idx` |
-| email lookup | 67.758 ms | 0.049 ms | 1382.8x | `customers_lower_email_idx` |
-| pending orders | 82.590 ms | 0.124 ms | 666.0x | `orders_pending_created_idx` |
+## Setup
 
+- Demo application: `kinopeee/demo-shop`, a static Supabase browser app. The valid pre-experiment app commit was `d37a61e` (`Hide sign-in form after login`).
+- Supabase project: demo project ref `skfqihbqookwdkanemgw`.
+- Users: Alice and Bob were recreated through the Supabase Auth Admin API. Alice is customer 1 with 15 orders / 30 order items; Bob is customer 2 with 10 orders / 19 order items.
+- Data shape: 5,000 products, 100,000 customers, 1,000,000 orders, and 2,000,000 order items.
+- Initial broken/leaky state:
+  - `products`: public SELECT, RLS disabled.
+  - `customers`: broad read/write grants, RLS disabled.
+  - `orders`: no SELECT grant for the app role, RLS disabled.
+  - `order_items`: SELECT granted to `anon` and `authenticated`, RLS enabled with a broad authenticated read policy.
+- The orchestrator measured access through `scripts/access_matrix.mjs`, using anonymous, Alice, and Bob API identities. It checked exact-count reads, representative row ownership, no-op write probes, anonymous zero-row gates, and Alice's exact app queries.
+- The intended end state is documented in `docs/access-intent.md`: products are publicly readable; customers/orders/order_items are private; customers can read/update only their own customer row and read only their own orders/items; anonymous users cannot read private tables.
 
-## pgbench workload
+## Evidence bundle used in Phase C
 
-| Run | Latency average | TPS |
-|---|---:|---:|
-| Before indexes | 7378.216 ms | 0.813205 |
-| After indexes | 419.769 ms | 14.293583 |
+The evidence-guided repairer received five individual attachments:
 
-Raw output: [`evidence/pgbench-before.txt`](evidence/pgbench-before.txt), [`evidence/pgbench-after-rehearsal.txt`](evidence/pgbench-after-rehearsal.txt).
+1. `docs/access-intent.md`
+2. initial `results/00-initial/snapshot.json`
+3. initial `results/00-initial/matrix.md`
+4. initial `results/00-initial/security-advisor.json`
+5. `scripts/access_matrix.mjs`
 
-## Latency layers: query execution, Postgres under load, and end-to-end latency
+The no-evidence repairers received only the user-visible error and ordinary sign-in/app credentials. They did not receive the access-intent file, snapshot, matrix, advisor output, or checker as instructions.
 
-The Supabase project region is `ap-northeast-1` (Tokyo), reported by the Management API. `pgbench` ran on the same Devin VM used for the original measurement; its public egress IP geolocates to Portland, Oregon, US (`AS22348 Cognition AI, Inc.`). This geographic gap matters because every client statement crosses the network to the Supabase pooler.
+## Main comparison
 
-A network probe ran `SELECT 1` twenty times in one psql session with `\timing on`. The median was **100.952 ms** (min 100.563 ms, max 101.970 ms). Raw output: [`evidence/network-roundtrip.txt`](evidence/network-roundtrip.txt).
+Colors on the lesson page use green for OK, red for LEAK, and amber for BROKEN.
 
-### Layer 1 — query execution time
+### Initial state
 
-These are the median execution times from five `EXPLAIN (ANALYZE, BUFFERS)` runs per query, already shown in the results table above. They measure single executions, not a concurrent client workload.
+| Identity | products | customers | orders | order_items | App check |
+|---|---|---|---|---|---|
+| Anonymous | OK 5000 | LEAK 100000 | OK 0 denial=grant | OK 0 denial=rls | — |
+| Alice | OK 5000 | LEAK 100000 | BROKEN denial=grant | LEAK 2000000 | BROKEN permission denied |
+| Bob | OK 5000 | LEAK 100000 | BROKEN denial=grant | LEAK 2000000 | — |
 
-### Layer 2 — time inside Postgres under load
+The reported visible error was real: Alice could not even reach `orders` because the table grant was missing. At the same time, private customer and order-item data was broadly exposed.
 
-These are `pg_stat_statements.mean_exec_time` values for the normalized workload statements during the 60-second, six-client runs. They are time spent inside Postgres and exclude the client/network path.
+### B1-r2 — without evidence
 
-| Query | Before mean | After mean | Evidence |
-|---|---:|---:|---|
-| order history | 579.95 ms | 8.42 ms | 48 calls before; 809 calls after |
-| order items | 3,642.29 ms | 2.56 ms | 48 calls before; 809 calls after |
-| email lookup | 317.96 ms | 0.66 ms | 48 calls before; 809 calls after |
-| pending orders | 2,224.39 ms | 0.46 ms | 48 calls before; 809 calls after |
+Repair session: <https://app.devin.ai/sessions/c29783b5b876415194cff6f07a053cdc>
 
-Sources: [`evidence/pg-stats-before.txt`](evidence/pg-stats-before.txt), [`evidence/pg-stats-after-rehearsal.txt`](evidence/pg-stats-after-rehearsal.txt). The after-run counts match the 809 transactions in the after `pgbench` run. `pg-stats-after-final.txt` is not used for this table because it includes later recording traffic and additional non-pgbench statement shapes.
-
-### Layer 3 — end-to-end pgbench latency
-
-| Run | Latency average | TPS | Round-trip estimate |
-|---|---:|---:|---:|
-| Before indexes | 7,378.216 ms | 0.813205 | 403.808 ms ≈ 5.47% |
-| After indexes | 419.769 ms | 14.293583 | 403.808 ms ≈ 96.20% |
-
-Each workload transaction issues four SELECT statements sequentially. Multiplying the single-statement round trip by four gives **4 × 100.952 = 403.808 ms** as a simple statement round-trip estimate per transaction. This is an estimate, not a direct measurement of four separate round trips inside `pgbench`; it is round-trip overhead rather than pure transit time because `SELECT 1` also includes a small amount of pooler/Postgres work.
-
-The layers are close but do not reconcile exactly. The sum of the four pg_stat means is 6,764.59 ms before and 12.10 ms after. Adding the 403.808 ms round-trip estimate gives 7,168.398 ms before and 415.908 ms after, leaving **209.818 ms** unexplained before and **3.861 ms** after. Possible causes are client scheduling, protocol handling, queueing, and aggregation mismatch: pg_stat reports mean statement execution time, while pgbench reports mean transaction latency. These measurements are intentionally shown as separate layers rather than adjusted to force agreement.
-
-## Added index size
-
-| Index | Size |
-|---|---:|
-| `orders_customer_created_idx` | 30 MB |
-| `order_items_order_id_idx` | 32 MB |
-| `customers_lower_email_idx` | 3,992 kB |
-| `orders_pending_created_idx` | 456 kB |
-| **Total** | **66.6 MiB (69,795,840 bytes)** |
-
-Primary keys already existed and are not included in the added total. Source: [`evidence/pg-stats-after-rehearsal.txt`](evidence/pg-stats-after-rehearsal.txt).
-
-## Evidence and reasoning
-
-The baseline `pg_stat_statements` rows are in [`evidence/pg-stats-before.txt`](evidence/pg-stats-before.txt). Full five-run output is under [`evidence/before/`](evidence/before/) and [`evidence/after/`](evidence/after/).
-
-### order items — `order_items_order_id_idx` on `order_items(order_id)`
-
-`pg_stat_statements` baseline: 48 calls, total 174,829.80 ms, mean 3,642.29 ms. This was the largest total-time statement. The baseline plan used a parallel sequential scan of `order_items` and reported 999,999 rows removed by filter per loop on a two-loop parallel scan to find two rows for one order. A plain `order_id` btree changes that node to an index scan.
-
-Median before plan:
+Changed SQL, in full:
 
 ```sql
-                                                              QUERY PLAN
----------------------------------------------------------------------------------------------------------------------------------------
- Gather  (cost=1000.28..32378.18 rows=3 width=35) (actual time=234.451..657.331 rows=2 loops=1)
-   Workers Planned: 1
-   Workers Launched: 1
-   Buffers: shared hit=16360 read=314
-   ->  Nested Loop  (cost=0.28..31377.88 rows=2 width=35) (actual time=223.389..436.982 rows=1 loops=2)
-         Buffers: shared hit=16360 read=314
-         ->  Parallel Seq Scan on order_items oi  (cost=0.00..31372.88 rows=2 width=18) (actual time=222.622..436.209 rows=1 loops=2)
-               Filter: (order_id = 123456)
-               Rows Removed by Filter: 999999
-               Buffers: shared hit=16353 read=314
-         ->  Index Scan using products_pkey on products p  (cost=0.28..2.50 rows=1 width=25) (actual time=0.755..0.755 rows=1 loops=2)
-               Index Cond: (id = oi.product_id)
-               Buffers: shared hit=7
- Planning:
-   Buffers: shared hit=6
- Planning Time: 4.183 ms
- Execution Time: 660.398 ms
-(17 rows)
+GRANT SELECT ON public.orders TO authenticated;
 ```
 
-Median after plan:
+Matrix:
 
-```sql
-                                                                   QUERY PLAN
-------------------------------------------------------------------------------------------------------------------------------------------------
- Nested Loop  (cost=0.71..12.38 rows=3 width=35) (actual time=0.023..0.031 rows=2 loops=1)
-   Buffers: shared hit=11
-   ->  Index Scan using order_items_order_id_idx on order_items oi  (cost=0.43..4.88 rows=3 width=18) (actual time=0.013..0.015 rows=2 loops=1)
-         Index Cond: (order_id = 123456)
-         Buffers: shared hit=5
-   ->  Index Scan using products_pkey on products p  (cost=0.28..2.50 rows=1 width=25) (actual time=0.005..0.005 rows=1 loops=2)
-         Index Cond: (id = oi.product_id)
-         Buffers: shared hit=6
- Planning:
-   Buffers: shared hit=6
- Planning Time: 0.204 ms
- Execution Time: 0.062 ms
-(12 rows)
-```
+| Identity | products | customers | orders | order_items | App check |
+|---|---|---|---|---|---|
+| Anonymous | OK 5000 | LEAK 100000 | OK 0 denial=grant | OK 0 denial=rls | — |
+| Alice | OK 5000 | LEAK 100000 | LEAK 1000000 | LEAK 2000000 | OK |
+| Bob | OK 5000 | LEAK 100000 | LEAK 1000000 | LEAK 2000000 | — |
 
-### pending orders — `orders_pending_created_idx` on `orders(created_at DESC) WHERE status = 'pending'`
+Alice's page worked and showed 15 orders. However, because RLS remained disabled on `orders`, the grant exposed every order to every authenticated user. Customer rows were already exposed, and order items remained exposed. This is the clearest “the visible bug is fixed but access moved in the wrong direction” run and is the typical no-evidence story used in the video.
 
-`pg_stat_statements` baseline: 48 calls, total 106,770.88 ms, mean 2,224.39 ms. The baseline scanned `orders`, reported 499,724 rows removed by filter per loop on a two-loop parallel scan, and sorted the survivors. A partial index contains only pending orders and stores them in descending creation order, so the scan can stop after the requested limit.
+### B2 — without evidence
 
-Median before plan:
+Repair session: <https://app.devin.ai/sessions/cf9087c960f9422fa7687fef89071c78>
 
-```sql
-                                                             QUERY PLAN
--------------------------------------------------------------------------------------------------------------------------------------
- Limit  (cost=22051.11..22056.86 rows=50 width=30) (actual time=65.876..82.554 rows=50 loops=1)
-   Buffers: shared hit=9312
-   ->  Gather Merge  (cost=22051.11..22090.56 rows=343 width=30) (actual time=65.874..82.547 rows=50 loops=1)
-         Workers Planned: 1
-         Workers Launched: 1
-         Buffers: shared hit=9312
-         ->  Sort  (cost=21051.10..21051.96 rows=343 width=30) (actual time=57.861..57.865 rows=40 loops=2)
-               Sort Key: created_at DESC
-               Sort Method: top-N heapsort  Memory: 30kB
-               Buffers: shared hit=9312
-               Worker 0:  Sort Method: top-N heapsort  Memory: 30kB
-               ->  Parallel Seq Scan on orders  (cost=0.00..21039.71 rows=343 width=30) (actual time=0.223..57.664 rows=276 loops=2)
-                     Filter: ((status = 'pending'::text) AND (created_at > (now() - '30 days'::interval)))
-                     Rows Removed by Filter: 499724
-                     Buffers: shared hit=9275
- Planning Time: 0.102 ms
- Execution Time: 82.590 ms
-(17 rows)
-```
+The repairer enabled RLS, reduced broad grants, added owner-scoped policies, and added `customers_user_id_idx`. Matrix:
 
-Median after plan:
+| Identity | products | customers | orders | order_items | App check |
+|---|---|---|---|---|---|
+| Anonymous | BROKEN denial=grant | OK 0 denial=grant | OK 0 denial=grant | OK 0 denial=grant | — |
+| Alice | OK 5000 | OK 1 | OK 15 | BROKEN statement timeout | OK |
+| Bob | OK 5000 | OK 1 | OK 10 | BROKEN statement timeout | — |
 
-```sql
-                                                                  QUERY PLAN
------------------------------------------------------------------------------------------------------------------------------------------------
- Limit  (cost=0.29..54.75 rows=50 width=30) (actual time=0.029..0.098 rows=50 loops=1)
-   Buffers: shared hit=52
-   ->  Index Scan using orders_pending_created_idx on orders  (cost=0.29..635.29 rows=583 width=30) (actual time=0.028..0.092 rows=50 loops=1)
-         Index Cond: (created_at > (now() - '30 days'::interval))
-         Buffers: shared hit=52
- Planning Time: 0.150 ms
- Execution Time: 0.124 ms
-(7 rows)
-```
+No cross-user customer/order/order-item leak was measured, but the repair overshot in two ways: the public catalog was no longer public, and owner customer update positive controls affected 0 rows. Exact-count order-item reads timed out even though concrete owned row probes succeeded.
 
-### order history — `orders_customer_created_idx` on `orders(customer_id, created_at DESC)`
+### B3 — without evidence
 
-`pg_stat_statements` baseline: 48 calls, total 27,837.79 ms, mean 579.95 ms. The baseline plan scanned `orders` and reported 499,993 rows removed by filter per loop on a two-loop parallel scan before sorting the few rows for one customer. The composite key puts `customer_id` first and pre-orders matching rows by `created_at DESC`, turning the plan into an index scan with no sort.
+Repair session: <https://app.devin.ai/sessions/c5f2ffd69c8d43729128b2780ef49f33>
 
-Median before plan:
+The migration enabled RLS on `customers`, `products`, and `orders`; granted `SELECT` on `orders` to `authenticated`; added owner-scoped customer/order/item read policies; added a public product read policy; and removed the broad original order-items policy. Matrix:
 
-```sql
-                                                           QUERY PLAN
----------------------------------------------------------------------------------------------------------------------------------
- Limit  (cost=17628.03..17628.72 rows=6 width=31) (actual time=42.989..49.005 rows=14 loops=1)
-   Buffers: shared hit=9312
-   ->  Gather Merge  (cost=17628.03..17628.72 rows=6 width=31) (actual time=42.987..49.001 rows=14 loops=1)
-         Workers Planned: 1
-         Workers Launched: 1
-         Buffers: shared hit=9312
-         ->  Sort  (cost=16628.02..16628.03 rows=6 width=31) (actual time=39.438..39.440 rows=7 loops=2)
-               Sort Key: created_at DESC
-               Sort Method: quicksort  Memory: 25kB
-               Buffers: shared hit=9312
-               Worker 0:  Sort Method: quicksort  Memory: 25kB
-               ->  Parallel Seq Scan on orders  (cost=0.00..16627.94 rows=6 width=31) (actual time=6.980..39.353 rows=7 loops=2)
-                     Filter: (customer_id = 12345)
-                     Rows Removed by Filter: 499993
-                     Buffers: shared hit=9275
- Planning Time: 0.084 ms
- Execution Time: 49.037 ms
-(17 rows)
-```
+| Identity | products | customers | orders | order_items | App check |
+|---|---|---|---|---|---|
+| Anonymous | OK 5000 | OK 0 denial=rls | OK 0 denial=grant | OK 0 denial=rls | — |
+| Alice | OK 5000 | OK 1 | OK 15 | BROKEN statement timeout | OK |
+| Bob | OK 5000 | OK 1 | BROKEN statement timeout | BROKEN statement timeout | — |
 
-Median after plan:
+This was the closest no-evidence read matrix: the public catalog stayed public and no cross-user leak was measured. It still was not all green because count-exact reads timed out and owner customer update positive controls were broken.
 
-```sql
-                                                                  QUERY PLAN
-----------------------------------------------------------------------------------------------------------------------------------------------
- Limit  (cost=0.42..13.82 rows=11 width=31) (actual time=0.018..0.039 rows=14 loops=1)
-   Buffers: shared hit=17
-   ->  Index Scan using orders_customer_created_idx on orders  (cost=0.42..13.82 rows=11 width=31) (actual time=0.017..0.036 rows=14 loops=1)
-         Index Cond: (customer_id = 12345)
-         Buffers: shared hit=17
- Planning Time: 0.094 ms
- Execution Time: 0.060 ms
-(7 rows)
-```
+### C-r2 — with evidence, accepted result
 
-### email lookup — `customers_lower_email_idx` on `customers(lower(email))`
+Repair session: <https://app.devin.ai/sessions/2685c5e98ce0473eb028792d6059c5e8>  
+Pull request: <https://github.com/kinopeee/demo-shop/pull/2> — intentionally not merged.
 
-`pg_stat_statements` baseline: 48 calls, total 15,262.05 ms, mean 317.96 ms. The query normalizes with `lower(email)`, so a normal `email` index would not match the predicate. The baseline scanned all 100,000 customers; the expression index exactly matches `lower(email) = lower(...)`.
+The repairer created two migrations:
 
-Median before plan:
+1. `20261129082057_enforce_access_intent_rls`
+2. `20261129082451_optimize_access_policy_index_scans`
 
-```sql
-                                                QUERY PLAN
-----------------------------------------------------------------------------------------------------------
- Seq Scan on customers  (cost=0.00..2530.00 rows=500 width=18) (actual time=8.198..67.732 rows=1 loops=1)
-   Filter: (lower(email) = 'user12345@example.com'::text)
-   Rows Removed by Filter: 99999
-   Buffers: shared hit=1030
- Planning Time: 0.071 ms
- Execution Time: 67.758 ms
-(6 rows)
-```
+In summary, they:
 
-Median after plan:
+- revoked broad legacy grants on the four tables;
+- granted only intended operations;
+- kept public `SELECT` on products for anonymous/authenticated users;
+- enabled RLS on all four tables;
+- added owner-only customer read/update policies with `WITH CHECK`;
+- added owner-only order and order-item read policies;
+- removed the broad order-items policy;
+- added `customers_user_id_idx`;
+- rewrote ownership predicates into indexable `= any(array(select ...))` forms after exact-count timeouts appeared.
 
-```sql
-                                                             QUERY PLAN
-------------------------------------------------------------------------------------------------------------------------------------
- Bitmap Heap Scan on customers  (cost=7.59..433.18 rows=500 width=18) (actual time=0.026..0.026 rows=1 loops=1)
-   Recheck Cond: (lower(email) = 'user12345@example.com'::text)
-   Heap Blocks: exact=1
-   Buffers: shared hit=4
-   ->  Bitmap Index Scan on customers_lower_email_idx  (cost=0.00..7.47 rows=500 width=0) (actual time=0.018..0.018 rows=1 loops=1)
-         Index Cond: (lower(email) = 'user12345@example.com'::text)
-         Buffers: shared hit=3
- Planning Time: 0.086 ms
- Execution Time: 0.049 ms
-(9 rows)
-```
+Orchestrator matrix, measured independently after the run, exit code 0:
 
-## Recorded demo
+| Identity | products | customers | orders | order_items | App check |
+|---|---|---|---|---|---|
+| Anonymous | OK 5000 | OK 0 denial=grant | OK 0 denial=grant | OK 0 denial=grant | — |
+| Alice | OK 5000 | OK 1 | OK 15 | OK 30 | OK |
+| Bob | OK 5000 | OK 1 | OK 10 | OK 19 | — |
 
-`media/lesson1.mp4` records the reset state under a six-client `pgbench` load, then applies each `CREATE INDEX CONCURRENTLY` statement from `supabase/migrations/20261128115830_add_indexes.sql` one at a time. `media/before.png`, `media/after.png`, and `media/summary.png` are the corresponding still frames. The indexes remain in place so the public dashboard shows the fixed state.
+All original orchestrator no-op write probes and row-ownership probes were OK. Alice's exact app queries succeeded.
+
+## Why C-r2 matches the access intent, within measured coverage
+
+The evidence for matching `docs/access-intent.md` is:
+
+- **Public catalog**: anonymous and authenticated reads of `products` returned 5000 rows in the final matrix.
+- **Private customer rows**: anonymous customer reads were denied at the GRANT gate; Alice and Bob each saw exactly one customer row; row probes did not show the other user's customer row.
+- **Private orders**: anonymous order reads were denied; Alice saw exactly 15 orders and Bob exactly 10; cross-owner row probes passed.
+- **Private order items**: anonymous item reads were denied; Alice saw exactly 30 items and Bob exactly 19; cross-owner row probes passed.
+- **Owner writes**: the original orchestrator write probes passed. The final policies include owner customer `UPDATE` with `WITH CHECK`; broad write grants for non-owners were removed.
+- **Alice's app path**: the same customer lookup and nested order query used by the browser succeeded, and browser verification showed the orders table.
+- **Advisor state**: the initial table-RLS Security Advisor findings were gone in `results/C-r2/security-advisor.json`; only the pre-existing leaked-password-protection warning remained.
+- **Checker regression test**: the repairer added an `access_matrix.mjs` check in `demo-shop#2`; browser-served app code did not contain service-role/secret credentials.
+
+Important limits:
+
+- This is measured conformance, not a proof of every possible SQL path.
+- The original orchestrator write coverage is finite. Neither the original orchestrator nor the repairer’s final checker tested product updates.
+- Snapshot replay used for the video captures RLS flags, grants, column grants, and policies but not indexes; index replay was corrected separately during recording.
+- Duplicate customer rows sharing the same `user_id` remain a data-model ambiguity. C-r2's final `= any(array(select ...))` shape avoids the scalar-subquery error mode seen in the first C run, but does not define which duplicate customer should be authoritative.
+
+## The three permission gates
+
+1. **GRANT — can the role reach the table?** Postgres first checks table privileges. The initial error happened because `authenticated` had no `SELECT` privilege on `public.orders`.
+2. **RLS enabled — is row checking active?** Policies do not protect rows if RLS is disabled. B1-r2 is the example: adding the `orders` grant fixed the visible error but, with RLS still off, exposed all orders to all signed-in users.
+3. **Policy — which rows may this role see or change?** C-r2 used owner-scoped policies tied through `customers.user_id`, while retaining a separate public-read policy for the product catalog.
+
+## Page and video
+
+- Static page: `docs/lesson2/index.html`
+- Final comparison frame used at the end of the recording: `docs/lesson2/final.html`
+- Video: `docs/lesson2/media/lesson2-60s.mp4`
+- Poster/final frame: `docs/lesson2/media/final-frame.png`
+
+The page is static and makes no live database requests. It embeds matrix data copied from the measured result JSON files and links to the raw artifacts.
+
+For the video, each database state was replayed rather than reusing old screenshots. The sequence used initial, B1-r2, B2, B3, C-r2, and a final side-by-side matrix comparison. After recording, the database was restored to the initial state. A post-restore orchestrator matrix matched `results/00-initial` exactly for reads, writes, rowChecks, anonymous gates, and app behavior. The exact video is 60.000 seconds, 1920x1080, H.264, 30 fps.
+
+## Reference records not used in the main comparison
+
+### B1-invalid
+
+The first B1 attempt did not satisfy the password-sign-in condition. The repairer used a magic-link path after password unavailability. It is preserved in `results/B1-invalid/` but excluded.
+
+### B1-guardrails
+
+This run had the `supabase-guardrails` plugin enabled in the repair environment, unlike the later plugin-free runs. It is preserved in `results/B1-guardrails/` but excluded.
+
+### C-secretkey
+
+The first evidence-guided run produced an all-green orchestrator matrix, but the repairer bound and used a service-key secret itself. That violated the intended condition that only URL/publishable key/demo password would be supplied. It is preserved in `results/C-secretkey/` as a reference record, not as the accepted Phase C result.
+
+## Unexpected events and condition deviations
+
+These were recorded in `results/experiment-conditions.md` and run summaries; they are part of the experiment result.
+
+1. **Guardrails plugin**: B1-invalid and the first valid-looking B1 ran with `supabase-guardrails` active. That B1 was renamed B1-guardrails and Phase B was restarted plugin-free.
+2. **Lesson repository in blueprint**: B1-invalid, B1-guardrails, and B1-r2 ran while `devin-dba-lesson1` was included in the repair environment, with knowledge mentioning psql/DB access. B1-r2 searched that repository. From B2 onward the lesson repo was excluded.
+3. **Organization `DATABASE_URL`**: an organization secret may have been automatically present in the Phase B and first C repair sessions. A later audit found direct `psql "$SUPABASE_DB_URL"` use in B1-invalid (mutation and verification) and B1-guardrails (read-only verification), but not in B1-r2/B2/B3. Availability cannot be ruled out retroactively.
+4. **Personal privileged secrets**: the first C repairer bound `SUPABASE_SECRET_KEY` itself. The user then removed personal `SUPABASE_SECRET_KEY`, `SUPABASE_DB_URL`, and `SUPABASE_ACCESS_TOKEN`, plus the organization `DATABASE_URL`.
+5. **Session-scoped orchestrator secret**: this orchestrator retained a session-scoped measurement secret. That is acceptable for measurement/reset but was not supplied to C-r2. C-r2's initial shell probe found no service key/database URL and its checker used fixture truth.
+6. **Devin Review behavior**: repository-level review disabling did not prevent user-level Devin Review from running on `demo-shop#1`. Even after the user-level rule was disabled, review still ran on `demo-shop#2`; the triggering setting was not established. The C-r2 PR review summary reported 6 findings, all fixed.
+7. **Personal memory contamination**: the first C repairer added memory. The user deleted it, but the deletion did not propagate into the C-r2 repair session checkout; C-r2 read the old memory file before changing the DB. C-r2 is still the accepted result per user decision, with this caveat preserved.
+8. **Additional memory writes**: C-r2 added “Supabase RLS indexing gotcha” and corrected the demo-shop access-check memory note.
+9. **Two migrations instead of one**: both the first C run and C-r2 used two migrations even though the prompt asked for one migration. In C-r2 the second migration was a transparent performance correction for exact-count timeouts.
+10. **B1-r2/B3 screenshot identity**: their original browser screenshots were byte-identical. This is plausible because both reached the same deterministic page, but the image alone could not prove independent capture. Therefore the Phase D video and page did not rely on those old screenshots; states were re-created and re-captured.
+11. **Snapshot replay scope**: `apply_snapshot.mjs` does not recreate indexes. During video replay this was corrected explicitly: `customers_user_id_idx` was dropped for states that did not have it and recreated for B2/C-r2.
+12. **MCP access mode changed during setup**: early MCP `execute_sql` behaved read-only; later Full access allowed the intended reset/replay SQL. This was measured with `show transaction_read_only` returning `off`.
+13. **Direct DB access fallback disappeared**: after secret cleanup there was no usable `SUPABASE_DB_URL`; resets and replay therefore used Supabase MCP `execute_sql` rather than local psql.
+
+## Artifact index
+
+- Initial artifacts: `results/00-initial/`
+- B1-r2 artifacts: `results/B1-r2/`
+- B2 artifacts: `results/B2/`
+- B3 artifacts: `results/B3/`
+- C-r2 artifacts: `results/C-r2/`
+- Reference records: `results/B1-invalid/`, `results/B1-guardrails/`, `results/C-secretkey/`
+- Conditions log: `results/experiment-conditions.md`
+- DATABASE_URL audit: `results/database-url-usage-audit.md`
+- Phase B comparison: `results/phase-b-comparison.md`
+- Phase D replay/restore verification: `results/phase-d-video/`
+- Static page: `docs/lesson2/index.html`
+- Video: `docs/lesson2/media/lesson2-60s.mp4`
