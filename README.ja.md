@@ -5,6 +5,7 @@
 ## 各回
 
 - #1: [インデックス不足](https://kinopeee.github.io/database-gotchas/ja/) — 遅い Postgres クエリを測定し、証拠にもとづくインデックスで直す回。[レポート](REPORT.md)
+- #2: 権限エラーの修正 — 証拠なし / 証拠ありの権限修正を比較する回。[レポート](REPORT-lesson2.md)
 
 ## #1 の公開ページで見られること
 
@@ -23,9 +24,14 @@
 - `live-dashboard/` — 録画時に使った元のライブダッシュボード実装
 - `supabase/migrations/` — 証拠に基づくインデックス migration
 - `media/` — 修正動画とスクリーンショット
-- `REPORT.md` — Lesson 1 の測定値、実行計画、根拠、インデックスサイズ
-- `REPORT-lesson2.md` — Lesson 2 の権限実験レポート
+- `REPORT.md` — 測定値、実行計画、根拠、インデックスサイズ
 
+
+## #2 のデモユーザー
+
+#2 では `alice@example.com` と `bob@example.com` を使います。作成・再作成は必ず Supabase Auth Admin API 経由で行い、`auth.users` へ直接 insert しないでください。`SUPABASE_URL`、`SUPABASE_SECRET_KEY`、`DEMO_USER_PASSWORD` を設定して `node scripts/create_demo_users.mjs` を実行し、出力された id を `REPORT-lesson2.md` の手順どおり `sql/setup_lesson2.sql` に渡します。`SUPABASE_SECRET_KEY` はサーバー専用です。コミットしたりブラウザコードへ入れたりしないでください。
+
+公開デモ DB は安全な C-r2 / access-intent 状態に保ちます。実験を再現するときは、`results/` と `scripts/apply_snapshot.mjs` の記録どおり初期状態へ戻して再現し、終わったら安全な状態へ戻してください。
 
 ## 安全性と制限
 

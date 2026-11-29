@@ -1,4 +1,4 @@
-# Lesson 2 report: fixing a permission error with and without evidence
+# Database Gotchas #2 report: fixing a permission error with and without evidence
 
 ## Result in one paragraph
 
