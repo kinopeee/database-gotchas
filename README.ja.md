@@ -1,16 +1,17 @@
-# データベースあるある #1: 不足しているインデックス
+# データベースあるある
 
-「データベースあるある」は、データベースでよくある落とし穴を1回に1つずつ実験で見せるシリーズです。この回では、AI エージェントの Devin を実験に使い、データベースの証拠を測定して修正を適用しました。
+「データベースあるある」は、データベースでよくある落とし穴を1回に1つずつ実験で見せるシリーズです。実験には AI エージェントの Devin を使い、データベースの証拠を測定して修正を適用します。
 
-データベースの証拠に基づいて遅いクエリを診断し、最小限のインデックスで改善する公開学習デモです。Supabase Free プロジェクトに 10万件の顧客、5千件の商品、100万件の注文、200万件の注文明細を入れます。初期状態では主キー以外のインデックスがなく、`pg_stat_statements` と `EXPLAIN (ANALYZE, BUFFERS)` で根拠を確認してからインデックスを追加します。
+## 各回
 
-## デモ内容
+- #1: [インデックス不足](https://kinopeee.github.io/database-gotchas/ja/) — 遅い Postgres クエリを測定し、証拠にもとづくインデックスで直す回。[レポート](REPORT.md)
 
-- 4つの現実的な読み取りクエリを1秒ごとに実行するライブダッシュボード
-- インデックス追加前後のクエリレイテンシ
-- インデックス作成時刻を示すチャート上のマーカー
-- 現在のインデックスと `pg_stat_statements` の遅いクエリ
-- クエリごとの中央値と高速化倍率を示す `#summary` ビュー
+## #1 の公開ページで見られること
+
+- `docs/` の静的な動画中心ページ。データベースへの live request はありません。
+- 4つの遅いクエリを診断し、負荷をかけながら証拠にもとづくインデックスを追加する全編・60秒動画
+- `pg_stat_statements`、`EXPLAIN (ANALYZE, BUFFERS)`、`pgbench` による before/after のレイテンシ証拠
+- インデックスサイズ、完全なレポート、生の証拠、migration へのリンク
 
 ## リポジトリ構成
 
@@ -24,27 +25,6 @@
 - `media/` — 修正動画とスクリーンショット
 - `REPORT.md` — 測定値、実行計画、根拠、インデックスサイズ
 
-## Lesson 2 のデモユーザー
-
-Lesson 2 では `alice@example.com` と `bob@example.com` を使います。作成・再作成は必ず Supabase Auth Admin API 経由で行い、`auth.users` へ直接 insert しないでください。`SUPABASE_URL`、`SUPABASE_SECRET_KEY`、`DEMO_USER_PASSWORD` を設定して次を実行します。
-
-```bash
-ids=$(node scripts/create_demo_users.mjs) &&
-  ALICE_ID=$(printf '%s\n' "$ids" | sed -n 's/^ALICE_ID=//p') &&
-  BOB_ID=$(printf '%s\n' "$ids" | sed -n 's/^BOB_ID=//p') &&
-  test -n "$ALICE_ID" && test -n "$BOB_ID"
-```
-
-このスクリプトは同じメールアドレスの既存デモユーザーを削除し、メール確認済みユーザーとして作り直して、user id を設定する shell 変数を出力します。Lesson の状態を reset するときは、その変数を使います。
-
-```bash
-psql "$SUPABASE_DB_URL" \
-  -v alice_id="$ALICE_ID" \
-  -v bob_id="$BOB_ID" \
-  -f sql/setup_lesson2.sql
-```
-
-`SUPABASE_SECRET_KEY` はサーバー専用の service key です。コミットしたり、ブラウザコードへ入れたりしないでください。
 
 ## 安全性と制限
 
