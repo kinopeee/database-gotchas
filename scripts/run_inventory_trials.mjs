@@ -73,8 +73,15 @@ async function dumpMigrations(file) {
 }
 
 fs.mkdirSync(outRoot, { recursive: true });
-const runnerFiles = new Set(['race-summary.json', 'race-summary.md', 'schema-cache-wait.json']);
+const manifestName = 'run-manifest.json';
+const runnerFiles = new Set([manifestName, 'race-summary.json', 'race-summary.md', 'schema-cache-wait.json']);
 const outputEntries = fs.readdirSync(outRoot, { withFileTypes: true });
+const hasManifest = outputEntries.some((entry) => entry.isFile() && entry.name === manifestName);
+if (!hasManifest && outputEntries.length) {
+  console.error(`Output directory is not marked as a ${path.basename(process.argv[1])} run directory.`);
+  console.error('Use an empty output directory rather than reusing reference or post-processed evidence directories.');
+  process.exit(2);
+}
 const foreignEntries = outputEntries.filter((entry) => {
   if (entry.isDirectory() && /^trial-\d+$/.test(entry.name)) return false;
   if (entry.isFile() && runnerFiles.has(entry.name)) return false;
@@ -93,6 +100,11 @@ for (const entry of outputEntries) {
     fs.rmSync(path.join(outRoot, entry.name), { force: true });
   }
 }
+fs.writeFileSync(path.join(outRoot, manifestName), JSON.stringify({
+  runner: 'scripts/run_inventory_trials.mjs',
+  name,
+  started_at: new Date().toISOString(),
+}, null, 2) + '\n');
 const loadContext = await prepareInventoryLoad();
 const harnessErrors = [];
 const schemaVisible = await waitForRpcSchema(loadContext, path.join(outRoot, 'schema-cache-wait.json'));
