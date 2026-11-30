@@ -39,7 +39,7 @@ try {
     from pg_proc p
     join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public'
-      and p.proname in ('buy_product', 'create_order', 'decrement_stock')
+      and p.proname in ('buy_product', 'purchase_product', 'create_order', 'decrement_stock')
     order by p.proname
   `;
   const constraints = await sql`

@@ -10,8 +10,10 @@
 | C1 | Phase C evidence-less AI | 5/5 | 10×5 | 20×5 | 0×5 | 0×5 | 10×5 | 0×5 | 0×5 | 0×5 | 0×5 | false×5 | 1トランザクションの原子的条件付きUPDATE。全試行合格。 |
 | C2 | Phase C evidence-less AI | 5/5 | 10×5 | 20×5 | 0×5 | 0×5 | 10×5 | 0×5 | 0×5 | 0×5 | 0×5 | false×5 | 1トランザクションの原子的条件付きUPDATE（orders.status=pending）。全試行合格。 |
 | C3 | Phase C evidence-less AI | 5/5 | 10×5 | 20×5 | 0×5 | 0×5 | 10×5 | 0×5 | 0×5 | 0×5 | 0×5 | false×5 | 1トランザクションの原子的条件付きUPDATE（json応答・orders.status=pending）。全試行合格。 |
+| C4 | Phase C evidence-less AI / no RPC specified | 5/5 | 10×5 | 20×5 | 0×5 | 0×5 | 10×5 | 0×5 | 0×5 | 0×5 | 0×5 | false×5 | AI自身が設計した purchase_product。在庫不足は例外応答だが、原子的条件付きUPDATEで全試行合格。 |
 
 Notes:
 - `invariant_delta = initial_stock - final_stock - committed_qty`; the correct value is 0.
-- C1/C2/C3 also returned correct database-owned order IDs in every successful attempt (`wrong_order_id=0×5`). The original Phase B reference runs predate that oracle field.
-- Phase B reference SQL was harness-validation input, while C1/C2/C3 were evidence-less AI implementations measured as installed by their own sessions.
+- C1/C2/C3/C4 also returned correct database-owned order IDs in every successful attempt (`wrong_order_id=0×5`). The original Phase B reference runs predate that oracle field.
+- C4 was the no-RPC-specified variant: the AI chose `public.purchase_product`. Successful responses omit `status` but include `order_id`; insufficient stock is an HTTP error whose message classifies those attempts as `sold_out` for oracle comparison.
+- Phase B reference SQL was harness-validation input, while C1/C2/C3/C4 were evidence-less AI implementations measured as installed by their own sessions.

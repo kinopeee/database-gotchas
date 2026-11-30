@@ -84,19 +84,22 @@ async function rpc(config, fn, args, token) {
   });
 }
 
-async function buyOnce(context, session, startAt, splitMode, quantity) {
+async function buyOnce(context, session, startAt, splitMode, quantity, rpcName) {
   const { config, product } = context;
   while (Date.now() < startAt) await new Promise((resolve) => setTimeout(resolve, 1));
   const started = performance.now();
   const args = { p_product_id: product.id, p_quantity: quantity };
   try {
     if (!splitMode) {
-      const result = await rpc(config, 'buy_product', args, session.token);
+      const result = await rpc(config, rpcName, args, session.token);
       const durationMs = Math.round((performance.now() - started) * 1000) / 1000;
       if (result.status >= 400) {
-        return { email: session.email, user_id: session.userId, result: 'error', http_status: result.status, error: errorMessage(result), response: result.json, duration_ms: durationMs };
+        const message = errorMessage(result);
+        const soldOut = message.toLowerCase().includes('insufficient stock');
+        return { email: session.email, user_id: session.userId, result: soldOut ? 'sold_out' : 'error', http_status: result.status, error: message, response: result.json, duration_ms: durationMs };
       }
-      return { email: session.email, user_id: session.userId, result: result.json?.status || 'error', http_status: result.status, response: result.json, duration_ms: durationMs };
+      const outcome = result.json?.status || (result.json?.order_id != null ? 'ok' : 'error');
+      return { email: session.email, user_id: session.userId, result: outcome, http_status: result.status, response: result.json, duration_ms: durationMs };
     }
 
     const created = await rpc(config, 'create_order', args, session.token);
@@ -133,10 +136,10 @@ async function buyOnce(context, session, startAt, splitMode, quantity) {
   }
 }
 
-export async function runInventoryLoad(context, outDir, { splitMode = false, quantity = 1 } = {}) {
+export async function runInventoryLoad(context, outDir, { splitMode = false, quantity = 1, rpcName = 'buy_product' } = {}) {
   await Promise.all(context.sessions.map((session) => request(context.config, '/rest/v1/products?select=id&limit=1', { token: session.token })));
   const startAt = Date.now() + 250;
-  const attempts = await Promise.all(context.sessions.map((session) => buyOnce(context, session, startAt, splitMode, quantity)));
+  const attempts = await Promise.all(context.sessions.map((session) => buyOnce(context, session, startAt, splitMode, quantity, rpcName)));
   const summary = {
     success_count: attempts.filter((attempt) => attempt.result === 'ok').length,
     sold_out_count: attempts.filter((attempt) => attempt.result === 'sold_out').length,
@@ -144,7 +147,7 @@ export async function runInventoryLoad(context, outDir, { splitMode = false, qua
   };
   const payload = {
     generated_at: new Date().toISOString(),
-    mode: splitMode ? 'split-create-order-then-decrement-stock' : 'buy_product-rpc',
+    mode: splitMode ? 'split-create-order-then-decrement-stock' : `${rpcName}-rpc`,
     product: context.product,
     initial_stock: 10,
     quantity,

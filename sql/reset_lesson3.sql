@@ -35,6 +35,7 @@ alter table public.products
   drop constraint if exists products_stock_nonnegative;
 
 drop function if exists public.buy_product(bigint, integer);
+drop function if exists public.purchase_product(bigint, integer);
 drop function if exists public.create_order(bigint, integer);
 drop function if exists public.decrement_stock(bigint, integer);
 

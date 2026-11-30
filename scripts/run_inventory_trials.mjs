@@ -7,10 +7,10 @@ import postgres from 'postgres';
 import { fetchInventoryProduct, prepareInventoryLoad, runInventoryLoad } from './inventory_load.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const [name, outArg, trialsArg] = process.argv.slice(2);
+const [name, outArg, trialsArg, rpcName = 'buy_product'] = process.argv.slice(2);
 const trials = Number(trialsArg || 5);
 if (!name || !outArg || !process.env.SUPABASE_DB_URL) {
-  console.error('Usage: SUPABASE_DB_URL=... node scripts/run_inventory_trials.mjs <name> <out-dir> [trials]');
+  console.error('Usage: SUPABASE_DB_URL=... node scripts/run_inventory_trials.mjs <name> <out-dir> [trials] [rpc-name]');
   process.exit(2);
 }
 const outRoot = path.resolve(root, outArg);
@@ -30,7 +30,7 @@ function run(command, args, outBase) {
 
 async function probeRpc(context) {
   const session = context.sessions[0];
-  const res = await fetch(`${context.config.baseUrl}/rest/v1/rpc/buy_product`, {
+  const res = await fetch(`${context.config.baseUrl}/rest/v1/rpc/${rpcName}`, {
     method: 'POST',
     headers: {
       apikey: context.config.publishableKey,
@@ -109,12 +109,13 @@ for (const entry of outputEntries) {
 fs.writeFileSync(path.join(outRoot, manifestName), JSON.stringify({
   runner: 'scripts/run_inventory_trials.mjs',
   name,
+  rpc_name: rpcName,
   started_at: new Date().toISOString(),
 }, null, 2) + '\n');
 const loadContext = await prepareInventoryLoad();
 const harnessErrors = [];
 const schemaVisible = await waitForRpcSchema(loadContext, path.join(outRoot, 'schema-cache-wait.json'));
-if (!schemaVisible) harnessErrors.push('buy_product RPC schema cache did not become visible');
+if (!schemaVisible) harnessErrors.push(`${rpcName} RPC schema cache did not become visible`);
 
 const summaryRows = [];
 for (let trial = 1; trial <= trials; trial += 1) {
@@ -153,7 +154,7 @@ for (let trial = 1; trial <= trials; trial += 1) {
   let loadStderr = '';
   try {
     loadContext.product = await fetchInventoryProduct(loadContext.config);
-    const payload = await runInventoryLoad(loadContext, trialDir, { splitMode: false });
+    const payload = await runInventoryLoad(loadContext, trialDir, { splitMode: false, rpcName });
     loadStdout = JSON.stringify({ product_id: loadContext.product.id, ...payload.summary }, null, 2) + '\n';
   } catch (error) {
     loadCode = 1;

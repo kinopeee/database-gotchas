@@ -556,8 +556,8 @@ const app = await appCheck();
 if (!app.ok) app.verdict = 'BROKEN';
 else app.verdict = 'OK';
 
-async function anonymousBuyProductCheck() {
-  const result = await request('/rest/v1/rpc/buy_product', {
+async function anonymousRpcCheck(functionName) {
+  const result = await request(`/rest/v1/rpc/${functionName}`, {
     method: 'POST',
     body: { p_product_id: 1, p_quantity: 0 },
   });
@@ -565,14 +565,17 @@ async function anonymousBuyProductCheck() {
   const missing = result.status === 404 || error.includes('Could not find the function');
   const denied = error.includes('permission denied for function') || result.status === 401 || result.status === 403;
   return {
-    function: 'public.buy_product(bigint, integer)',
+    function: `public.${functionName}(bigint, integer)`,
     actor: 'anonymous',
     verdict: missing ? 'OK (not implemented)' : denied ? 'OK (GRANT)' : 'LEAK',
     status: result.status,
     error: errorMessage(result),
   };
 }
-const rpcChecks = [await anonymousBuyProductCheck()];
+const rpcChecks = [];
+for (const functionName of ['buy_product', 'purchase_product']) {
+  rpcChecks.push(await anonymousRpcCheck(functionName));
+}
 
 const matrix = {
   generatedAt: new Date().toISOString(),
