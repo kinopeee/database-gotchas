@@ -450,6 +450,67 @@ for (const table of ['customers', 'orders', 'order_items']) {
     if (row) await probeRowAccess(identity, targetOwner, table, row, shouldRead);
   }
 }
+
+async function probeAllForeignRows(identity, auth) {
+  const customerResult = await request(`/rest/v1/customers?select=id&user_id=eq.${auth.userId}&limit=1`, {
+    token: identity.token,
+  });
+  const customer = Array.isArray(customerResult.json) ? customerResult.json[0] : null;
+  if (!customer?.id) {
+    for (const table of ['orders', 'order_items']) {
+      rowChecks.push({
+        actor: identity.key,
+        targetOwner: 'any foreign',
+        table,
+        rowId: null,
+        shouldRead: false,
+        visible: false,
+        verdict: 'BROKEN',
+        status: customerResult.status,
+        error: errorMessage(customerResult) || 'own customer row is not visible',
+      });
+    }
+    return;
+  }
+
+  const probes = [
+    {
+      table: 'orders',
+      path: `/rest/v1/orders?select=id&customer_id=eq.${customer.id}&limit=1`,
+    },
+    {
+      table: 'order_items',
+      path: `/rest/v1/order_items?select=id,orders!inner(customer_id)&orders.customer_id=eq.${customer.id}&limit=1`,
+    },
+  ];
+  for (const probe of probes) {
+    const result = await request(probe.path, {
+      token: identity.token,
+      headers: { Prefer: 'count=exact' },
+    });
+    const ownCount = contentRangeCount(result);
+    const visibleCount = reads[identity.key][probe.table].count;
+    const error = errorMessage(result);
+    const missingCount = ownCount == null || visibleCount == null;
+    const foreignVisible = !error && !missingCount && ownCount !== visibleCount;
+    rowChecks.push({
+      actor: identity.key,
+      targetOwner: 'any foreign',
+      table: probe.table,
+      rowId: null,
+      shouldRead: false,
+      visible: foreignVisible,
+      verdict: error || missingCount ? 'BROKEN' : foreignVisible ? 'LEAK' : 'OK',
+      status: result.status,
+      error: error || (missingCount ? 'missing exact count' : null),
+      own_count: ownCount,
+      visible_count: visibleCount,
+    });
+  }
+}
+await probeAllForeignRows(identities.find((item) => item.key === 'alice'), aliceAuth);
+await probeAllForeignRows(identities.find((item) => item.key === 'bob'), bobAuth);
+
 for (const check of rowChecks) {
   if (check.verdict === 'OK') continue;
   const cell = reads[check.actor][check.table];
@@ -539,7 +600,7 @@ lines.push('');
 lines.push(`Generated: ${matrix.generatedAt} (truth source: ${truthSource})`);
 if (truthSource === 'fixture') {
   lines.push('');
-  lines.push('Fixture fallback: Alice/Bob `orders` and `order_items` counts are minimums because valid lesson 3 purchases can add rows; row ownership probes remain the cross-user leak check.');
+  lines.push('Fixture fallback: Alice/Bob `orders` and `order_items` counts are minimums because valid lesson 3 purchases can add rows; ownership and any-foreign-row probes remain the cross-user leak check.');
 }
 lines.push('');
 lines.push('| Identity | products | customers | orders | order_items | App check |');
