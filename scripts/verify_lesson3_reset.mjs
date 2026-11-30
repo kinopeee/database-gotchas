@@ -26,7 +26,7 @@ try {
       select o.id
       from public.orders o
       join public.customers c on c.id = o.customer_id
-      where c.email ~ '^buyer[0-9]{2}@example\\.com$'
+      where c.email ~ '^buyer(0[1-9]|[12][0-9]|30)@example\\.com$'
     )
     select count(experiment_orders.id)::integer as order_count,
            coalesce((select sum(oi.quantity)

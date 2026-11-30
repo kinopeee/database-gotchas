@@ -16,7 +16,7 @@ with target as (
   select o.id
   from public.orders o
   join public.customers c on c.id = o.customer_id
-  where c.email ~ '^buyer[0-9]{2}@example\.com$'
+  where c.email ~ '^buyer(0[1-9]|[12][0-9]|30)@example\.com$'
 ), deleted_items as (
   delete from public.order_items oi
   using victim_orders v
