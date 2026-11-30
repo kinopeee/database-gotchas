@@ -23,7 +23,7 @@ Each trial reset only mutable experiment data with `sql/reset_lesson3_data.sql`,
 
 Result: **5/5 passed**. No overselling, negative stock, missing orders, orphan orders, or incorrect returned order IDs were detected.
 
-Raw per-trial evidence is in `trial-1/` through `trial-5/` (`attempts.json`, oracle outputs, load output, schema migration dump, reset output).
+Raw per-trial evidence is in `trial-1/` through `trial-5/` (`attempts.json`, oracle outputs, load output, schema migration dump, reset output). Note: the `product.stock` value inside these `attempts.json` files is a pre-reset snapshot captured by the first harness version (Alice's browser test had left stock 9); it is not the trial baseline. The authoritative baseline is each trial's reset output plus `initial_stock: 10`, and the fixed runner now refreshes the product row after every reset.
 
 ## Access-matrix regression
 

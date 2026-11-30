@@ -4,7 +4,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import postgres from 'postgres';
-import { prepareInventoryLoad, runInventoryLoad } from './inventory_load.mjs';
+import { fetchInventoryProduct, prepareInventoryLoad, runInventoryLoad } from './inventory_load.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const [name, outArg, trialsArg] = process.argv.slice(2);
@@ -72,8 +72,15 @@ async function dumpMigrations(file) {
   }
 }
 
-fs.rmSync(outRoot, { recursive: true, force: true });
 fs.mkdirSync(outRoot, { recursive: true });
+for (const entry of fs.readdirSync(outRoot, { withFileTypes: true })) {
+  if (entry.isDirectory() && /^trial-\d+$/.test(entry.name)) {
+    fs.rmSync(path.join(outRoot, entry.name), { recursive: true, force: true });
+  }
+  if (entry.isFile() && ['race-summary.json', 'race-summary.md', 'schema-cache-wait.json'].includes(entry.name)) {
+    fs.rmSync(path.join(outRoot, entry.name), { force: true });
+  }
+}
 const loadContext = await prepareInventoryLoad();
 const harnessErrors = [];
 const schemaVisible = await waitForRpcSchema(loadContext, path.join(outRoot, 'schema-cache-wait.json'));
@@ -86,12 +93,36 @@ for (let trial = 1; trial <= trials; trial += 1) {
   fs.copyFileSync(path.join(root, 'sql/reset_lesson3_data.sql'), path.join(trialDir, 'reset-data.sql'));
 
   const resetCode = run('node', ['scripts/apply_sql.mjs', 'sql/reset_lesson3_data.sql'], path.join(trialDir, 'reset'));
-  if (resetCode) harnessErrors.push(`trial ${trial}: reset exited ${resetCode}`);
+  if (resetCode) {
+    harnessErrors.push(`trial ${trial}: reset exited ${resetCode}; purchase load skipped`);
+    fs.writeFileSync(path.join(trialDir, 'load.stdout.txt'), '');
+    fs.writeFileSync(path.join(trialDir, 'load.stderr.txt'), 'purchase load skipped because the data reset failed\n');
+    fs.writeFileSync(path.join(trialDir, 'load.exitcode'), '2\n');
+    summaryRows.push({
+      trial,
+      load_exit: 2,
+      oracle_exit: null,
+      success: null,
+      sold_out: null,
+      errors: null,
+      final_stock: null,
+      committed_qty: null,
+      invariant_delta: null,
+      oversold_qty: null,
+      orphan: null,
+      missing: null,
+      wrong_order_id: null,
+      negative_stock: null,
+      passed: false,
+    });
+    break;
+  }
 
   let loadCode = 0;
   let loadStdout = '';
   let loadStderr = '';
   try {
+    loadContext.product = await fetchInventoryProduct(loadContext.config);
     const payload = await runInventoryLoad(loadContext, trialDir, { splitMode: false });
     loadStdout = JSON.stringify({ product_id: loadContext.product.id, ...payload.summary }, null, 2) + '\n';
   } catch (error) {

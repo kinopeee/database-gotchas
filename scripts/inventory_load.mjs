@@ -50,10 +50,7 @@ export async function signIn(config, email) {
   throw new Error(lastError || `Could not sign in as ${email}`);
 }
 
-export async function prepareInventoryLoad(config = configFromEnv(), buyerCount = 30) {
-  if (!config.baseUrl || !config.publishableKey || !config.password) {
-    throw new Error('Missing SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY/SUPABASE_ANON_KEY, or DEMO_USER_PASSWORD');
-  }
+export async function fetchInventoryProduct(config) {
   const productParams = new URLSearchParams({
     select: 'id,name,price,stock',
     name: 'eq.Inventory Race Widget',
@@ -63,7 +60,14 @@ export async function prepareInventoryLoad(config = configFromEnv(), buyerCount 
   if (productResult.status >= 400 || !Array.isArray(productResult.json) || !productResult.json[0]?.id) {
     throw new Error(`Could not fetch Inventory Race Widget: ${errorMessage(productResult)}`);
   }
-  const product = productResult.json[0];
+  return productResult.json[0];
+}
+
+export async function prepareInventoryLoad(config = configFromEnv(), buyerCount = 30) {
+  if (!config.baseUrl || !config.publishableKey || !config.password) {
+    throw new Error('Missing SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY/SUPABASE_ANON_KEY, or DEMO_USER_PASSWORD');
+  }
+  const product = await fetchInventoryProduct(config);
   const sessions = [];
   for (let i = 1; i <= buyerCount; i += 1) {
     const email = `buyer${String(i).padStart(2, '0')}@example.com`;
