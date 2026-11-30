@@ -18,11 +18,21 @@ try {
   const [orderTotals] = await sql`
     with target as (
       select id from public.products where name = 'Inventory Race Widget'
+    ), experiment_orders as (
+      select distinct oi.order_id as id
+      from public.order_items oi
+      join target t on t.id = oi.product_id
+      union
+      select o.id
+      from public.orders o
+      join public.customers c on c.id = o.customer_id
+      where c.email ~ '^buyer[0-9]{2}@example\\.com$'
     )
-    select count(distinct oi.order_id)::integer as order_count,
-           coalesce(sum(oi.quantity), 0)::integer as committed_qty
-    from public.order_items oi
-    join target t on t.id = oi.product_id
+    select count(experiment_orders.id)::integer as order_count,
+           coalesce((select sum(oi.quantity)
+                     from public.order_items oi
+                     join target t on t.id = oi.product_id), 0)::integer as committed_qty
+    from experiment_orders
   `;
   const functions = await sql`
     select p.proname

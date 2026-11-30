@@ -12,6 +12,11 @@ with target as (
   select distinct oi.order_id
   from public.order_items oi
   join target t on t.id = oi.product_id
+  union
+  select o.id
+  from public.orders o
+  join public.customers c on c.id = o.customer_id
+  where c.email ~ '^buyer[0-9]{2}@example\.com$'
 ), deleted_items as (
   delete from public.order_items oi
   using victim_orders v
