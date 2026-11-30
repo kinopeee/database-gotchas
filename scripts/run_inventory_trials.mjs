@@ -77,7 +77,13 @@ const manifestName = 'run-manifest.json';
 const runnerFiles = new Set([manifestName, 'race-summary.json', 'race-summary.md', 'schema-cache-wait.json']);
 const outputEntries = fs.readdirSync(outRoot, { withFileTypes: true });
 const hasManifest = outputEntries.some((entry) => entry.isFile() && entry.name === manifestName);
-if (!hasManifest && outputEntries.length) {
+let manifestValid = false;
+if (hasManifest) {
+  try {
+    manifestValid = JSON.parse(fs.readFileSync(path.join(outRoot, manifestName), 'utf8'))?.runner === 'scripts/run_inventory_trials.mjs';
+  } catch {}
+}
+if ((!hasManifest || !manifestValid) && outputEntries.length) {
   console.error(`Output directory is not marked as a ${path.basename(process.argv[1])} run directory.`);
   console.error('Use an empty output directory rather than reusing reference or post-processed evidence directories.');
   process.exit(2);
