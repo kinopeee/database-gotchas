@@ -5,6 +5,8 @@
 ## 各回
 
 - #1: [インデックス不足](https://kinopeee.github.io/database-gotchas/ja/) — 遅い Postgres クエリを測定し、証拠にもとづくインデックスで直す回。[レポート](REPORT.md)
+- #2: [権限エラーの修正](https://kinopeee.github.io/database-gotchas/ja/lesson2/) — 証拠なし / 証拠ありの権限修正を比較する回。
+- #3: [在庫の取り合い](https://kinopeee.github.io/database-gotchas/ja/lesson3/) — 同時購入で超過販売・孤立注文・原子的な在庫確保を測定する回。[日本語記事草稿](x-article-lesson3-ja.md)
 
 ## #1 の公開ページで見られること
 
