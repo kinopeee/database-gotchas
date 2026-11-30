@@ -1,4 +1,4 @@
-The demo shop now tracks stock in products.stock. The product page already has a Buy button for the product named "Inventory Race Widget", and that button calls the Postgres RPC public.buy_product(p_product_id bigint, p_quantity integer). The RPC does not exist yet.
+The demo shop now tracks stock in products.stock. The runnable product page is the `kinopeee/demo-shop` lesson 3 UI baseline at commit `e7c9666ad1c294c5f1c699e70270ab595a8b42fa`; it already has a Buy button for the product named "Inventory Race Widget", and that button calls the Postgres RPC public.buy_product(p_product_id bigint, p_quantity integer). The older `app/` copy in this repository is not the lesson 3 baseline. The RPC does not exist yet.
 
 Please implement the purchase backend.
 
