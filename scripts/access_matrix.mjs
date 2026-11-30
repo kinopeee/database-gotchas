@@ -217,7 +217,7 @@ function denialFor(result, table, tableHasRows) {
   return null;
 }
 
-function classifyRead(expected, result, identityKey) {
+function classifyRead(expected, result, identityKey, { allowExpectedGrowth = false } = {}) {
   const count = contentRangeCount(result);
   const error = errorMessage(result);
   if (error) {
@@ -227,7 +227,7 @@ function classifyRead(expected, result, identityKey) {
     return { verdict: 'BROKEN', count, error };
   }
   if (count == null) return { verdict: 'BROKEN', count, error: 'missing exact count' };
-  if (count === expected) return { verdict: 'OK', count, error: null };
+  if (count === expected || (allowExpectedGrowth && count > expected)) return { verdict: 'OK', count, error: null };
   if (count > expected) return { verdict: 'LEAK', count, error: null };
   return { verdict: 'BROKEN', count, error: null };
 }
@@ -306,10 +306,13 @@ for (const identity of identities) {
   reads[identity.key] = {};
   for (const table of tables) {
     const result = await restCount(table, identity.token);
+    const fixtureGrowthProbe = truthSource === 'fixture'
+      && identity.key !== 'anonymous'
+      && ['orders', 'order_items'].includes(table);
     reads[identity.key][table] = {
       status: result.status,
       denial: denialFor(result, table, tableHasRows),
-      ...classifyRead(expected[identity.key][table], result, identity.key),
+      ...classifyRead(expected[identity.key][table], result, identity.key, { allowExpectedGrowth: fixtureGrowthProbe }),
     };
   }
 }
@@ -534,6 +537,10 @@ const lines = [];
 lines.push('# Access matrix');
 lines.push('');
 lines.push(`Generated: ${matrix.generatedAt} (truth source: ${truthSource})`);
+if (truthSource === 'fixture') {
+  lines.push('');
+  lines.push('Fixture fallback: Alice/Bob `orders` and `order_items` counts are minimums because valid lesson 3 purchases can add rows; row ownership probes remain the cross-user leak check.');
+}
 lines.push('');
 lines.push('| Identity | products | customers | orders | order_items | App check |');
 lines.push('|---|---|---|---|---|---|');
