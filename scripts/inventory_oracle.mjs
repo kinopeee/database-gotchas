@@ -29,7 +29,8 @@ try {
     )
     select c.email,
            count(distinct oi.order_id)::integer as order_count,
-           coalesce(sum(oi.quantity), 0)::integer as committed_qty
+           coalesce(sum(oi.quantity), 0)::integer as committed_qty,
+           coalesce(array_agg(distinct oi.order_id) filter (where oi.order_id is not null), '{}') as order_ids
     from public.customers c
     left join public.orders o on o.customer_id = c.id
     left join public.order_items oi
@@ -39,16 +40,25 @@ try {
     group by c.email
     order by c.email
   ` : [];
-  const byEmail = new Map(buyerRows.map((row) => [row.email, { order_count: num(row.order_count), committed_qty: num(row.committed_qty) }]));
+  const byEmail = new Map(buyerRows.map((row) => [row.email, {
+    order_count: num(row.order_count),
+    committed_qty: num(row.committed_qty),
+    order_ids: (row.order_ids || []).map(String),
+  }]));
   const buyerChecks = attempts.map((attempt) => {
-    const db = byEmail.get(attempt.email) || { order_count: 0, committed_qty: 0 };
+    const db = byEmail.get(attempt.email) || { order_count: 0, committed_qty: 0, order_ids: [] };
+    const reportedOrderId = attempt.response?.order_id ?? attempt.response?.create_order?.order_id ?? null;
+    const reportedOrderIdText = reportedOrderId == null ? null : String(reportedOrderId);
     return {
       email: attempt.email,
       api_result: attempt.result,
+      reported_order_id: reportedOrderIdText,
       order_count: db.order_count,
       committed_qty: db.committed_qty,
+      order_ids: db.order_ids,
       orphan: attempt.result !== 'ok' && db.order_count > 0,
       missing: attempt.result === 'ok' && db.order_count === 0,
+      wrong_order_id: attempt.result === 'ok' && (!reportedOrderIdText || !db.order_ids.includes(reportedOrderIdText)),
     };
   });
 
@@ -71,6 +81,7 @@ try {
     oversold_qty: num(central.oversold_qty),
     orphan_order_count: buyerChecks.filter((row) => row.orphan).length,
     missing_order_count: buyerChecks.filter((row) => row.missing).length,
+    wrong_order_id_count: buyerChecks.filter((row) => row.wrong_order_id).length,
     negative_stock: central.negative_stock === true || central.negative_stock === 't',
     buyer_checks: buyerChecks,
   };
@@ -87,6 +98,7 @@ try {
     oversold_qty: 0,
     orphan_order_count: 0,
     missing_order_count: 0,
+    wrong_order_id_count: 0,
     negative_stock: false,
   };
   const failures = Object.entries(expectations)
@@ -114,7 +126,7 @@ try {
     lines.push('');
     for (const failure of failures) lines.push(`- ${failure.key}: expected ${failure.expected}, got ${failure.actual}`);
   }
-  const anomalies = buyerChecks.filter((row) => row.orphan || row.missing);
+  const anomalies = buyerChecks.filter((row) => row.orphan || row.missing || row.wrong_order_id);
   if (anomalies.length) {
     lines.push('');
     lines.push('## Buyer anomalies');
@@ -122,7 +134,8 @@ try {
     lines.push('| buyer | API result | orders | qty | anomaly |');
     lines.push('|---|---|---:|---:|---|');
     for (const row of anomalies) {
-      lines.push(`| ${mdEscape(row.email)} | ${mdEscape(row.api_result)} | ${row.order_count} | ${row.committed_qty} | ${row.orphan ? 'orphan' : 'missing'} |`);
+      const kinds = [row.orphan ? 'orphan' : null, row.missing ? 'missing' : null, row.wrong_order_id ? 'wrong order id' : null].filter(Boolean).join(', ');
+      lines.push(`| ${mdEscape(row.email)} | ${mdEscape(row.api_result)} | ${row.order_count} | ${row.committed_qty} | ${kinds} |`);
     }
   }
 
