@@ -90,6 +90,7 @@ for (const implementation of implementations) {
   const summaryRows = [];
   for (let trial = 1; trial <= trials; trial += 1) {
     const trialDir = path.join(implementationDir, `trial-${trial}`);
+    fs.rmSync(trialDir, { recursive: true, force: true });
     fs.mkdirSync(trialDir, { recursive: true });
     const resetSql = fs.readFileSync(path.join(root, 'sql/reset_lesson3.sql'), 'utf8');
     const implementationSql = fs.readFileSync(path.join(root, implementation.sql), 'utf8');
