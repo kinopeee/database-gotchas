@@ -73,11 +73,23 @@ async function dumpMigrations(file) {
 }
 
 fs.mkdirSync(outRoot, { recursive: true });
-for (const entry of fs.readdirSync(outRoot, { withFileTypes: true })) {
+const runnerFiles = new Set(['race-summary.json', 'race-summary.md', 'schema-cache-wait.json']);
+const outputEntries = fs.readdirSync(outRoot, { withFileTypes: true });
+const foreignEntries = outputEntries.filter((entry) => {
+  if (entry.isDirectory() && /^trial-\d+$/.test(entry.name)) return false;
+  if (entry.isFile() && runnerFiles.has(entry.name)) return false;
+  return true;
+});
+if (foreignEntries.length) {
+  console.error(`Output directory contains evidence not owned by this runner: ${foreignEntries.map((entry) => entry.name).join(', ')}`);
+  console.error('Use an empty output directory or move post-processing artifacts elsewhere before rerunning measurements.');
+  process.exit(2);
+}
+for (const entry of outputEntries) {
   if (entry.isDirectory() && /^trial-\d+$/.test(entry.name)) {
     fs.rmSync(path.join(outRoot, entry.name), { recursive: true, force: true });
   }
-  if (entry.isFile() && ['race-summary.json', 'race-summary.md', 'schema-cache-wait.json'].includes(entry.name)) {
+  if (entry.isFile() && runnerFiles.has(entry.name)) {
     fs.rmSync(path.join(outRoot, entry.name), { force: true });
   }
 }
