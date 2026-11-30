@@ -83,3 +83,13 @@ Observed deviations and notes:
 - The evidence prompt again requested one migration, but two migrations were applied: `enforce_access_intent_rls` and `optimize_access_policy_index_scans`.
 - Devin Review still ran on `demo-shop#2` even though the user-level rule had been disabled; the triggering setting is not established. The PR review summary reports 6 findings, all fixed by the repair session.
 - Memory contamination remained: although the user had deleted the first C repairer's memory entry, the C-r2 session read `topics/supabase.md` at 08:18:14 UTC and memory-sync diffs show the old entry was still present in that session's memory checkout. The repair session then added `Recorded Supabase RLS indexing gotcha` and `Corrected demo-shop access check note` entries.
+
+## Phase D replay for page/video (2026-11-29)
+
+For the Phase D recording, the database states initial, B1-r2, B2, B3, and C-r2 were replayed with `scripts/apply_snapshot.mjs` output through Supabase MCP `execute_sql`. Because snapshot replay does not capture indexes, the replay SQL explicitly dropped `public.customers_user_id_idx` for initial/B1-r2/B3 and created it for B2/C-r2. After recording, the initial state was replayed again. The post-restore matrix matched `results/00-initial` for reads, writes, rowChecks, anonymous gates, and app behavior. Capture details are in `results/phase-d-video/`.
+
+## Post-experiment production safety state (2026-11-29 19:35 JST)
+
+After the experiment, the demo database had been left in the deliberately unsafe initial state for measurement reproducibility. On 2026-11-29 19:35 JST the orchestrator applied the C-r2/access-intent permission state as migration `secure_demo_access_final` through Supabase MCP `apply_migration`. Verification with `scripts/access_matrix.mjs` immediately afterward exited 0: anonymous products 5000 and all non-public tables denied; Alice products 5000 / customers 1 / orders 15 / order_items 30 with app check OK; Bob products 5000 / customers 1 / orders 10 / order_items 19. Owner update and row-ownership probes were OK.
+
+The initial state can still be reproduced for future experiments by recreating the demo users through the Auth Admin API and replaying `results/00-initial/snapshot.json` with `scripts/apply_snapshot.mjs`, as done for the Phase D recording; after any reproduction, the database should be returned to this secure C-r2/access-intent state.

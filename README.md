@@ -5,6 +5,7 @@ Database Gotchas is a series that demonstrates one common database pitfall at a 
 ## Episodes
 
 - #1: [Missing indexes](https://kinopeee.github.io/database-gotchas/) — measuring slow Postgres queries and fixing them with evidence-backed indexes. [Report](REPORT.md)
+- #2: Fixing a permission error — comparing permission repair with and without evidence. [Report](REPORT-lesson2.md)
 
 ## What the #1 public page shows
 
@@ -25,6 +26,12 @@ Database Gotchas is a series that demonstrates one common database pitfall at a 
 - `media/` — recorded fix video and screenshots.
 - `REPORT.md` — measurements, plans, index evidence, and index sizes.
 
+
+## #2 demo users
+
+#2 uses `alice@example.com` and `bob@example.com`. Create or recreate them only through the Supabase Auth Admin API; never insert into `auth.users` directly. Set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `DEMO_USER_PASSWORD`, then run `node scripts/create_demo_users.mjs` and use the printed ids with `sql/setup_lesson2.sql` as in `REPORT-lesson2.md`. `SUPABASE_SECRET_KEY` is server-only; never commit it or put it in browser code.
+
+The production demo database is kept in the secure C-r2/access-intent state. To reproduce the experiment, use the documented reset/replay artifacts in `results/` and `scripts/apply_snapshot.mjs` to restore the initial state first, then return it to the secure state afterward.
 
 ## Safety and limits
 
