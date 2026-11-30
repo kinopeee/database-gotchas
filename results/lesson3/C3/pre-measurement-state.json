@@ -1,0 +1,14 @@
+{
+  "captured_at": "2026-11-30T05:20:41.832Z",
+  "product": {
+    "id": 5001,
+    "name": "Inventory Race Widget",
+    "category": "electronics",
+    "price": 1000,
+    "stock": 9
+  },
+  "experiment_order_count": 1,
+  "experiment_order_ids": [
+    "1000518"
+  ]
+}
