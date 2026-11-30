@@ -573,7 +573,11 @@ async function anonymousRpcCheck(functionName) {
   };
 }
 const rpcChecks = [];
-for (const functionName of ['buy_product', 'purchase_product']) {
+const configuredRpcNames = (process.env.LESSON3_RPC_NAMES || '')
+  .split(',')
+  .map((name) => name.trim())
+  .filter(Boolean);
+for (const functionName of [...new Set(['buy_product', 'purchase_product', ...configuredRpcNames])]) {
   rpcChecks.push(await anonymousRpcCheck(functionName));
 }
 

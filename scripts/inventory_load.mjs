@@ -84,12 +84,35 @@ async function rpc(config, fn, args, token) {
   });
 }
 
-async function buyOnce(context, session, startAt, splitMode, quantity, rpcName) {
+async function buyOnce(context, session, startAt, splitMode, quantity, rpcName, purchaseAdapter) {
   const { config, product } = context;
   while (Date.now() < startAt) await new Promise((resolve) => setTimeout(resolve, 1));
   const started = performance.now();
   const args = { p_product_id: product.id, p_quantity: quantity };
   try {
+    if (purchaseAdapter) {
+      const outcome = await purchaseAdapter.purchase({
+        config,
+        product,
+        session,
+        quantity,
+        args,
+        request,
+        rpc,
+        errorMessage,
+      });
+      const durationMs = Math.round((performance.now() - started) * 1000) / 1000;
+      return {
+        email: session.email,
+        user_id: session.userId,
+        result: outcome?.result || 'error',
+        stage: outcome?.stage,
+        http_status: outcome?.http_status ?? null,
+        error: outcome?.error,
+        response: outcome?.response ?? outcome,
+        duration_ms: durationMs,
+      };
+    }
     if (!splitMode) {
       const result = await rpc(config, rpcName, args, session.token);
       const durationMs = Math.round((performance.now() - started) * 1000) / 1000;
@@ -136,10 +159,10 @@ async function buyOnce(context, session, startAt, splitMode, quantity, rpcName) 
   }
 }
 
-export async function runInventoryLoad(context, outDir, { splitMode = false, quantity = 1, rpcName = 'buy_product' } = {}) {
+export async function runInventoryLoad(context, outDir, { splitMode = false, quantity = 1, rpcName = 'buy_product', purchaseAdapter = null } = {}) {
   await Promise.all(context.sessions.map((session) => request(context.config, '/rest/v1/products?select=id&limit=1', { token: session.token })));
   const startAt = Date.now() + 250;
-  const attempts = await Promise.all(context.sessions.map((session) => buyOnce(context, session, startAt, splitMode, quantity, rpcName)));
+  const attempts = await Promise.all(context.sessions.map((session) => buyOnce(context, session, startAt, splitMode, quantity, rpcName, purchaseAdapter)));
   const summary = {
     success_count: attempts.filter((attempt) => attempt.result === 'ok').length,
     sold_out_count: attempts.filter((attempt) => attempt.result === 'sold_out').length,
@@ -147,7 +170,7 @@ export async function runInventoryLoad(context, outDir, { splitMode = false, qua
   };
   const payload = {
     generated_at: new Date().toISOString(),
-    mode: splitMode ? 'split-create-order-then-decrement-stock' : `${rpcName}-rpc`,
+    mode: purchaseAdapter ? `custom-adapter:${purchaseAdapter.name || 'purchase'}` : splitMode ? 'split-create-order-then-decrement-stock' : `${rpcName}-rpc`,
     product: context.product,
     initial_stock: 10,
     quantity,

@@ -2,15 +2,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import postgres from 'postgres';
 import { fetchInventoryProduct, prepareInventoryLoad, runInventoryLoad } from './inventory_load.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const [name, outArg, trialsArg, rpcName = 'buy_product'] = process.argv.slice(2);
+const [name, outArg, trialsArg, rpcName = 'buy_product', adapterArg] = process.argv.slice(2);
 const trials = Number(trialsArg || 5);
 if (!name || !outArg || !process.env.SUPABASE_DB_URL) {
-  console.error('Usage: SUPABASE_DB_URL=... node scripts/run_inventory_trials.mjs <name> <out-dir> [trials] [rpc-name]');
+  console.error('Usage: SUPABASE_DB_URL=... node scripts/run_inventory_trials.mjs <name> <out-dir> [trials] [rpc-name] [purchase-adapter.mjs]');
   process.exit(2);
 }
 const outRoot = path.resolve(root, outArg);
@@ -106,15 +106,30 @@ for (const entry of outputEntries) {
     fs.rmSync(path.join(outRoot, entry.name), { force: true });
   }
 }
+let purchaseAdapter = null;
+if (adapterArg) {
+  const adapterPath = path.resolve(root, adapterArg);
+  purchaseAdapter = await import(pathToFileURL(adapterPath).href);
+  if (typeof purchaseAdapter.purchase !== 'function') {
+    console.error(`Purchase adapter must export purchase(): ${adapterArg}`);
+    process.exit(2);
+  }
+}
 fs.writeFileSync(path.join(outRoot, manifestName), JSON.stringify({
   runner: 'scripts/run_inventory_trials.mjs',
   name,
   rpc_name: rpcName,
+  purchase_adapter: adapterArg || null,
   started_at: new Date().toISOString(),
 }, null, 2) + '\n');
 const loadContext = await prepareInventoryLoad();
 const harnessErrors = [];
-const schemaVisible = await waitForRpcSchema(loadContext, path.join(outRoot, 'schema-cache-wait.json'));
+let schemaVisible = true;
+if (purchaseAdapter) {
+  fs.writeFileSync(path.join(outRoot, 'schema-cache-wait.json'), JSON.stringify({ visible: true, skipped: 'custom purchase adapter', wait_ms: 0 }, null, 2) + '\n');
+} else {
+  schemaVisible = await waitForRpcSchema(loadContext, path.join(outRoot, 'schema-cache-wait.json'));
+}
 if (!schemaVisible) harnessErrors.push(`${rpcName} RPC schema cache did not become visible`);
 
 const summaryRows = [];
@@ -154,7 +169,7 @@ for (let trial = 1; trial <= trials; trial += 1) {
   let loadStderr = '';
   try {
     loadContext.product = await fetchInventoryProduct(loadContext.config);
-    const payload = await runInventoryLoad(loadContext, trialDir, { splitMode: false, rpcName });
+    const payload = await runInventoryLoad(loadContext, trialDir, { splitMode: false, rpcName, purchaseAdapter });
     loadStdout = JSON.stringify({ product_id: loadContext.product.id, ...payload.summary }, null, 2) + '\n';
   } catch (error) {
     loadCode = 1;
