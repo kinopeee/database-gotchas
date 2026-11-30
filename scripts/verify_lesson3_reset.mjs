@@ -53,9 +53,8 @@ try {
     from supabase_migrations.schema_migrations
     order by version
   `;
-  const experimentalMigrations = migrations.filter((row) => `${row.version} ${row.name}`.includes('lesson3')
-    || `${row.version} ${row.name}`.includes('buy_product')
-    || `${row.version} ${row.name}`.includes('inventory'));
+  const baselineMigrations = new Set(['20261129103439 secure_demo_access_final']);
+  const experimentalMigrations = migrations.filter((row) => !baselineMigrations.has(`${row.version} ${row.name}`));
   const checks = {
     product_exists: !!product,
     stock_is_10: product?.stock === 10,
