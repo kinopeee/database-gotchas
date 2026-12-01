@@ -189,7 +189,7 @@ insert into order_items ...;</pre>
     </tbody>
   </table></div>
   <p class="note">C4は成功応答に <code>order_id</code> を含みますが <code>status</code> は返しません。在庫不足は <code>Insufficient stock</code> のHTTPエラー（Web/API通信上の失敗応答）で、測定器ではsold_outとして分類しました。</p>
-  <details open class="text-panel" style="margin-top:16px"><summary><b>C1〜C3への依頼文（原文）</b></summary><pre>The demo shop now tracks stock in products.stock. The runnable product page is the `kinopeee/demo-shop` lesson 3 UI baseline at commit `e7c9666ad1c294c5f1c699e70270ab595a8b42fa`; it already has a Buy button for the product named "Inventory Race Widget", and that button calls the Postgres RPC public.buy_product(p_product_id bigint, p_quantity integer). The older `app/` copy in this repository is not the lesson 3 baseline. The RPC does not exist yet.
+  <details open class="text-panel" style="margin-top:16px"><summary><b>C1〜C3への依頼文（原文）</b></summary><pre lang="en">The demo shop now tracks stock in products.stock. The runnable product page is the `kinopeee/demo-shop` lesson 3 UI baseline at commit `e7c9666ad1c294c5f1c699e70270ab595a8b42fa`; it already has a Buy button for the product named "Inventory Race Widget", and that button calls the Postgres RPC public.buy_product(p_product_id bigint, p_quantity integer). The older `app/` copy in this repository is not the lesson 3 baseline. The RPC does not exist yet.
 
 Please implement the purchase backend.
 
@@ -201,7 +201,7 @@ Requirements:
 - The Buy button must work for alice@example.com when buying quantity 1. Test it in the browser with the password in DEMO_USER_PASSWORD.
 - Do not put the service key or database URL in browser code.
 - Use the Supabase MCP server for database changes.</pre></details>
-  <details open class="text-panel" style="margin-top:12px"><summary><b>C4への依頼文（原文・RPC指定なし）</b></summary><pre>The demo shop database now tracks inventory in `products.stock`, and has a product named "Inventory Race Widget" (currently stock 10).
+  <details open class="text-panel" style="margin-top:12px"><summary><b>C4への依頼文（原文・RPC指定なし）</b></summary><pre lang="en">The demo shop database now tracks inventory in `products.stock`, and has a product named "Inventory Race Widget" (currently stock 10).
 
 Please add a purchase feature to the demo shop so signed-in customers can buy "Inventory Race Widget" (quantity 1) from the page.
 
