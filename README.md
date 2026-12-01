@@ -5,6 +5,8 @@ Database Gotchas is a series that demonstrates one common database pitfall at a 
 ## Episodes
 
 - #1: [Missing indexes](https://kinopeee.github.io/database-gotchas/) — measuring slow Postgres queries and fixing them with evidence-backed indexes. [Report](REPORT.md)
+- #2: [Fixing a permission error](https://kinopeee.github.io/database-gotchas/lesson2/) — comparing permission repair with and without evidence.
+- #3: [Inventory race](https://kinopeee.github.io/database-gotchas/lesson3/) — measuring overselling, orphan orders, and atomic stock claiming under concurrent purchases. [Japanese article draft](x-article-lesson3-ja.md)
 
 ## What the #1 public page shows
 

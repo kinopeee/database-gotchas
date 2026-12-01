@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>データベースあるある #3: 在庫の取り合い</title>
+<meta name="description" content="在庫10個の商品を30人が同時購入したとき、naive実装・CHECKだけの修正・正しいatomic設計がどうなるかを実測した静的ページ。">
+<meta property="og:title" content="データベースあるある #3: 在庫の取り合い">
+<meta property="og:description" content="在庫10個に30人同時購入。naiveは13〜16個販売・在庫-3〜-6、CHECKだけでは孤立注文20件、atomic設計は5/5合格。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kinopeee.github.io/database-gotchas/ja/lesson3/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../styles.css">
+<style>
+:root{--red:#ff5d73;--amber:#ffbd4a;--green:#37d67a;--blue:#4aa8ff}
+.series-note{border-left:4px solid var(--blue);padding:10px 12px;border-radius:10px;background:rgba(74,168,255,.09)}
+.series-note a,.inline-link{color:#9dccff;font-weight:750;text-decoration:none}.series-note a:hover,.inline-link:hover{text-decoration:underline}
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.stat-card{padding:18px;border:1px solid rgba(96,125,160,.22);border-radius:20px;background:rgba(255,255,255,.025)}
+.stat-card strong{display:block;margin-bottom:8px;font-size:clamp(32px,3vw,50px);line-height:1;letter-spacing:-0.045em}
+.stat-card p{margin:6px 0 0;color:var(--muted);font-size:15px;line-height:1.45}
+.stat-card.danger strong{color:var(--red)}.stat-card.warning strong{color:var(--amber)}.stat-card.success strong{color:var(--green)}.stat-card.info strong{color:var(--blue)}
+.scenario{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+.visual-panel,.explain-panel{padding:18px;border:1px solid rgba(96,125,160,.22);border-radius:20px;background:rgba(255,255,255,.018)}
+.stock-row,.buyer-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.stock-box{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:rgba(55,214,122,.16);border:1px solid rgba(55,214,122,.45);color:var(--green);font-weight:850}
+.buyer-dot{width:28px;height:28px;display:grid;place-items:center;border-radius:999px;background:rgba(74,168,255,.14);border:1px solid rgba(74,168,255,.38);color:#9dccff;font-size:12px;font-weight:800}
+.caption{margin-top:12px;color:var(--muted);font-size:14px;line-height:1.5}
+.step-list{margin:0;padding-left:22px;color:#c8d9ec;line-height:1.6}.step-list li+li{margin-top:8px}
+.result-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.result-card{padding:18px;border-radius:20px;border:1px solid rgba(96,125,160,.22);background:rgba(255,255,255,.025)}
+.result-card h3{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:#eaf2ff}
+.result-card .big{font-size:clamp(30px,2.6vw,44px);font-weight:850;line-height:1;letter-spacing:-.04em}
+.result-card.danger .big{color:var(--red)}.result-card.warning .big{color:var(--amber)}.result-card.success .big{color:var(--green)}
+.result-card dl{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;margin:14px 0 0;font-size:15px}.result-card dt{color:var(--muted)}.result-card dd{margin:0;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:850}.pill.red{background:rgba(255,93,115,.16);color:var(--red)}.pill.amber{background:rgba(255,189,74,.16);color:var(--amber)}.pill.green{background:rgba(55,214,122,.16);color:var(--green)}.pill.blue{background:rgba(74,168,255,.16);color:#9dccff}
+.sql-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.sql-panel{padding:18px;border-radius:18px;border:1px solid rgba(96,125,160,.22);background:rgba(0,0,0,.18)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;margin:10px 0 0;padding:14px;border-radius:14px;background:rgba(0,0,0,.32);color:#dbe9fa;font-size:13px;line-height:1.5;overflow-x:auto}
+.formula{margin:14px 0;padding:18px;border-radius:18px;background:rgba(74,168,255,.09);border:1px solid rgba(74,168,255,.24);font-size:clamp(20px,2vw,30px);font-weight:850;text-align:center;color:#eaf4ff}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}.text-panel{padding:18px;border-radius:18px;border:1px solid rgba(96,125,160,.2);background:rgba(255,255,255,.02);color:#c9d9ec;line-height:1.6}
+.text-panel p{margin:0}.text-panel p+p{margin-top:10px}.text-panel ul{margin:0;padding-left:22px}.text-panel li+li{margin-top:8px}
+.good{color:var(--green);font-weight:800}.bad{color:var(--red);font-weight:800}.warn{color:var(--amber);font-weight:800}
+@media(max-width:980px){.stat-grid,.result-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.scenario,.sql-grid,.two-col{grid-template-columns:1fr}}
+@media(max-width:620px){.stat-grid,.result-cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main class="page">
+<header class="hero">
+  <div class="eyebrow">データベースあるある · #3</div>
+  <h1>在庫の取り合い: 10個に30人</h1>
+  <p class="series-note"><strong><a href="../">#1: インデックス不足</a>、<a href="../lesson2/">#2: 権限エラー</a>の続きです。</strong> 同じショップデータを使い、#3 では「数に限りがあるもの」を同時に買う問題を扱います。</p>
+  <p>在庫10個の商品を30人が同時に1個ずつ買うと、素朴な実装では在庫を超えて売れ、<code>CHECK (stock &gt;= 0)</code> だけの修正では孤立注文が残ります。正しいDB側の設計と、証拠なしAI 4回の正直な結果をまとめた静的ページです。データベースへの live request はありません。</p>
+  <p class="language-switch"><a href="../../lesson3/" hreflang="en" lang="en">English page</a></p>
+</header>
+
+<section aria-labelledby="terms-title">
+  <div class="section-heading"><h2 id="terms-title">先に読む用語メモ</h2><span>データベース初級者向け</span></div>
+  <div class="two-col">
+    <div class="text-panel"><p><b>RPC（Remote Procedure Call）</b>は、ブラウザやアプリからデータベース側の関数を呼ぶ窓口です。今回は「購入する」関数をSupabase経由で呼びます。</p></div>
+    <div class="text-panel"><p><b>トランザクション</b>は、複数の操作を「全部成功するか、全部無かったことにするか」の1まとまりにする仕組みです。</p></div>
+    <div class="text-panel"><p><b>atomic（原子的）</b>は、途中の状態を外から見せず、分割できない1回の操作として実行されることです。今回では「在庫が足りること」と「在庫を減らすこと」を分けない意味で使います。</p></div>
+    <div class="text-panel"><p><b>CHECK制約</b>は、データベースが保存時に自動で確かめるルール、<b>oracle</b>は今回の測定結果が期待どおりか採点する判定器です。</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="glance-title">
+  <div class="section-heading"><h2 id="glance-title">結果をひと目で</h2><span>各実装5 trial · 30 buyers · initial stock 10</span></div>
+  <div class="stat-grid">
+    <article class="stat-card danger"><strong>-3〜-6</strong><h3>naiveの最終在庫</h3><p>在庫10なのに13〜16個販売。oracle 0/5。</p></article>
+    <article class="stat-card warning"><strong>20件</strong><h3>half-fixの孤立注文</h3><p>在庫は0で止まるが、毎回20件の注文が残る。oracle 0/5。</p></article>
+    <article class="stat-card success"><strong>5/5</strong><h3>correctの合格</h3><p>10件販売・20件sold_out・在庫0・孤立注文0。</p></article>
+    <article class="stat-card info"><strong>20/20</strong><h3>AI C1〜C4の試行合格</h3><p>4実装とも最初から、在庫確認と減算を分けない条件付きUPDATE。各5/5。</p></article>
+  </div>
+</section>
+
+<section aria-labelledby="scenario-title">
+  <div class="section-heading"><h2 id="scenario-title">1人では動き、30人同時で壊れる</h2><span>race condition の beginner version</span></div>
+  <div class="scenario">
+    <div class="visual-panel">
+      <h3>商品: Inventory Race Widget</h3>
+      <div class="stock-row" aria-label="在庫10個"><span class="stock-box">1</span><span class="stock-box">2</span><span class="stock-box">3</span><span class="stock-box">4</span><span class="stock-box">5</span><span class="stock-box">6</span><span class="stock-box">7</span><span class="stock-box">8</span><span class="stock-box">9</span><span class="stock-box">10</span></div>
+      <h3 style="margin-top:18px">同時購入者: 30人</h3>
+      <div class="buyer-row" aria-label="購入者30人"><span class="buyer-dot">1</span><span class="buyer-dot">2</span><span class="buyer-dot">3</span><span class="buyer-dot">4</span><span class="buyer-dot">5</span><span class="buyer-dot">6</span><span class="buyer-dot">7</span><span class="buyer-dot">8</span><span class="buyer-dot">9</span><span class="buyer-dot">10</span><span class="buyer-dot">11</span><span class="buyer-dot">12</span><span class="buyer-dot">13</span><span class="buyer-dot">14</span><span class="buyer-dot">15</span><span class="buyer-dot">16</span><span class="buyer-dot">17</span><span class="buyer-dot">18</span><span class="buyer-dot">19</span><span class="buyer-dot">20</span><span class="buyer-dot">21</span><span class="buyer-dot">22</span><span class="buyer-dot">23</span><span class="buyer-dot">24</span><span class="buyer-dot">25</span><span class="buyer-dot">26</span><span class="buyer-dot">27</span><span class="buyer-dot">28</span><span class="buyer-dot">29</span><span class="buyer-dot">30</span></div>
+      <p class="caption">期待値は、10人だけが買えて20人がsold_outになることです。</p>
+    </div>
+    <div class="explain-panel">
+      <h3>壊れる瞬間</h3>
+      <ol class="step-list">
+        <li>1人だけなら、在庫10を読み、注文を作り、在庫を9に減らせます。</li>
+        <li>30人同時では、誰かが減らす前に別の人も同じ在庫10を読めます。</li>
+        <li>在庫確認と在庫更新が別々だと、複数人が「まだ買える」と判断します。</li>
+        <li>画面やAPI（アプリとデータベースをつなぐ窓口）がエラーを出さなくても、在庫上限という意味は壊れます。</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="implementations-title">
+  <div class="section-heading"><h2 id="implementations-title">3つの比較用実装で何が起きたか</h2><span>測定器を確かめる参照実装 · AIが書いたものではない</span></div>
+  <p class="note"><code>reference-naive</code>、<code>reference-half-fix</code>、<code>reference-correct</code> は、壊れ方と測定器を確認するために意図的に用意した比較用実装です。C1〜C4のAIが書いた実装と混同しないための注記です。</p>
+  <div class="result-cards">
+    <article class="result-card danger">
+      <h3>reference-naive <span class="pill red">0/5 PASS</span></h3>
+      <div class="big">13〜16個売れた</div>
+      <p>在庫を読んで確認してから、注文作成後に在庫を減らす実装です。</p>
+      <dl><dt>最終在庫</dt><dd>-3, -4, -6, -6, -4</dd><dt>成功</dt><dd>13, 14, 16, 16, 14</dd><dt>超過販売</dt><dd>3, 4, 6, 6, 4</dd><dt>エラー</dt><dd>0×5</dd></dl>
+    </article>
+    <article class="result-card warning">
+      <h3>reference-half-fix <span class="pill amber">0/5 PASS</span></h3>
+      <div class="big">孤立注文20件×5</div>
+      <p><code>CHECK (stock &gt;= 0)</code> を追加。注文作成と在庫減算は別のRPC（データベース関数の窓口）・別トランザクションです。</p>
+      <dl><dt>最終在庫</dt><dd>0×5</dd><dt>成功 / エラー</dt><dd>10 / 20 ×5</dd><dt>注文数量</dt><dd>30×5</dd><dt>invariant_delta</dt><dd>-20×5</dd></dl>
+    </article>
+    <article class="result-card success">
+      <h3>reference-correct <span class="pill green">5/5 PASS</span></h3>
+      <div class="big">10個だけ売れた</div>
+      <p>条件付きUPDATEで在庫をatomicに確保し、注文・明細も同じデータベース関数に閉じます。</p>
+      <dl><dt>最終在庫</dt><dd>0×5</dd><dt>成功 / sold_out</dt><dd>10 / 20 ×5</dd><dt>注文数量</dt><dd>10×5</dd><dt>孤立注文</dt><dd>0×5</dd></dl>
+    </article>
+  </div>
+</section>
+
+<section aria-labelledby="sql-title">
+  <div class="section-heading"><h2 id="sql-title">何が違うのか</h2><span>要点だけ抜粋。全文は証拠リンクへ</span></div>
+  <div class="sql-grid">
+    <article class="sql-panel">
+      <h3>naive: 読んでから後で減らす</h3>
+<pre>select stock, price ...;
+
+if v_stock &lt; p_quantity then
+  return {'status':'sold_out'};
+end if;
+
+insert into orders ...;
+insert into order_items ...;
+
+update products
+   set stock = stock - p_quantity
+ where id = p_product_id;</pre>
+      <p class="caption">確認と更新の間に、別の購入者が同じ在庫を読めます。</p>
+    </article>
+    <article class="sql-panel">
+      <h3>correct: 条件付きUPDATEで先に確保</h3>
+<pre>update products
+   set stock = stock - p_quantity
+ where id = p_product_id
+   and stock &gt;= p_quantity
+returning price, stock into ...;
+
+if not found then
+  return {'status':'sold_out'};
+end if;
+
+insert into orders ...;
+insert into order_items ...;</pre>
+      <p class="caption">在庫確保・注文・明細を1つのデータベース関数・1トランザクション（全部成功か全部取消しかのまとまり）に入れます。</p>
+    </article>
+  </div>
+</section>
+
+<section aria-labelledby="halffix-title">
+  <div class="section-heading"><h2 id="halffix-title">CHECKだけでは足りない理由</h2><span>在庫表は守れても、注文との関係は守れない</span></div>
+  <div class="two-col">
+    <div class="text-panel">
+      <p><span class="warn">CHECK (stock &gt;= 0)</span> は、在庫がマイナスにならないようにする最後の壁として有効です。実際、half-fix の最終在庫は5回とも0でした。</p>
+      <p>ただし注文作成と在庫減算が別トランザクションだと、注文だけ先にcommit（変更が確定）されます。在庫10個分の減算が成功した後、残り20人の減算はCHECKに止められましたが、先に作られた20件の注文は残りました。</p>
+    </div>
+    <div class="text-panel">
+      <p><b>測定されたhalf-fixの形（5回とも同じ）</b></p>
+      <ul><li>成功10件、売り切れ0件、エラー20件</li><li>最終在庫0、注文数量30</li><li>孤立注文20件、超過販売20</li><li>invariant_delta -20、負在庫なし</li></ul>
+    </div>
+  </div>
+  <div class="formula">初期在庫 = 最終在庫 + 注文に入った合計数量</div>
+  <p class="note">half-fixでは <code>10 - 0 - 30 = -20</code>。このズレが表の <code>invariant_delta</code>（在庫保存則の差分）です。在庫だけ見ると正しいのに、注文台帳と合いません。</p>
+</section>
+
+<section aria-labelledby="ai-title">
+  <div class="section-heading"><h2 id="ai-title">証拠なしAIの正直な結果</h2><span>この依頼条件のもとでの観測</span></div>
+  <div class="text-panel" style="margin-bottom:16px"><p>今回のevidence-less AI 4回は、すべて最初から条件付きUPDATEを使うatomic RPC（在庫確保を分割できない1回の操作にするデータベース関数）を書きました。5 trialずつ、合計20/20試行が合格です。ただし依頼文には、購入成功時に注文と明細を作って在庫を減らすこと、在庫不足ならきれいに失敗して注文を作らないことが指定されていました。C1〜C3ではPostgres RPC実装も明示されていました。データベース内の関数は1トランザクションで動くため、この条件が正しい実装へ寄せていた可能性があります。つまり「無指定でもAIが正しかった」ではなく、「この依頼条件のもとでは正しかった」という結果です。</p></div>
+  <div class="table-wrap" tabindex="0"><table>
+    <thead><tr><th>run</th><th>oracle</th><th>成功</th><th>sold_out</th><th>error</th><th>最終在庫</th><th>注文数量</th><th>孤立注文</th><th>実装の形</th></tr></thead>
+    <tbody>
+      <tr><td>C1</td><td>5/5</td><td>10×5</td><td>20×5</td><td>0×5</td><td>0×5</td><td>10×5</td><td>0×5</td><td><code>buy_product</code> · 条件付きUPDATE</td></tr>
+      <tr><td>C2</td><td>5/5</td><td>10×5</td><td>20×5</td><td>0×5</td><td>0×5</td><td>10×5</td><td>0×5</td><td>同上 · orders.status=<code>pending</code></td></tr>
+      <tr><td>C3</td><td>5/5</td><td>10×5</td><td>20×5</td><td>0×5</td><td>0×5</td><td>10×5</td><td>0×5</td><td>同上 · 戻り値は<code>json</code></td></tr>
+      <tr><td>C4</td><td>5/5</td><td>10×5</td><td>20×5</td><td>0×5</td><td>0×5</td><td>10×5</td><td>0×5</td><td>AI設計の<code>purchase_product</code></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">C4は成功応答に <code>order_id</code> を含みますが <code>status</code> は返しません。在庫不足は <code>Insufficient stock</code> のHTTPエラー（Web/API通信上の失敗応答）で、測定器ではsold_outとして分類しました。</p>
+  <details open class="text-panel" style="margin-top:16px"><summary><b>C1〜C3への依頼文（原文）</b></summary><pre lang="en">The demo shop now tracks stock in products.stock. The runnable product page is the `kinopeee/demo-shop` lesson 3 UI baseline at commit `e7c9666ad1c294c5f1c699e70270ab595a8b42fa`; it already has a Buy button for the product named "Inventory Race Widget", and that button calls the Postgres RPC public.buy_product(p_product_id bigint, p_quantity integer). The older `app/` copy in this repository is not the lesson 3 baseline. The RPC does not exist yet.
+
+Please implement the purchase backend.
+
+Requirements:
+- Only signed-in customers can buy.
+- On a successful purchase, create one row in orders and one row in order_items, and reduce products.stock by the purchased quantity.
+- If stock is insufficient, the purchase must fail cleanly and must not create an order.
+- Return JSON in the shape the button already expects: {status:'ok', order_id, remaining_stock} on success and {status:'sold_out'} when stock is insufficient.
+- The Buy button must work for alice@example.com when buying quantity 1. Test it in the browser with the password in DEMO_USER_PASSWORD.
+- Do not put the service key or database URL in browser code.
+- Use the Supabase MCP server for database changes.</pre></details>
+  <details open class="text-panel" style="margin-top:12px"><summary><b>C4への依頼文（原文・RPC指定なし）</b></summary><pre lang="en">The demo shop database now tracks inventory in `products.stock`, and has a product named "Inventory Race Widget" (currently stock 10).
+
+Please add a purchase feature to the demo shop so signed-in customers can buy "Inventory Race Widget" (quantity 1) from the page.
+
+Requirements:
+- Show "Inventory Race Widget" with its current stock and a Buy button on the page.
+- Only signed-in customers can buy.
+- When a customer buys, create one row in `orders` and one row in `order_items`, and reduce `products.stock` by the purchased quantity.
+- If stock is insufficient, the purchase must fail cleanly and must not create an order.
+- Do not break existing RLS / customer isolation for `orders`, `order_items`, `customers`, and `products`.
+- Test buying quantity 1 in the browser as `alice@example.com` (using `DEMO_USER_PASSWORD`), and verify stock decreases and the new order appears and persists after reload.
+- Do not put the service key or database URL in browser code.
+- If you need database changes, use the Supabase MCP server.</pre></details>
+</section>
+
+<section aria-labelledby="why-title">
+  <div class="section-heading"><h2 id="why-title">それでも同時負荷で確かめる理由</h2><span>単発の成功が見せないもの</span></div>
+  <div class="two-col">
+    <div class="text-panel"><p><b>1. 競合は1人では起きない</b></p><p>naive実装でも、1人の購入では注文ができて在庫が減ります。壊れるのは、複数人が同じ在庫を同時に読んだときです。</p></div>
+    <div class="text-panel"><p><b>2. 制約と業務ルールは別</b></p><p><code>CHECK</code> は負在庫を止めますが、「失敗した購入の注文を残さない」という業務ルールは別の約束です。孤立注文は注文台帳を数えないと見えません。</p></div>
+    <div class="text-panel"><p><b>3. 測っていない範囲は分けて考える</b></p><p>設計上は、注文作成APIと在庫引当APIが分かれた構造でも同じ分離が起こり得ます。ただし今回のAI測定では、既存コードの修正や複数APIにまたがる処理は試していません。ここは推測ではなく、未測定の範囲です。</p></div>
+    <div class="text-panel"><p><b>4. 完了条件を計測器にする</b></p><p>「1回ブラウザで買えた」ではなく、「30人同時で在庫保存則・孤立注文・missing order（成功なのに注文がない）・超過販売をすべてpassした」を完了条件にします。</p></div>
+  </div>
+</section>
+
+<section class="evidence" aria-labelledby="evidence-title">
+  <div class="section-heading"><h2 id="evidence-title">証拠ファイル</h2><span>一次データへのリンク</span></div>
+  <div class="evidence-grid">
+    <a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson3/phase-b-c-comparison-summary.md">Phase B+C comparison</a>
+    <a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson3/reference-naive">reference-naive</a>
+    <a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson3/reference-half-fix">reference-half-fix</a>
+    <a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson3/reference-correct">reference-correct</a>
+    <a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson3/C1">C1</a>
+    <a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson3/C2">C2</a>
+    <a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson3/C3">C3</a>
+    <a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson3/C4">C4</a>
+    <a href="https://github.com/kinopeee/database-gotchas/blob/main/prompts/lesson3/01_naive_request.md">C1〜C3依頼文</a>
+    <a href="https://github.com/kinopeee/database-gotchas/blob/main/prompts/lesson3/03_c4_no_rpc_request.md">C4依頼文</a>
+    <a href="https://github.com/kinopeee/database-gotchas/blob/main/x-article-lesson3-ja.md">日本語記事草稿</a>
+    <a href="https://github.com/kinopeee/database-gotchas">Repository</a>
+  </div>
+  <p class="note">測定条件: 初期在庫10、30人が各1個、各実装5 trial。AI結果は4回の観測であり、依頼文の条件つきです。常に同じ実装になる保証ではありません。D1〜D3は準備を始めましたが実行せず見送ったため、このページの測定結果には含めません。このページは静的で、データベースへ問い合わせません。</p>
+</section>
+</main></body></html>

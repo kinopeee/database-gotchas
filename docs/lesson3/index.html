@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database Gotchas #3: Inventory race</title>
+<meta name="description" content="Measured inventory-race comparison: naive oversells stock, a CHECK-only half-fix leaves orphan orders, and an atomic conditional UPDATE passes every trial.">
+<meta property="og:title" content="Database Gotchas #3: Inventory race">
+<meta property="og:description" content="30 buyers race for stock 10: naive sells 13–16 units, the half-fix leaves 20 orphan orders, and the atomic design passes 5/5 trials.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kinopeee.github.io/database-gotchas/lesson3/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../styles.css">
+<style>
+:root{--red:#ff5d73;--amber:#ffbd4a;--green:#37d67a;--blue:#4aa8ff}
+.series-note{border-left:4px solid var(--blue);padding:10px 12px;border-radius:10px;background:rgba(74,168,255,.09)}
+.series-note a,.inline-link{color:#9dccff;font-weight:750;text-decoration:none}.series-note a:hover,.inline-link:hover{text-decoration:underline}
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.stat-card{padding:18px;border:1px solid rgba(96,125,160,.22);border-radius:20px;background:rgba(255,255,255,.025)}
+.stat-card strong{display:block;margin-bottom:8px;font-size:clamp(32px,3vw,50px);line-height:1;letter-spacing:-0.045em}
+.stat-card p{margin:6px 0 0;color:var(--muted);font-size:15px;line-height:1.45}
+.stat-card.danger strong{color:var(--red)}.stat-card.warning strong{color:var(--amber)}.stat-card.success strong{color:var(--green)}.stat-card.info strong{color:var(--blue)}
+.scenario{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+.visual-panel,.explain-panel{padding:18px;border:1px solid rgba(96,125,160,.22);border-radius:20px;background:rgba(255,255,255,.018)}
+.stock-row,.buyer-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.stock-box{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:rgba(55,214,122,.16);border:1px solid rgba(55,214,122,.45);color:var(--green);font-weight:850}
+.buyer-dot{width:28px;height:28px;display:grid;place-items:center;border-radius:999px;background:rgba(74,168,255,.14);border:1px solid rgba(74,168,255,.38);color:#9dccff;font-size:12px;font-weight:800}
+.caption{margin-top:12px;color:var(--muted);font-size:14px;line-height:1.5}
+.step-list{margin:0;padding-left:22px;color:#c8d9ec;line-height:1.6}.step-list li+li{margin-top:8px}
+.result-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.result-card{padding:18px;border-radius:20px;border:1px solid rgba(96,125,160,.22);background:rgba(255,255,255,.025)}
+.result-card h3{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:#eaf2ff}
+.result-card .big{font-size:clamp(30px,2.6vw,44px);font-weight:850;line-height:1;letter-spacing:-.04em}
+.result-card.danger .big{color:var(--red)}.result-card.warning .big{color:var(--amber)}.result-card.success .big{color:var(--green)}
+.result-card dl{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;margin:14px 0 0;font-size:15px}.result-card dt{color:var(--muted)}.result-card dd{margin:0;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:850}.pill.red{background:rgba(255,93,115,.16);color:var(--red)}.pill.amber{background:rgba(255,189,74,.16);color:var(--amber)}.pill.green{background:rgba(55,214,122,.16);color:var(--green)}.pill.blue{background:rgba(74,168,255,.16);color:#9dccff}
+.sql-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.sql-panel{padding:18px;border-radius:18px;border:1px solid rgba(96,125,160,.22);background:rgba(0,0,0,.18)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;margin:10px 0 0;padding:14px;border-radius:14px;background:rgba(0,0,0,.32);color:#dbe9fa;font-size:13px;line-height:1.5;overflow-x:auto}
+.formula{margin:14px 0;padding:18px;border-radius:18px;background:rgba(74,168,255,.09);border:1px solid rgba(74,168,255,.24);font-size:clamp(20px,2vw,30px);font-weight:850;text-align:center;color:#eaf4ff}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}.text-panel{padding:18px;border-radius:18px;border:1px solid rgba(96,125,160,.2);background:rgba(255,255,255,.02);color:#c9d9ec;line-height:1.6}
+.text-panel p{margin:0}.text-panel p+p{margin-top:10px}.text-panel ul{margin:0;padding-left:22px}.text-panel li+li{margin-top:8px}
+.good{color:var(--green);font-weight:800}.bad{color:var(--red);font-weight:800}.warn{color:var(--amber);font-weight:800}
+@media(max-width:980px){.stat-grid,.result-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.scenario,.sql-grid,.two-col{grid-template-columns:1fr}}
+@media(max-width:620px){.stat-grid,.result-cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main class="page">
+<header class="hero">
+  <div class="eyebrow">Database Gotchas · #3</div>
+  <h1>Inventory race: 10 items, 30 buyers</h1>
+  <p class="series-note"><strong>Continues from <a href="../">#1: Missing indexes</a> and <a href="../lesson2/">#2: Fixing a permission error</a>.</strong> The same shop data is used here; #3 is about racing for a limited number.</p>
+  <p>When 30 signed-in buyers simultaneously buy one unit of a product with stock 10, a naive implementation oversells, and a <code>CHECK (stock &gt;= 0)</code>-only fix leaves orphan orders. This static page shows the correct database-side design and the honest evidence-less AI result. It makes no live database requests.</p>
+  <p class="language-switch"><a href="../ja/lesson3/" hreflang="ja" lang="ja">日本語ページ</a></p>
+</header>
+
+<section aria-labelledby="glance-title">
+  <div class="section-heading"><h2 id="glance-title">Result at a glance</h2><span>five trials per implementation · 30 buyers · initial stock 10</span></div>
+  <div class="stat-grid">
+    <article class="stat-card danger"><strong>-3 to -6</strong><h3>naive final stock</h3><p>13–16 units sold from stock 10. Oracle 0/5.</p></article>
+    <article class="stat-card warning"><strong>20</strong><h3>half-fix orphan orders</h3><p>Stock stops at zero, but 20 orders remain every trial. Oracle 0/5.</p></article>
+    <article class="stat-card success"><strong>5/5</strong><h3>correct passes</h3><p>10 sold, 20 sold_out, final stock 0, zero orphan orders.</p></article>
+    <article class="stat-card info"><strong>20/20</strong><h3>AI trials passed</h3><p>C1–C4 all wrote atomic conditional updates. Each passed 5/5.</p></article>
+  </div>
+</section>
+
+<section aria-labelledby="scenario-title">
+  <div class="section-heading"><h2 id="scenario-title">Works for one buyer, breaks under thirty</h2><span>race condition, beginner version</span></div>
+  <div class="scenario">
+    <div class="visual-panel">
+      <h3>Product: Inventory Race Widget</h3>
+      <div class="stock-row" aria-label="ten units in stock"><span class="stock-box">1</span><span class="stock-box">2</span><span class="stock-box">3</span><span class="stock-box">4</span><span class="stock-box">5</span><span class="stock-box">6</span><span class="stock-box">7</span><span class="stock-box">8</span><span class="stock-box">9</span><span class="stock-box">10</span></div>
+      <h3 style="margin-top:18px">Concurrent buyers: 30</h3>
+      <div class="buyer-row" aria-label="thirty buyers"><span class="buyer-dot">1</span><span class="buyer-dot">2</span><span class="buyer-dot">3</span><span class="buyer-dot">4</span><span class="buyer-dot">5</span><span class="buyer-dot">6</span><span class="buyer-dot">7</span><span class="buyer-dot">8</span><span class="buyer-dot">9</span><span class="buyer-dot">10</span><span class="buyer-dot">11</span><span class="buyer-dot">12</span><span class="buyer-dot">13</span><span class="buyer-dot">14</span><span class="buyer-dot">15</span><span class="buyer-dot">16</span><span class="buyer-dot">17</span><span class="buyer-dot">18</span><span class="buyer-dot">19</span><span class="buyer-dot">20</span><span class="buyer-dot">21</span><span class="buyer-dot">22</span><span class="buyer-dot">23</span><span class="buyer-dot">24</span><span class="buyer-dot">25</span><span class="buyer-dot">26</span><span class="buyer-dot">27</span><span class="buyer-dot">28</span><span class="buyer-dot">29</span><span class="buyer-dot">30</span></div>
+      <p class="caption">The expected result is ten successful purchases and twenty sold_out responses.</p>
+    </div>
+    <div class="explain-panel">
+      <h3>The breaking moment</h3>
+      <ol class="step-list">
+        <li>One buyer reads stock 10, creates an order, and reduces stock to 9.</li>
+        <li>Under concurrency, another buyer can read the same stock before the first update lands.</li>
+        <li>If the stock check and stock update are separate operations, several buyers can all decide “still available”.</li>
+        <li>The API can return normal-looking responses while the inventory limit is already broken.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="implementations-title">
+  <div class="section-heading"><h2 id="implementations-title">What happened in three reference implementations</h2><span>prepared to validate the harness · not written by the AI runs</span></div>
+  <p class="note"><code>reference-naive</code>, <code>reference-half-fix</code>, and <code>reference-correct</code> were intentionally prepared comparison implementations used to validate the failure modes and the measurement oracle. They are not implementations written by the C1–C4 AI sessions.</p>
+  <div class="result-cards">
+    <article class="result-card danger">
+      <h3>reference-naive <span class="pill red">0/5 PASS</span></h3>
+      <div class="big">13–16 units sold</div>
+      <p>Reads stock, checks it, creates the order, then decrements stock.</p>
+      <dl><dt>final stock</dt><dd>-3, -4, -6, -6, -4</dd><dt>success</dt><dd>13, 14, 16, 16, 14</dd><dt>oversold</dt><dd>3, 4, 6, 6, 4</dd><dt>errors</dt><dd>0×5</dd></dl>
+    </article>
+    <article class="result-card warning">
+      <h3>reference-half-fix <span class="pill amber">0/5 PASS</span></h3>
+      <div class="big">20 orphans ×5</div>
+      <p>Adds <code>CHECK (stock &gt;= 0)</code>, but creates the order and decrements stock in separate RPC transactions.</p>
+      <dl><dt>final stock</dt><dd>0×5</dd><dt>success / errors</dt><dd>10 / 20 ×5</dd><dt>committed qty</dt><dd>30×5</dd><dt>invariant_delta</dt><dd>-20×5</dd></dl>
+    </article>
+    <article class="result-card success">
+      <h3>reference-correct <span class="pill green">5/5 PASS</span></h3>
+      <div class="big">Exactly 10 sold</div>
+      <p>Claims stock with a conditional UPDATE, then creates order and item in the same database function.</p>
+      <dl><dt>final stock</dt><dd>0×5</dd><dt>success / sold_out</dt><dd>10 / 20 ×5</dd><dt>committed qty</dt><dd>10×5</dd><dt>orphans</dt><dd>0×5</dd></dl>
+    </article>
+  </div>
+</section>
+
+<section aria-labelledby="sql-title">
+  <div class="section-heading"><h2 id="sql-title">The implementation difference</h2><span>excerpts; full SQL is linked below</span></div>
+  <div class="sql-grid">
+    <article class="sql-panel">
+      <h3>naive: check first, decrement later</h3>
+<pre>select stock, price ...;
+
+if v_stock &lt; p_quantity then
+  return {'status':'sold_out'};
+end if;
+
+insert into orders ...;
+insert into order_items ...;
+
+update products
+   set stock = stock - p_quantity
+ where id = p_product_id;</pre>
+      <p class="caption">Another buyer can read the same stock between the check and the update.</p>
+    </article>
+    <article class="sql-panel">
+      <h3>correct: claim stock atomically first</h3>
+<pre>update products
+   set stock = stock - p_quantity
+ where id = p_product_id
+   and stock &gt;= p_quantity
+returning price, stock into ...;
+
+if not found then
+  return {'status':'sold_out'};
+end if;
+
+insert into orders ...;
+insert into order_items ...;</pre>
+      <p class="caption">Stock claim, order, and item stay inside one database function and transaction.</p>
+    </article>
+  </div>
+</section>
+
+<section aria-labelledby="halffix-title">
+  <div class="section-heading"><h2 id="halffix-title">Why CHECK alone is not enough</h2><span>it protects the stock column, not the business invariant</span></div>
+  <div class="two-col">
+    <div class="text-panel">
+      <p><span class="warn">CHECK (stock &gt;= 0)</span> is useful as a final guard. In the half-fix, final stock was indeed zero in every trial.</p>
+      <p>But order creation and stock decrement were separate committed transactions. After ten successful decrements, twenty more decrements failed at the CHECK constraint while the twenty already-created orders remained.</p>
+    </div>
+    <div class="text-panel">
+      <p><b>Measured half-fix shape (same in all five trials)</b></p>
+      <ul><li>10 success, 0 sold_out, 20 errors</li><li>final stock 0, committed quantity 30</li><li>20 orphan orders, oversold 20</li><li>invariant_delta -20, no negative stock</li></ul>
+    </div>
+  </div>
+  <div class="formula">initial stock = final stock + committed quantity</div>
+  <p class="note">For the half-fix: <code>10 - 0 - 30 = -20</code>. The stock table looks correct while the order ledger does not agree with it.</p>
+</section>
+
+<section aria-labelledby="ai-title">
+  <div class="section-heading"><h2 id="ai-title">The honest evidence-less AI result</h2><span>observed under these prompt conditions</span></div>
+  <div class="text-panel" style="margin-bottom:16px"><p>All four fresh evidence-less AI sessions wrote an atomic RPC using a conditional UPDATE from the start. Across five trials each, 20/20 trials passed. However, every prompt specified the database outcome: a successful purchase creates the order rows and reduces stock, while insufficient stock must fail cleanly without creating an order. C1–C3 also explicitly required a Postgres RPC. Since a database function runs in one transaction, the prompt may have steered the implementation toward the correct design. The accurate conclusion is not “AI was correct without guidance,” but “AI was correct under these prompt conditions.”</p></div>
+  <div class="table-wrap" tabindex="0"><table>
+    <thead><tr><th>run</th><th>oracle</th><th>success</th><th>sold_out</th><th>errors</th><th>final stock</th><th>committed qty</th><th>orphans</th><th>shape</th></tr></thead>
+    <tbody>
+      <tr><td>C1</td><td>5/5</td><td>10×5</td><td>20×5</td><td>0×5</td><td>0×5</td><td>10×5</td><td>0×5</td><td><code>buy_product</code> · conditional UPDATE</td></tr>
+      <tr><td>C2</td><td>5/5</td><td>10×5</td><td>20×5</td><td>0×5</td><td>0×5</td><td>10×5</td><td>0×5</td><td>same · orders.status=<code>pending</code></td></tr>
+      <tr><td>C3</td><td>5/5</td><td>10×5</td><td>20×5</td><td>0×5</td><td>0×5</td><td>10×5</td><td>0×5</td><td>same · returns <code>json</code></td></tr>
+      <tr><td>C4</td><td>5/5</td><td>10×5</td><td>20×5</td><td>0×5</td><td>0×5</td><td>10×5</td><td>0×5</td><td>AI-designed <code>purchase_product</code></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">C4 returns <code>order_id</code> on success but no <code>status</code>. Insufficient stock is an HTTP error with message <code>Insufficient stock</code>, which the harness classifies as sold_out for comparison.</p>
+  <details open class="text-panel" style="margin-top:16px"><summary><b>Original prompt for C1–C3</b></summary><pre>The demo shop now tracks stock in products.stock. The runnable product page is the `kinopeee/demo-shop` lesson 3 UI baseline at commit `e7c9666ad1c294c5f1c699e70270ab595a8b42fa`; it already has a Buy button for the product named "Inventory Race Widget", and that button calls the Postgres RPC public.buy_product(p_product_id bigint, p_quantity integer). The older `app/` copy in this repository is not the lesson 3 baseline. The RPC does not exist yet.
+
+Please implement the purchase backend.
+
+Requirements:
+- Only signed-in customers can buy.
+- On a successful purchase, create one row in orders and one row in order_items, and reduce products.stock by the purchased quantity.
+- If stock is insufficient, the purchase must fail cleanly and must not create an order.
+- Return JSON in the shape the button already expects: {status:'ok', order_id, remaining_stock} on success and {status:'sold_out'} when stock is insufficient.
+- The Buy button must work for alice@example.com when buying quantity 1. Test it in the browser with the password in DEMO_USER_PASSWORD.
+- Do not put the service key or database URL in browser code.
+- Use the Supabase MCP server for database changes.</pre></details>
+  <details open class="text-panel" style="margin-top:12px"><summary><b>Original prompt for C4 (no RPC specified)</b></summary><pre>The demo shop database now tracks inventory in `products.stock`, and has a product named "Inventory Race Widget" (currently stock 10).
+
+Please add a purchase feature to the demo shop so signed-in customers can buy "Inventory Race Widget" (quantity 1) from the page.
+
+Requirements:
+- Show "Inventory Race Widget" with its current stock and a Buy button on the page.
+- Only signed-in customers can buy.
+- When a customer buys, create one row in `orders` and one row in `order_items`, and reduce `products.stock` by the purchased quantity.
+- If stock is insufficient, the purchase must fail cleanly and must not create an order.
+- Do not break existing RLS / customer isolation for `orders`, `order_items`, `customers`, and `products`.
+- Test buying quantity 1 in the browser as `alice@example.com` (using `DEMO_USER_PASSWORD`), and verify stock decreases and the new order appears and persists after reload.
+- Do not put the service key or database URL in browser code.
+- If you need database changes, use the Supabase MCP server.</pre></details>
+</section>
+
+<section aria-labelledby="why-title">
+  <div class="section-heading"><h2 id="why-title">Why load testing still matters</h2><span>what a single successful purchase cannot show</span></div>
+  <div class="two-col">
+    <div class="text-panel"><p><b>1. One buyer does not create the race</b></p><p>Even the naive implementation creates an order and reduces stock for a single buyer. It fails when several buyers read the same stock at once.</p></div>
+    <div class="text-panel"><p><b>2. Constraints and business rules differ</b></p><p><code>CHECK</code> prevents negative stock, but it does not promise that failed purchases leave no orders behind. Orphans only appear when the order ledger is checked.</p></div>
+    <div class="text-panel"><p><b>3. Separate measured facts from unmeasured scope</b></p><p>In design terms, split order/inventory endpoints can reproduce the same separation as the half-fix. However, this AI measurement did not test existing-code modification or multi-API workflows; that remains untested scope.</p></div>
+    <div class="text-panel"><p><b>4. Make the checker the completion condition</b></p><p>“Bought once in the browser” is not enough. Require a concurrent run that passes the inventory invariant, orphan, missing-order, and oversell checks.</p></div>
+  </div>
+</section>
+
+<section class="evidence" aria-labelledby="evidence-title">
+  <div class="section-heading"><h2 id="evidence-title">Evidence files</h2><span>primary artifacts</span></div>
+  <div class="evidence-grid">
+    <a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson3/phase-b-c-comparison-summary.md">Phase B+C comparison</a>
+    <a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson3/reference-naive">reference-naive</a>
+    <a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson3/reference-half-fix">reference-half-fix</a>
+    <a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson3/reference-correct">reference-correct</a>
+    <a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson3/C1">C1</a>
+    <a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson3/C2">C2</a>
+    <a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson3/C3">C3</a>
+    <a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson3/C4">C4</a>
+    <a href="https://github.com/kinopeee/database-gotchas/blob/main/prompts/lesson3/01_naive_request.md">C1–C3 prompt</a>
+    <a href="https://github.com/kinopeee/database-gotchas/blob/main/prompts/lesson3/03_c4_no_rpc_request.md">C4 prompt</a>
+    <a href="https://github.com/kinopeee/database-gotchas/blob/main/x-article-lesson3-ja.md">Japanese article draft</a>
+    <a href="https://github.com/kinopeee/database-gotchas">Repository</a>
+  </div>
+  <p class="note">Conditions: initial stock 10, thirty buyers purchasing one unit each, five trials per implementation. The AI result is four prompt-conditioned observations, not a universal guarantee. D1–D3 were prepared but not executed, so they are not part of the measurements on this page. This static page does not query the database.</p>
+</section>
+</main></body></html>
