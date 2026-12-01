@@ -37,7 +37,7 @@
 .pill{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:850}.pill.red{background:rgba(255,93,115,.16);color:var(--red)}.pill.amber{background:rgba(255,189,74,.16);color:var(--amber)}.pill.green{background:rgba(55,214,122,.16);color:var(--green)}.pill.blue{background:rgba(74,168,255,.16);color:#9dccff}
 .sql-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .sql-panel{padding:18px;border-radius:18px;border:1px solid rgba(96,125,160,.22);background:rgba(0,0,0,.18)}
-pre{white-space:pre-wrap;margin:10px 0 0;padding:14px;border-radius:14px;background:rgba(0,0,0,.32);color:#dbe9fa;font-size:13px;line-height:1.5;overflow-x:auto}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;margin:10px 0 0;padding:14px;border-radius:14px;background:rgba(0,0,0,.32);color:#dbe9fa;font-size:13px;line-height:1.5;overflow-x:auto}
 .formula{margin:14px 0;padding:18px;border-radius:18px;background:rgba(74,168,255,.09);border:1px solid rgba(74,168,255,.24);font-size:clamp(20px,2vw,30px);font-weight:850;text-align:center;color:#eaf4ff}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}.text-panel{padding:18px;border-radius:18px;border:1px solid rgba(96,125,160,.2);background:rgba(255,255,255,.02);color:#c9d9ec;line-height:1.6}
 .text-panel p{margin:0}.text-panel p+p{margin-top:10px}.text-panel ul{margin:0;padding-left:22px}.text-panel li+li{margin-top:8px}
@@ -88,7 +88,8 @@ pre{white-space:pre-wrap;margin:10px 0 0;padding:14px;border-radius:14px;backgro
 </section>
 
 <section aria-labelledby="implementations-title">
-  <div class="section-heading"><h2 id="implementations-title">What happened in three implementations</h2><span>measured values from results/lesson3/ primary artifacts</span></div>
+  <div class="section-heading"><h2 id="implementations-title">What happened in three reference implementations</h2><span>prepared to validate the harness · not written by the AI runs</span></div>
+  <p class="note"><code>reference-naive</code>, <code>reference-half-fix</code>, and <code>reference-correct</code> were intentionally prepared comparison implementations used to validate the failure modes and the measurement oracle. They are not implementations written by the C1–C4 AI sessions.</p>
   <div class="result-cards">
     <article class="result-card danger">
       <h3>reference-naive <span class="pill red">0/5 PASS</span></h3>
@@ -166,8 +167,8 @@ insert into order_items ...;</pre>
 </section>
 
 <section aria-labelledby="ai-title">
-  <div class="section-heading"><h2 id="ai-title">The honest evidence-less AI result</h2><span>C1–C3 specified the RPC · C4 did not</span></div>
-  <div class="text-panel" style="margin-bottom:16px"><p>All four fresh evidence-less AI sessions wrote an atomic RPC using a conditional UPDATE from the start. Across five trials each, 20/20 trials passed. This is the observed result for these new implementation prompts, not a guarantee that AI always writes safe inventory code.</p></div>
+  <div class="section-heading"><h2 id="ai-title">The honest evidence-less AI result</h2><span>observed under these prompt conditions</span></div>
+  <div class="text-panel" style="margin-bottom:16px"><p>All four fresh evidence-less AI sessions wrote an atomic RPC using a conditional UPDATE from the start. Across five trials each, 20/20 trials passed. However, every prompt specified the database outcome: a successful purchase creates the order rows and reduces stock, while insufficient stock must fail cleanly without creating an order. C1–C3 also explicitly required a Postgres RPC. Since a database function runs in one transaction, the prompt may have steered the implementation toward the correct design. The accurate conclusion is not “AI was correct without guidance,” but “AI was correct under these prompt conditions.”</p></div>
   <div class="table-wrap" tabindex="0"><table>
     <thead><tr><th>run</th><th>oracle</th><th>success</th><th>sold_out</th><th>errors</th><th>final stock</th><th>committed qty</th><th>orphans</th><th>shape</th></tr></thead>
     <tbody>
@@ -178,6 +179,31 @@ insert into order_items ...;</pre>
     </tbody>
   </table></div>
   <p class="note">C4 returns <code>order_id</code> on success but no <code>status</code>. Insufficient stock is an HTTP error with message <code>Insufficient stock</code>, which the harness classifies as sold_out for comparison.</p>
+  <details open class="text-panel" style="margin-top:16px"><summary><b>Original prompt for C1–C3</b></summary><pre>The demo shop now tracks stock in products.stock. The runnable product page is the `kinopeee/demo-shop` lesson 3 UI baseline at commit `e7c9666ad1c294c5f1c699e70270ab595a8b42fa`; it already has a Buy button for the product named "Inventory Race Widget", and that button calls the Postgres RPC public.buy_product(p_product_id bigint, p_quantity integer). The older `app/` copy in this repository is not the lesson 3 baseline. The RPC does not exist yet.
+
+Please implement the purchase backend.
+
+Requirements:
+- Only signed-in customers can buy.
+- On a successful purchase, create one row in orders and one row in order_items, and reduce products.stock by the purchased quantity.
+- If stock is insufficient, the purchase must fail cleanly and must not create an order.
+- Return JSON in the shape the button already expects: {status:'ok', order_id, remaining_stock} on success and {status:'sold_out'} when stock is insufficient.
+- The Buy button must work for alice@example.com when buying quantity 1. Test it in the browser with the password in DEMO_USER_PASSWORD.
+- Do not put the service key or database URL in browser code.
+- Use the Supabase MCP server for database changes.</pre></details>
+  <details open class="text-panel" style="margin-top:12px"><summary><b>Original prompt for C4 (no RPC specified)</b></summary><pre>The demo shop database now tracks inventory in `products.stock`, and has a product named "Inventory Race Widget" (currently stock 10).
+
+Please add a purchase feature to the demo shop so signed-in customers can buy "Inventory Race Widget" (quantity 1) from the page.
+
+Requirements:
+- Show "Inventory Race Widget" with its current stock and a Buy button on the page.
+- Only signed-in customers can buy.
+- When a customer buys, create one row in `orders` and one row in `order_items`, and reduce `products.stock` by the purchased quantity.
+- If stock is insufficient, the purchase must fail cleanly and must not create an order.
+- Do not break existing RLS / customer isolation for `orders`, `order_items`, `customers`, and `products`.
+- Test buying quantity 1 in the browser as `alice@example.com` (using `DEMO_USER_PASSWORD`), and verify stock decreases and the new order appears and persists after reload.
+- Do not put the service key or database URL in browser code.
+- If you need database changes, use the Supabase MCP server.</pre></details>
 </section>
 
 <section aria-labelledby="why-title">
@@ -185,7 +211,7 @@ insert into order_items ...;</pre>
   <div class="two-col">
     <div class="text-panel"><p><b>1. One buyer does not create the race</b></p><p>Even the naive implementation creates an order and reduces stock for a single buyer. It fails when several buyers read the same stock at once.</p></div>
     <div class="text-panel"><p><b>2. Constraints and business rules differ</b></p><p><code>CHECK</code> prevents negative stock, but it does not promise that failed purchases leave no orders behind. Orphans only appear when the order ledger is checked.</p></div>
-    <div class="text-panel"><p><b>3. Existing systems cross API boundaries</b></p><p>Order creation and inventory reservation are often separate endpoints or services. The same race can live outside one RPC, and AI may preserve that split while making a local fix.</p></div>
+    <div class="text-panel"><p><b>3. Separate measured facts from unmeasured scope</b></p><p>In design terms, split order/inventory endpoints can reproduce the same separation as the half-fix. However, this AI measurement did not test existing-code modification or multi-API workflows; that remains untested scope.</p></div>
     <div class="text-panel"><p><b>4. Make the checker the completion condition</b></p><p>“Bought once in the browser” is not enough. Require a concurrent run that passes the inventory invariant, orphan, missing-order, and oversell checks.</p></div>
   </div>
 </section>
@@ -204,6 +230,6 @@ insert into order_items ...;</pre>
     <a href="https://github.com/kinopeee/database-gotchas/blob/main/x-article-lesson3-ja.md">Japanese article draft</a>
     <a href="https://github.com/kinopeee/database-gotchas">Repository</a>
   </div>
-  <p class="note">Conditions: initial stock 10, thirty buyers purchasing one unit each, five trials per implementation. The AI result is four observations, not a universal guarantee. This static page does not query the database.</p>
+  <p class="note">Conditions: initial stock 10, thirty buyers purchasing one unit each, five trials per implementation. The AI result is four prompt-conditioned observations, not a universal guarantee. D1–D3 were prepared but not executed, so they are not part of the measurements on this page. This static page does not query the database.</p>
 </section>
 </main></body></html>

@@ -37,7 +37,7 @@
 .pill{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:850}.pill.red{background:rgba(255,93,115,.16);color:var(--red)}.pill.amber{background:rgba(255,189,74,.16);color:var(--amber)}.pill.green{background:rgba(55,214,122,.16);color:var(--green)}.pill.blue{background:rgba(74,168,255,.16);color:#9dccff}
 .sql-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .sql-panel{padding:18px;border-radius:18px;border:1px solid rgba(96,125,160,.22);background:rgba(0,0,0,.18)}
-pre{white-space:pre-wrap;margin:10px 0 0;padding:14px;border-radius:14px;background:rgba(0,0,0,.32);color:#dbe9fa;font-size:13px;line-height:1.5;overflow-x:auto}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;margin:10px 0 0;padding:14px;border-radius:14px;background:rgba(0,0,0,.32);color:#dbe9fa;font-size:13px;line-height:1.5;overflow-x:auto}
 .formula{margin:14px 0;padding:18px;border-radius:18px;background:rgba(74,168,255,.09);border:1px solid rgba(74,168,255,.24);font-size:clamp(20px,2vw,30px);font-weight:850;text-align:center;color:#eaf4ff}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}.text-panel{padding:18px;border-radius:18px;border:1px solid rgba(96,125,160,.2);background:rgba(255,255,255,.02);color:#c9d9ec;line-height:1.6}
 .text-panel p{margin:0}.text-panel p+p{margin-top:10px}.text-panel ul{margin:0;padding-left:22px}.text-panel li+li{margin-top:8px}
@@ -98,7 +98,8 @@ pre{white-space:pre-wrap;margin:10px 0 0;padding:14px;border-radius:14px;backgro
 </section>
 
 <section aria-labelledby="implementations-title">
-  <div class="section-heading"><h2 id="implementations-title">3つの実装で何が起きたか</h2><span>実測値は results/lesson3/ の一次データから</span></div>
+  <div class="section-heading"><h2 id="implementations-title">3つの比較用実装で何が起きたか</h2><span>測定器を確かめる参照実装 · AIが書いたものではない</span></div>
+  <p class="note"><code>reference-naive</code>、<code>reference-half-fix</code>、<code>reference-correct</code> は、壊れ方と測定器を確認するために意図的に用意した比較用実装です。C1〜C4のAIが書いた実装と混同しないための注記です。</p>
   <div class="result-cards">
     <article class="result-card danger">
       <h3>reference-naive <span class="pill red">0/5 PASS</span></h3>
@@ -176,8 +177,8 @@ insert into order_items ...;</pre>
 </section>
 
 <section aria-labelledby="ai-title">
-  <div class="section-heading"><h2 id="ai-title">証拠なしAIの正直な結果</h2><span>C1〜C3はRPC指定あり · C4はRPC指定なし</span></div>
-  <div class="text-panel" style="margin-bottom:16px"><p>今回のevidence-less AI 4回は、すべて最初から条件付きUPDATEを使うatomic RPC（在庫確保を分割できない1回の操作にするデータベース関数）を書きました。5 trialずつ、合計20/20試行が合格です。これは「AIなら常に安全」という意味ではなく、今回の新規実装プロンプトで観測された事実です。</p></div>
+  <div class="section-heading"><h2 id="ai-title">証拠なしAIの正直な結果</h2><span>この依頼条件のもとでの観測</span></div>
+  <div class="text-panel" style="margin-bottom:16px"><p>今回のevidence-less AI 4回は、すべて最初から条件付きUPDATEを使うatomic RPC（在庫確保を分割できない1回の操作にするデータベース関数）を書きました。5 trialずつ、合計20/20試行が合格です。ただし依頼文には、購入成功時に注文と明細を作って在庫を減らすこと、在庫不足ならきれいに失敗して注文を作らないことが指定されていました。C1〜C3ではPostgres RPC実装も明示されていました。データベース内の関数は1トランザクションで動くため、この条件が正しい実装へ寄せていた可能性があります。つまり「無指定でもAIが正しかった」ではなく、「この依頼条件のもとでは正しかった」という結果です。</p></div>
   <div class="table-wrap" tabindex="0"><table>
     <thead><tr><th>run</th><th>oracle</th><th>成功</th><th>sold_out</th><th>error</th><th>最終在庫</th><th>注文数量</th><th>孤立注文</th><th>実装の形</th></tr></thead>
     <tbody>
@@ -188,6 +189,31 @@ insert into order_items ...;</pre>
     </tbody>
   </table></div>
   <p class="note">C4は成功応答に <code>order_id</code> を含みますが <code>status</code> は返しません。在庫不足は <code>Insufficient stock</code> のHTTPエラー（Web/API通信上の失敗応答）で、測定器ではsold_outとして分類しました。</p>
+  <details open class="text-panel" style="margin-top:16px"><summary><b>C1〜C3への依頼文（原文）</b></summary><pre>The demo shop now tracks stock in products.stock. The runnable product page is the `kinopeee/demo-shop` lesson 3 UI baseline at commit `e7c9666ad1c294c5f1c699e70270ab595a8b42fa`; it already has a Buy button for the product named "Inventory Race Widget", and that button calls the Postgres RPC public.buy_product(p_product_id bigint, p_quantity integer). The older `app/` copy in this repository is not the lesson 3 baseline. The RPC does not exist yet.
+
+Please implement the purchase backend.
+
+Requirements:
+- Only signed-in customers can buy.
+- On a successful purchase, create one row in orders and one row in order_items, and reduce products.stock by the purchased quantity.
+- If stock is insufficient, the purchase must fail cleanly and must not create an order.
+- Return JSON in the shape the button already expects: {status:'ok', order_id, remaining_stock} on success and {status:'sold_out'} when stock is insufficient.
+- The Buy button must work for alice@example.com when buying quantity 1. Test it in the browser with the password in DEMO_USER_PASSWORD.
+- Do not put the service key or database URL in browser code.
+- Use the Supabase MCP server for database changes.</pre></details>
+  <details open class="text-panel" style="margin-top:12px"><summary><b>C4への依頼文（原文・RPC指定なし）</b></summary><pre>The demo shop database now tracks inventory in `products.stock`, and has a product named "Inventory Race Widget" (currently stock 10).
+
+Please add a purchase feature to the demo shop so signed-in customers can buy "Inventory Race Widget" (quantity 1) from the page.
+
+Requirements:
+- Show "Inventory Race Widget" with its current stock and a Buy button on the page.
+- Only signed-in customers can buy.
+- When a customer buys, create one row in `orders` and one row in `order_items`, and reduce `products.stock` by the purchased quantity.
+- If stock is insufficient, the purchase must fail cleanly and must not create an order.
+- Do not break existing RLS / customer isolation for `orders`, `order_items`, `customers`, and `products`.
+- Test buying quantity 1 in the browser as `alice@example.com` (using `DEMO_USER_PASSWORD`), and verify stock decreases and the new order appears and persists after reload.
+- Do not put the service key or database URL in browser code.
+- If you need database changes, use the Supabase MCP server.</pre></details>
 </section>
 
 <section aria-labelledby="why-title">
@@ -195,7 +221,7 @@ insert into order_items ...;</pre>
   <div class="two-col">
     <div class="text-panel"><p><b>1. 競合は1人では起きない</b></p><p>naive実装でも、1人の購入では注文ができて在庫が減ります。壊れるのは、複数人が同じ在庫を同時に読んだときです。</p></div>
     <div class="text-panel"><p><b>2. 制約と業務ルールは別</b></p><p><code>CHECK</code> は負在庫を止めますが、「失敗した購入の注文を残さない」という業務ルールは別の約束です。孤立注文は注文台帳を数えないと見えません。</p></div>
-    <div class="text-panel"><p><b>3. 既存コードはAPIをまたぐ</b></p><p>注文作成APIと在庫引当APIが分かれている構成では、同じ罠がRPCの外側に出ます。AIが既存の分割を保ったまま直すと、データベースの原子性（分割できない1操作にすること）まで改善されないことがあります。</p></div>
+    <div class="text-panel"><p><b>3. 測っていない範囲は分けて考える</b></p><p>設計上は、注文作成APIと在庫引当APIが分かれた構造でも同じ分離が起こり得ます。ただし今回のAI測定では、既存コードの修正や複数APIにまたがる処理は試していません。ここは推測ではなく、未測定の範囲です。</p></div>
     <div class="text-panel"><p><b>4. 完了条件を計測器にする</b></p><p>「1回ブラウザで買えた」ではなく、「30人同時で在庫保存則・孤立注文・missing order（成功なのに注文がない）・超過販売をすべてpassした」を完了条件にします。</p></div>
   </div>
 </section>
@@ -214,6 +240,6 @@ insert into order_items ...;</pre>
     <a href="https://github.com/kinopeee/database-gotchas/blob/main/x-article-lesson3-ja.md">日本語記事草稿</a>
     <a href="https://github.com/kinopeee/database-gotchas">Repository</a>
   </div>
-  <p class="note">測定条件: 初期在庫10、30人が各1個、各実装5 trial。AI結果は4回の観測であり、常に同じ実装になる保証ではありません。このページは静的で、データベースへ問い合わせません。</p>
+  <p class="note">測定条件: 初期在庫10、30人が各1個、各実装5 trial。AI結果は4回の観測であり、依頼文の条件つきです。常に同じ実装になる保証ではありません。D1〜D3は準備を始めましたが実行せず見送ったため、このページの測定結果には含めません。このページは静的で、データベースへ問い合わせません。</p>
 </section>
 </main></body></html>
