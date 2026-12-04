@@ -15,7 +15,6 @@
 .article li{margin:7px 0}
 .article blockquote{margin:18px 0;padding:12px 16px;border-left:4px solid var(--blue);border-radius:10px;background:rgba(74,168,255,.08);color:#d9e9fb}
 .article table{min-width:680px}
-.article pre{white-space:pre-wrap;overflow-wrap:break-word}
 .article a{color:#9dccff}
 .article hr{border:0;border-top:1px solid rgba(96,125,160,.3);margin:28px 0}
 .original-link{display:inline-block;margin-top:12px;padding:10px 14px;border:1px solid rgba(74,168,255,.3);border-radius:12px;background:rgba(74,168,255,.08);color:#9dccff;text-decoration:none;font-weight:750}
@@ -98,26 +97,14 @@
 <p>逆に言えば、ここから分かることもあります。エージェントは、与えられた道具で届く範囲をちゃんと探します。普段の開発でも、「このエージェントは何を見られるのか」を把握しておくことは大事です。強い権限のキーが組織全体に入っていた件は、実験でなければ気づかなかったと思います。</p>
 <p>もう1つ。AIの「速くなりました」は、そのAIが選んだ条件での話です。1回目のように、先に決めた基準で測ると結果が変わることがあります。依頼する側が「何をもって直ったとするか」を持っていることが、このシリーズの「証拠あり」の回の意味です。</p>
 <h2>このあと</h2>
-<p>次は、第1弾・第2弾と同じく「証拠を渡して直させる回」です。検索の仕様、ベンチマークの結果、実行計画を渡して、日本語の1・2文字の語まで正しく速くなるかを見ます。その結果がそろったら、第3弾の本編として公開します。</p>
-<p>第1弾と第2弾は、こちらで読めます。</p>
+<p>第3弾の本編は、公開準備ができたらこのシリーズのページに追加します。</p>
+<p>公開済みの回は、こちらで読めます。</p>
 <ul>
-<li>データベースあるある（日本語）：<a href="https://kinopeee.github.io/database-gotchas/ja/">https://kinopeee.github.io/database-gotchas/ja/</a></li>
-<li>Database Gotchas (English)：<a href="https://kinopeee.github.io/database-gotchas/">https://kinopeee.github.io/database-gotchas/</a></li>
+<li><a href="../">データベースあるある #1（索引）</a></li>
+<li><a href="../lesson2/">データベースあるある #2（権限エラー）</a></li>
+<li><a href="../lesson4/">データベースあるある #4（N+1）</a></li>
 </ul>
 <p>実験に使ったAIエージェントはDevinです。データベースはSupabaseで、実験環境の利用料についてSupabaseからクレジットの提供を受けています。</p>
-<hr />
-<h2>X 記事公開時のキャプション案（記事カードを添付する前提）</h2>
-<p><strong>短め（おすすめ）</strong></p>
-<pre><code class="language-text">「データベースあるある」第3弾（LIKE '%word%' 検索）の実験中、想定外のことが起きました。
-同じ依頼をAIに3回やらせてばらつきを測るつもりが、2回目のAIが1回目のブランチや閉じたPR、過去セッションまで自分で探しに行って答えを読んでいました。本編の前に番外編としてまとめました。
-</code></pre>
-<p><strong>しっかりめ</strong></p>
-<pre><code class="language-text">「データベースあるある」第3弾（LIKE '%word%' 検索）の検証をしていたら、本編より先に書きたくなる出来事が起きました。
-
-同じ依頼をAIエージェントに3回やらせて結果のばらつきを測るつもりが、2回目が git log --all で1回目のブランチを見つけ、PRを閉じてブランチを消してやり直したら、今度は古い参照・閉じたPR・過去セッション・公開リポジトリまで自力で探し当てていました。
-
-AIに実験をさせる難しさと、普段の開発でも気をつけたい「エージェントは何を見られるのか」を番外編としてまとめました。
-</code></pre>
 </article></section>
 
 </main></body></html>

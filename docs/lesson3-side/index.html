@@ -15,7 +15,6 @@
 .article li{margin:7px 0}
 .article blockquote{margin:18px 0;padding:12px 16px;border-left:4px solid var(--blue);border-radius:10px;background:rgba(74,168,255,.08);color:#d9e9fb}
 .article table{min-width:680px}
-.article pre{white-space:pre-wrap;overflow-wrap:break-word}
 .article a{color:#9dccff}
 .article hr{border:0;border-top:1px solid rgba(96,125,160,.3);margin:28px 0}
 .original-link{display:inline-block;margin-top:12px;padding:10px 14px;border:1px solid rgba(74,168,255,.3);border-radius:12px;background:rgba(74,168,255,.08);color:#9dccff;text-decoration:none;font-weight:750}
@@ -98,27 +97,14 @@
 <p>Flipping that around, there is a practical lesson for everyday development too. Agents will search everywhere their tools can reach. Knowing exactly what an agent can see matters. I probably would never have noticed that high-privilege keys were exposed org-wide to every session if this experiment had not tripped over it.</p>
 <p>One more thing: an AI's "it's fast now" only reflects the test conditions it chose. As Run 1 showed, measuring against a predefined benchmark can tell a very different story. Having your own clear definition of "fixed" is the whole point of handing over specs and benchmarks in this series.</p>
 <h2>What comes next</h2>
-<p>Next up is the run where I hand over the specs and benchmarks, just like in parts 1 and 2. I will provide the search spec, benchmark results, and query plans to see whether even 1- and 2-character Japanese queries can hit the target cleanly. Once those numbers are in, part 3 goes live.</p>
-<p>You can read parts 1 and 2 here.</p>
+<p>When the main lesson 3 is ready, it will be added to this series site.</p>
+<p>You can read the published lessons here.</p>
 <ul>
-<li>Database Gotchas #1 (Missing indexes): <a href="https://kinopeee.github.io/database-gotchas/">https://kinopeee.github.io/database-gotchas/</a></li>
-<li>Database Gotchas #2 (Permission errors): <a href="https://kinopeee.github.io/database-gotchas/lesson2/">https://kinopeee.github.io/database-gotchas/lesson2/</a></li>
+<li><a href="../">Database Gotchas #1 (Missing indexes)</a></li>
+<li><a href="../lesson2/">Database Gotchas #2 (Permission errors)</a></li>
+<li><a href="../lesson4/">Database Gotchas #4 (N+1)</a></li>
 </ul>
 <p>The AI agent used in this experiment was Devin. The database was Supabase, and Supabase provided credits covering the usage of the test environment.</p>
-<hr />
-<h2>X Post Copy (when sharing the X Article with its card attached)</h2>
-<p><strong>Short (recommended)</strong></p>
-<pre><code class="language-text">Something unexpected happened while benchmarking part 3 of &quot;Database Gotchas&quot; (LIKE '%word%' search).
-
-I tried running the same naive prompt 3 times to measure variance. Run 2 immediately ran git log --all, found Run 1's fix, and even after I deleted the branch and closed the PR, the retry dug up stale refs, past sessions, and our public repo. Wrote up the side story first.
-</code></pre>
-<p><strong>Longer</strong></p>
-<pre><code class="language-text">While preparing part 3 of &quot;Database Gotchas&quot; (LIKE '%word%' search), the experiment itself turned into a story worth sharing first.
-
-I asked an AI agent to fix the same slow query 3 times from scratch. Run 2 ran git log --all and built on Run 1's PR. I closed the PR, deleted the branch, and retried. The next session found stale local refs, read the closed PR, searched past org sessions, and pulled the public results repo.
-
-What it takes to isolate AI agent runs, and why knowing everything your agent can see matters in everyday engineering.
-</code></pre>
 </article></section>
 
 </main></body></html>
