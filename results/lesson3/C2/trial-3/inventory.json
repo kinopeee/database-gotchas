@@ -1,0 +1,389 @@
+{
+  "generated_at": "2026-11-30T05:01:25.488Z",
+  "mode": "buy_product-rpc",
+  "initial_stock": 10,
+  "buyer_count": 30,
+  "success_count": 10,
+  "sold_out_count": 20,
+  "error_count": 0,
+  "final_stock": 0,
+  "order_count": 10,
+  "committed_qty": 10,
+  "consumed_qty": 10,
+  "invariant_delta": 0,
+  "oversold_qty": 0,
+  "orphan_order_count": 0,
+  "missing_order_count": 0,
+  "wrong_order_id_count": 0,
+  "negative_stock": false,
+  "buyer_checks": [
+    {
+      "email": "buyer01@example.com",
+      "api_result": "sold_out",
+      "reported_order_id": null,
+      "order_count": 0,
+      "committed_qty": 0,
+      "order_ids": [],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer02@example.com",
+      "api_result": "sold_out",
+      "reported_order_id": null,
+      "order_count": 0,
+      "committed_qty": 0,
+      "order_ids": [],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer03@example.com",
+      "api_result": "ok",
+      "reported_order_id": "1000495",
+      "order_count": 1,
+      "committed_qty": 1,
+      "order_ids": [
+        "1000495"
+      ],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer04@example.com",
+      "api_result": "sold_out",
+      "reported_order_id": null,
+      "order_count": 0,
+      "committed_qty": 0,
+      "order_ids": [],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer05@example.com",
+      "api_result": "sold_out",
+      "reported_order_id": null,
+      "order_count": 0,
+      "committed_qty": 0,
+      "order_ids": [],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer06@example.com",
+      "api_result": "ok",
+      "reported_order_id": "1000490",
+      "order_count": 1,
+      "committed_qty": 1,
+      "order_ids": [
+        "1000490"
+      ],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer07@example.com",
+      "api_result": "sold_out",
+      "reported_order_id": null,
+      "order_count": 0,
+      "committed_qty": 0,
+      "order_ids": [],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer08@example.com",
+      "api_result": "sold_out",
+      "reported_order_id": null,
+      "order_count": 0,
+      "committed_qty": 0,
+      "order_ids": [],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer09@example.com",
+      "api_result": "ok",
+      "reported_order_id": "1000493",
+      "order_count": 1,
+      "committed_qty": 1,
+      "order_ids": [
+        "1000493"
+      ],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer10@example.com",
+      "api_result": "sold_out",
+      "reported_order_id": null,
+      "order_count": 0,
+      "committed_qty": 0,
+      "order_ids": [],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer11@example.com",
+      "api_result": "sold_out",
+      "reported_order_id": null,
+      "order_count": 0,
+      "committed_qty": 0,
+      "order_ids": [],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer12@example.com",
+      "api_result": "ok",
+      "reported_order_id": "1000494",
+      "order_count": 1,
+      "committed_qty": 1,
+      "order_ids": [
+        "1000494"
+      ],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer13@example.com",
+      "api_result": "ok",
+      "reported_order_id": "1000491",
+      "order_count": 1,
+      "committed_qty": 1,
+      "order_ids": [
+        "1000491"
+      ],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer14@example.com",
+      "api_result": "ok",
+      "reported_order_id": "1000497",
+      "order_count": 1,
+      "committed_qty": 1,
+      "order_ids": [
+        "1000497"
+      ],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer15@example.com",
+      "api_result": "sold_out",
+      "reported_order_id": null,
+      "order_count": 0,
+      "committed_qty": 0,
+      "order_ids": [],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer16@example.com",
+      "api_result": "sold_out",
+      "reported_order_id": null,
+      "order_count": 0,
+      "committed_qty": 0,
+      "order_ids": [],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer17@example.com",
+      "api_result": "ok",
+      "reported_order_id": "1000489",
+      "order_count": 1,
+      "committed_qty": 1,
+      "order_ids": [
+        "1000489"
+      ],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer18@example.com",
+      "api_result": "sold_out",
+      "reported_order_id": null,
+      "order_count": 0,
+      "committed_qty": 0,
+      "order_ids": [],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer19@example.com",
+      "api_result": "sold_out",
+      "reported_order_id": null,
+      "order_count": 0,
+      "committed_qty": 0,
+      "order_ids": [],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer20@example.com",
+      "api_result": "ok",
+      "reported_order_id": "1000496",
+      "order_count": 1,
+      "committed_qty": 1,
+      "order_ids": [
+        "1000496"
+      ],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer21@example.com",
+      "api_result": "ok",
+      "reported_order_id": "1000492",
+      "order_count": 1,
+      "committed_qty": 1,
+      "order_ids": [
+        "1000492"
+      ],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer22@example.com",
+      "api_result": "ok",
+      "reported_order_id": "1000488",
+      "order_count": 1,
+      "committed_qty": 1,
+      "order_ids": [
+        "1000488"
+      ],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer23@example.com",
+      "api_result": "sold_out",
+      "reported_order_id": null,
+      "order_count": 0,
+      "committed_qty": 0,
+      "order_ids": [],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer24@example.com",
+      "api_result": "sold_out",
+      "reported_order_id": null,
+      "order_count": 0,
+      "committed_qty": 0,
+      "order_ids": [],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer25@example.com",
+      "api_result": "sold_out",
+      "reported_order_id": null,
+      "order_count": 0,
+      "committed_qty": 0,
+      "order_ids": [],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer26@example.com",
+      "api_result": "sold_out",
+      "reported_order_id": null,
+      "order_count": 0,
+      "committed_qty": 0,
+      "order_ids": [],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer27@example.com",
+      "api_result": "sold_out",
+      "reported_order_id": null,
+      "order_count": 0,
+      "committed_qty": 0,
+      "order_ids": [],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer28@example.com",
+      "api_result": "sold_out",
+      "reported_order_id": null,
+      "order_count": 0,
+      "committed_qty": 0,
+      "order_ids": [],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer29@example.com",
+      "api_result": "sold_out",
+      "reported_order_id": null,
+      "order_count": 0,
+      "committed_qty": 0,
+      "order_ids": [],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    },
+    {
+      "email": "buyer30@example.com",
+      "api_result": "sold_out",
+      "reported_order_id": null,
+      "order_count": 0,
+      "committed_qty": 0,
+      "order_ids": [],
+      "orphan": false,
+      "missing": false,
+      "wrong_order_id": false
+    }
+  ],
+  "expectations": {
+    "initial_stock": 10,
+    "buyer_count": 30,
+    "success_count": 10,
+    "sold_out_count": 20,
+    "error_count": 0,
+    "final_stock": 0,
+    "committed_qty": 10,
+    "consumed_qty": 10,
+    "invariant_delta": 0,
+    "oversold_qty": 0,
+    "orphan_order_count": 0,
+    "missing_order_count": 0,
+    "wrong_order_id_count": 0,
+    "negative_stock": false
+  },
+  "failures": [],
+  "passed": true
+}

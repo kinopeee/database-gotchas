@@ -1,0 +1,14 @@
+{
+  "visible": true,
+  "wait_ms": 287,
+  "last": {
+    "create_order": {
+      "status": 400,
+      "message": "quantity must be positive"
+    },
+    "decrement_stock": {
+      "status": 400,
+      "message": "quantity must be positive"
+    }
+  }
+}

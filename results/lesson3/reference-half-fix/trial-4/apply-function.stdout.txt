@@ -1,0 +1,37 @@
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '00000',
+  message: 'constraint "products_stock_nonnegative" of relation "products" does not exist, skipping',
+  file: 'tablecmds.c',
+  line: '13288',
+  routine: 'ATExecDropConstraint'
+}
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '00000',
+  message: 'function public.buy_product(pg_catalog.int8,pg_catalog.int4) does not exist, skipping',
+  file: 'dropcmds.c',
+  line: '523',
+  routine: 'does_not_exist_skipping'
+}
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '00000',
+  message: 'function public.create_order(pg_catalog.int8,pg_catalog.int4) does not exist, skipping',
+  file: 'dropcmds.c',
+  line: '523',
+  routine: 'does_not_exist_skipping'
+}
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '00000',
+  message: 'function public.decrement_stock(pg_catalog.int8,pg_catalog.int4) does not exist, skipping',
+  file: 'dropcmds.c',
+  line: '523',
+  routine: 'does_not_exist_skipping'
+}
+applied sql/reference/split_check_constraint.sql
