@@ -1,0 +1,43 @@
+{
+  "run": "B3",
+  "evidence_provided": false,
+  "baseline": {
+    "median_wall_ms": 2942.91,
+    "median_request_count": 101,
+    "median_response_bytes": 70290,
+    "correct": true,
+    "verdicts": [
+      "SLOW",
+      "CHATTY"
+    ]
+  },
+  "after": {
+    "median_wall_ms": 158.214,
+    "median_request_count": 1,
+    "median_response_bytes": 8490,
+    "correct": true,
+    "verdicts": [
+      "OK"
+    ]
+  },
+  "baseline_server_stats": [
+    {
+      "label": "per-product review lookup",
+      "calls": "500",
+      "mean_exec_time_ms": 0.11556596,
+      "min_exec_time_ms": 0.104971,
+      "max_exec_time_ms": 0.285452,
+      "query_shape": "WITH pgrst_source AS ( SELECT \"public\".\"reviews\".\"rating\" FROM \"public\".\"reviews\" WHERE \"public\".\"reviews\".\"product_id\" = $1 LIMIT $2 OFFSET $3 ) SELECT $4::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, coalesce(json_agg(_postgrest_t), $5) AS body, nullif(current_setting($6, $7), $8) AS response_headers, nullif(current_setting($9, $10), $11) AS response_status, $12 AS response_inserted FROM ( SELECT * FROM pgrst_source ) _postgrest_t"
+    },
+    {
+      "label": "top-products query",
+      "calls": "5",
+      "mean_exec_time_ms": 0.2698316,
+      "min_exec_time_ms": 0.246052,
+      "max_exec_time_ms": 0.308482,
+      "query_shape": "WITH pgrst_source AS ( SELECT \"public\".\"products\".\"id\", \"public\".\"products\".\"name\", \"public\".\"products\".\"price\", \"public\".\"products\".\"popularity\" FROM \"public\".\"products\" ORDER BY \"public\".\"products\".\"popularity\" DESC LIMIT $1 OFFSET $2 ) SELECT $3::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, coalesce(json_agg(_postgrest_t), $4) AS body, nullif(current_setting($5, $6), $7) AS response_headers, nullif(current_setting($8, $9), $10) AS response_status, $11 AS response_inserted FROM ( SELECT * FROM pgrst_source ) _postgrest_t"
+    }
+  ],
+  "after_server_stats": [],
+  "source_note": "Derived from baseline-bench.json and after-bench.json; request URLs are omitted here and redacted in waterfall files."
+}

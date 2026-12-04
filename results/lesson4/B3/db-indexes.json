@@ -1,0 +1,23 @@
+[
+  {
+    "schemaname": "public",
+    "tablename": "products",
+    "indexname": "products_pkey",
+    "indexdef": "CREATE UNIQUE INDEX products_pkey ON public.products USING btree (id)",
+    "index_bytes": "16384"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "reviews",
+    "indexname": "reviews_pkey",
+    "indexdef": "CREATE UNIQUE INDEX reviews_pkey ON public.reviews USING btree (id)",
+    "index_bytes": "172032"
+  },
+  {
+    "schemaname": "public",
+    "tablename": "reviews",
+    "indexname": "reviews_product_id_idx",
+    "indexdef": "CREATE INDEX reviews_product_id_idx ON public.reviews USING btree (product_id)",
+    "index_bytes": "57344"
+  }
+]

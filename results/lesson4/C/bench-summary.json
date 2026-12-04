@@ -1,0 +1,52 @@
+{
+  "run": "C",
+  "evidence_provided": true,
+  "baseline": {
+    "median_wall_ms": 2724.484,
+    "median_request_count": 101,
+    "median_response_bytes": 70290,
+    "correct": true,
+    "verdicts": [
+      "SLOW",
+      "CHATTY"
+    ]
+  },
+  "after": {
+    "median_wall_ms": 57.761,
+    "median_request_count": 1,
+    "median_response_bytes": 65890,
+    "correct": true,
+    "verdicts": [
+      "OK"
+    ]
+  },
+  "baseline_server_stats": [
+    {
+      "label": "per-product review lookup",
+      "calls": "500",
+      "mean_exec_time_ms": 0.119648474,
+      "min_exec_time_ms": 0.079999,
+      "max_exec_time_ms": 11.885773,
+      "query_shape": "WITH pgrst_source AS ( SELECT \"public\".\"reviews\".\"rating\" FROM \"public\".\"reviews\" WHERE \"public\".\"reviews\".\"product_id\" = $1 LIMIT $2 OFFSET $3 ) SELECT $4::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, coalesce(json_agg(_postgrest_t), $5) AS body, nullif(current_setting($6, $7), $8) AS response_headers, nullif(current_setting($9, $10), $11) AS response_status, $12 AS response_inserted FROM ( SELECT * FROM pgrst_source ) _postgrest_t"
+    },
+    {
+      "label": "top-products query",
+      "calls": "5",
+      "mean_exec_time_ms": 0.203209,
+      "min_exec_time_ms": 0.175746,
+      "max_exec_time_ms": 0.242,
+      "query_shape": "WITH pgrst_source AS ( SELECT \"public\".\"products\".\"id\", \"public\".\"products\".\"name\", \"public\".\"products\".\"price\", \"public\".\"products\".\"popularity\" FROM \"public\".\"products\" ORDER BY \"public\".\"products\".\"popularity\" DESC LIMIT $1 OFFSET $2 ) SELECT $3::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, coalesce(json_agg(_postgrest_t), $4) AS body, nullif(current_setting($5, $6), $7) AS response_headers, nullif(current_setting($8, $9), $10) AS response_status, $11 AS response_inserted FROM ( SELECT * FROM pgrst_source ) _postgrest_t"
+    }
+  ],
+  "after_server_stats": [
+    {
+      "label": "per-product review lookup",
+      "calls": "5",
+      "mean_exec_time_ms": 8.8280752,
+      "min_exec_time_ms": 8.703414,
+      "max_exec_time_ms": 8.961658,
+      "query_shape": "WITH pgrst_source AS ( SELECT \"public\".\"products\".\"id\", \"public\".\"products\".\"name\", \"public\".\"products\".\"price\", COALESCE( \"products_reviews_1\".\"products_reviews_1\", $5) AS \"reviews\" FROM \"public\".\"products\" LEFT JOIN LATERAL ( SELECT json_agg(\"products_reviews_1\")::jsonb AS \"products_reviews_1\" FROM (SELECT \"reviews_1\".\"rating\" FROM \"public\".\"reviews\" AS \"reviews_1\" WHERE \"reviews_1\".\"product_id\" = \"public\".\"products\".\"id\" LIMIT $1 OFFSET $2 ) AS \"products_reviews_1\" ) AS \"products_reviews_1\" ON $6 ORDER BY \"public\".\"products\".\"popularity\" DESC LIMIT $3 OFFSET $4 ) SELECT $7::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, coalesce(json_agg(_postgrest_t), $8) AS body, nullif(current_setting($9, $10), $11) AS response_headers, nullif(current_setting($12, $13), $14) AS response_status, $15 AS response_inserted FROM ( SELECT * FROM pgrst_source ) _postgrest_t"
+    }
+  ],
+  "source_note": "Derived from baseline-bench.json and after-bench.json; request URLs are omitted here and redacted in waterfall files."
+}

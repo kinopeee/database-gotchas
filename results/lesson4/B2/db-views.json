@@ -1,0 +1,7 @@
+[
+  {
+    "table_schema": "public",
+    "table_name": "product_review_stats",
+    "view_definition": " SELECT p.id,\n    p.name,\n    p.price,\n    p.popularity,\n    (COALESCE(sum(r.rating), (0)::bigint))::integer AS rating_total,\n    (count(r.id))::integer AS review_count\n   FROM (products p\n     LEFT JOIN reviews r ON ((r.product_id = p.id)))\n  GROUP BY p.id;"
+  }
+]

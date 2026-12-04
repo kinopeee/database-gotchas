@@ -5,7 +5,9 @@
 ## 各回
 
 - #1: [インデックス不足](https://kinopeee.github.io/database-gotchas/ja/) — 遅い Postgres クエリを測定し、証拠にもとづくインデックスで直す回。[レポート](REPORT.md)
-- #2: 権限エラーの修正 — 証拠なし / 証拠ありの権限修正を比較する回。[レポート](REPORT-lesson2.md)
+- #2: [権限エラーの修正](https://kinopeee.github.io/database-gotchas/ja/lesson2/) — 証拠なし / 証拠ありの権限修正を比較する回。[レポート](REPORT-lesson2.md)
+- 番外編: [AIに同じ修正を3回させたら、AIが前回の答えを探しに行った](https://kinopeee.github.io/database-gotchas/ja/lesson3-side/)
+- #4: [N+1](https://kinopeee.github.io/database-gotchas/ja/lesson4/) — 1本1本は速いのに、ページは遅い
 
 ## #1 の公開ページで見られること
 
