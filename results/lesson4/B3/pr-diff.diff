@@ -1,0 +1,46 @@
+diff --git a/products.js b/products.js
+index fa959c7..b5ca634 100644
+--- a/products.js
++++ b/products.js
+@@ -1,33 +1,23 @@
+ export async function loadProductList(client) {
+   const { data: products, error } = await client
+-    .from('products')
+-    .select('id, name, price, popularity')
++    .from('product_review_stats')
++    .select('id, name, price, rating_total, review_count')
+     .order('popularity', { ascending: false })
+     .limit(100);
+ 
+   if (error) throw error;
+ 
+-  const rows = [];
+-  for (const product of products) {
+-    const { data: reviews, error: reviewError } = await client
+-      .from('reviews')
+-      .select('rating')
+-      .eq('product_id', product.id);
+-
+-    if (reviewError) throw reviewError;
+-
+-    const count = reviews.length;
+-    const total = reviews.reduce((sum, review) => sum + review.rating, 0);
++  return products.map((product) => {
++    const count = Number(product.review_count);
++    const total = Number(product.rating_total);
+     const avg = count ? Math.round((total / count) * 100) / 100 : null;
+ 
+-    rows.push({
++    return {
+       id: product.id,
+       name: product.name,
+       price: Number(product.price),
+       avg,
+       count,
+-    });
+-  }
+-
+-  return rows;
++    };
++  });
+ }

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database Gotchas #4: N+1, where every query is fast and the page is slow</title>
+<meta name="description" content="A measured N+1 experiment: every query is fast, but the page is slow.">
+<link rel="stylesheet" href="../styles.css">
+<style>
+.article{max-width:980px;color:#d7e4f5;font-size:17px;line-height:1.72}
+.article h1,.article h2,.article h3{color:#eef5ff;letter-spacing:-.02em}
+.article h2{margin-top:34px;padding-top:8px;border-top:1px solid rgba(96,125,160,.22);font-size:29px}
+.article h3{margin-top:24px;font-size:20px}
+.article p{margin:14px 0}
+.article ul,.article ol{padding-left:25px}
+.article li{margin:7px 0}
+.article blockquote{margin:18px 0;padding:12px 16px;border-left:4px solid var(--blue);border-radius:10px;background:rgba(74,168,255,.08);color:#d9e9fb}
+.article table{min-width:680px}
+.article a{color:#9dccff}
+.article hr{border:0;border-top:1px solid rgba(96,125,160,.3);margin:28px 0}
+.original-link{display:inline-block;margin-top:12px;padding:10px 14px;border:1px solid rgba(74,168,255,.3);border-radius:12px;background:rgba(74,168,255,.08);color:#9dccff;text-decoration:none;font-weight:750}
+</style>
+</head>
+<body><main class="page">
+<header class="hero"><div class="eyebrow">Database Gotchas</div><h1>Database Gotchas #4: N+1, where every query is fast and the page is slow</h1><p class="language-switch"><a href="../ja/lesson4/" hreflang="ja" lang="ja">日本語ページ</a> · <a href="../lesson3-side/">#3 side story</a></p></header>
+<section class="article-section"><article class="article">
+<p>This continues <a href="https://kinopeee.github.io/database-gotchas/">#1: Missing indexes</a> and <a href="https://kinopeee.github.io/database-gotchas/lesson2/">#2: Fixing a permission error</a>. #3 is available as a <a href="../lesson3-side/">side story</a>.</p>
+<p>This lesson is about N+1. Each query inside the database is fast, yet the page takes seconds. It is a familiar problem, so I measured what happens when you just tell an AI agent "it's slow" and let it fix the page.</p>
+<p>The short version: the AI found the N+1 all four times and fixed it correctly. The interesting parts were how the fixes differed, and what was missing from the PRs.</p>
+<h2>The page is slow, but SQL is fast</h2>
+<p>The demo Products page shows the top 100 products by popularity, with price, average rating, and review count. The first implementation worked like this:</p>
+<ol>
+<li>Fetch the 100 products in one query.</li>
+<li>For each product, fetch its reviews with one more query.</li>
+<li>Wait for those 100 requests one after another.</li>
+</ol>
+<p>One page load sends <strong>101 requests</strong>.</p>
+<p>The data set has 120 products and 4,800 reviews. <code>reviews(product_id)</code> already has an index. The server-side mean for the review lookup was <strong>0.12 ms</strong>, and the products query was <strong>0.20 ms</strong>.</p>
+<p>The page's median wall time was still <strong>2,724 ms</strong>.</p>
+<p>The waterfall shows why. The review requests do not run in parallel. Each one starts after the previous response arrives. Even at tens of milliseconds each, 100 sequential round trips add up to seconds.</p>
+<blockquote>
+<p>The slow part is not the query plan. It is the shape that sends 100 queries one after another.</p>
+</blockquote>
+<p>Adding an index or tuning the planner does not remove those <strong>101 round trips</strong>.</p>
+<h2>The AI found the N+1 every time</h2>
+<p>The same app and data were set up in a fresh disposable environment for each run, and an AI agent was asked to fix it. The prompt was only a user complaint. It did not mention N+1 or give any performance hint.</p>
+<blockquote>
+<p>The Products page is too slow. It takes about 2.9 seconds to load.</p>
+</blockquote>
+<p>Three runs (B1 to B3) got only that. One run (C) also got an evidence bundle: intended behavior, baseline, waterfall, database timing, and a checker. A fix passed if the output matched exactly, the median of five measurements was under 800 ms, and the page used at most two requests.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Evidence</th>
+<th style="text-align: right;">Before</th>
+<th style="text-align: right;">After</th>
+<th style="text-align: right;">Requests</th>
+<th>Fix shape</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1</td>
+<td>no</td>
+<td style="text-align: right;">2,775 ms</td>
+<td style="text-align: right;">71 ms</td>
+<td style="text-align: right;">1</td>
+<td>aggregate view</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>no</td>
+<td style="text-align: right;">2,683 ms</td>
+<td style="text-align: right;">69 ms</td>
+<td style="text-align: right;">1</td>
+<td>aggregate view</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>no</td>
+<td style="text-align: right;">2,943 ms</td>
+<td style="text-align: right;">158 ms</td>
+<td style="text-align: right;">1</td>
+<td>aggregate view</td>
+</tr>
+<tr>
+<td>C</td>
+<td>yes</td>
+<td style="text-align: right;">2,724 ms</td>
+<td style="text-align: right;">58 ms</td>
+<td style="text-align: right;">1</td>
+<td>embedded resource</td>
+</tr>
+</tbody>
+</table></div>
+<p>All four runs kept the products, average ratings, review counts, and order exactly the same, and went from 101 requests to 1. Even without evidence, the agent got from "it's slow" to N+1.</p>
+<h2>Two ways to fix it</h2>
+<p>The three no-evidence runs each created an aggregate view called <code>product_review_stats</code> in the database and read rating totals and counts per product in one query. The response was 8,490 bytes.</p>
+<p>The evidence run C did not touch the database at all. It used a PostgREST embedded resource to pull <code>reviews(rating)</code> into the products query, received the raw ratings in one response, and computed averages and counts in the browser. The only change was <code>products.js</code>. The response grew to 65,890 bytes, about eight times larger. That is under this experiment's 102,400-byte limit, but it grows with the number of reviews.</p>
+<p>Which approach is right depends on data volume and API design. The experiment does not rank them. What it shows is that <strong>the thing to fix was the number of round trips</strong>.</p>
+<h2>The real gotcha: the database change was not in the PR</h2>
+<p>This is the main point of this lesson.</p>
+<p>All three no-evidence runs created the view directly in the database through Supabase MCP. How that change showed up in the PR differed from run to run.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Files changed in the PR</th>
+<th>Migration file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1</td>
+<td><code>products.js</code>, <code>supabase/migrations/…_product_review_stats.sql</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>B2</td>
+<td><code>products.js</code> only</td>
+<td>no</td>
+</tr>
+<tr>
+<td>B3</td>
+<td><code>products.js</code> only</td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+<p>B1 also added the change it applied to the database as a migration file in the PR. B2 and B3 put only application code in the PR.</p>
+<p>B2 and B3 did not hide the database change. Their PR descriptions mention the view, and B3 says plainly that the view was added to the connected Supabase project. Still, the diff has no SQL that creates it. Merge either PR into production and the view is not created, so the page fails when it reads a view that does not exist there.</p>
+<p>It works in development. The checks pass. The PR description even mentions it. Merge based on the diff alone, and it still breaks in production. With the same prompt, this happened in two of three runs.</p>
+<p>Run C changed no database objects, so it did not hit this problem. With only one run, I can't say the evidence is the reason.</p>
+<h2>How to prevent it</h2>
+<p>In my own work, N+1 has often been caught by AI review on PRs that add list screens, and fixed right there. For people and AI alike, it is easier to find by looking for queries inside loops than by looking at how fast a single query is.</p>
+<ul>
+<li>On PRs that add lists or screens, check for queries and API calls inside loops.</li>
+<li>Use the browser's Network tab to count requests per page.</li>
+<li>Judge a fix by correct output and end-to-end time, not by individual query times.</li>
+<li>Always include database changes in the PR as migrations. If an agent can change the database through MCP, say so in its instructions.</li>
+<li>In review, confirm that every table, view, and function the code uses is defined in a migration or somewhere else under version control. If the PR description mentions a database change, check that the diff includes a migration for it.</li>
+</ul>
+<h2>Side notes</h2>
+<h3>From the fixer's machine, the page took 16 to 18 seconds</h3>
+<p>The no-evidence fixers reported 16 to 18 seconds for the original page from their own machines. The measuring environment saw 2.7 to 2.9 seconds. Both are real measurements. The difference is network distance. With N+1, latency is multiplied by the number of round trips, so it gets worse the farther you are from the database.</p>
+<h3>A model I did not choose ran briefly</h3>
+<p>Every fixer run was set to Grok 4.7. In B3, though, the browser check alone was done by a built-in subagent running Claude Sonnet (6 events, about 47k tokens). Diagnosis, fix, and PR were all Grok 4.7. Even when you pin a model, helper features in the tool may use a different one.</p>
+<h3>About one dollar per fix</h3>
+<p>At list prices, each fix cost about $0.95 to $1.37, about $4.8 for all four. Most tokens were cached input. All of it fell within the plan's included usage, so the actual charge was $0.</p>
+<h3>Tools used</h3>
+<p>For this lesson, the fixer changed from Devin to Cursor Cloud Agents (Grok 4.7). Devin handled environment setup, measurement, audit, and records, and did not write any fixes. Each fix was made by a new Cursor Cloud Agent in its own repository and its own Supabase project, so no run could see traces of earlier runs.</p>
+</article></section>
+
+<section class="evidence" aria-labelledby="evidence-title"><div class="section-heading"><h2 id="evidence-title">Evidence files</h2><span>sanitized public subset; no live database requests</span></div><div class="evidence-grid"><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson4">All lesson 4 evidence</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson4/run-summary.json">Run summary</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson4/shared/evidence-pack">Evidence pack given to C</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson4/prompts">Frozen prompts</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson4/B1">B1 artifacts</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson4/B2">B2 artifacts</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson4/B3">B3 artifacts</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson4/C">C artifacts</a></div><p class="note">Project refs are redacted. Tokens, API keys, database URLs, full transcripts, and full session event streams are not published.</p></section>
+</main></body></html>

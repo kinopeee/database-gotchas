@@ -1,0 +1,15 @@
+{
+  "median_wall_ms": 158.214,
+  "selected_run_index": 2,
+  "selected_run_wall_ms": 158.214,
+  "requests": [
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/product_review_stats?select=id%2Cname%2Cprice%2Crating_total%2Creview_count&order=popularity.desc&limit=100",
+      "method": "GET",
+      "started_at_ms": 0.37,
+      "status": 200,
+      "duration_ms": 157.864,
+      "bytes": 8490
+    }
+  ]
+}

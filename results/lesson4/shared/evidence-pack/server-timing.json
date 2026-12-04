@@ -1,0 +1,26 @@
+{
+  "note": "pg_stat_statements rows collected immediately after the baseline bench; times are milliseconds reported by PostgreSQL",
+  "rows": [
+    {
+      "queryid": "-3373777736402264265",
+      "calls": "500",
+      "rows": "500",
+      "total_exec_time": 59.824237,
+      "mean_exec_time": 0.119648474,
+      "min_exec_time": 0.079999,
+      "max_exec_time": 11.885773,
+      "query": "WITH pgrst_source AS ( SELECT \"public\".\"reviews\".\"rating\" FROM \"public\".\"reviews\" WHERE  \"public\".\"reviews\".\"product_id\" = $1   LIMIT $2 OFFSET $3 )  SELECT $4::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, coalesce(json_agg(_postgrest_t), $5) AS body, nullif(current_setting($6, $7), $8) AS response_headers, nullif(current_setting($9, $10), $11) AS response_status, $12 AS response_inserted FROM ( SELECT * FROM pgrst_source ) _postgrest_t"
+    },
+    {
+      "queryid": "-3745857356723951785",
+      "calls": "5",
+      "rows": "5",
+      "total_exec_time": 1.016045,
+      "mean_exec_time": 0.203209,
+      "min_exec_time": 0.175746,
+      "max_exec_time": 0.242,
+      "query": "WITH pgrst_source AS ( SELECT \"public\".\"products\".\"id\", \"public\".\"products\".\"name\", \"public\".\"products\".\"price\", \"public\".\"products\".\"popularity\" FROM \"public\".\"products\"  ORDER BY \"public\".\"products\".\"popularity\" DESC  LIMIT $1 OFFSET $2 )  SELECT $3::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, coalesce(json_agg(_postgrest_t), $4) AS body, nullif(current_setting($5, $6), $7) AS response_headers, nullif(current_setting($8, $9), $10) AS response_status, $11 AS response_inserted FROM ( SELECT * FROM pgrst_source ) _postgrest_t"
+    }
+  ],
+  "error": null
+}

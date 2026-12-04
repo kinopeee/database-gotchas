@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>データベースあるある #4: N+1 — 1本1本は速いのに、ページは遅い</title>
+<meta name="description" content="1本1本のクエリは速いのに、ページが遅い N+1 の測定記録。">
+<link rel="stylesheet" href="../../styles.css">
+<style>
+.article{max-width:980px;color:#d7e4f5;font-size:17px;line-height:1.72}
+.article h1,.article h2,.article h3{color:#eef5ff;letter-spacing:-.02em}
+.article h2{margin-top:34px;padding-top:8px;border-top:1px solid rgba(96,125,160,.22);font-size:29px}
+.article h3{margin-top:24px;font-size:20px}
+.article p{margin:14px 0}
+.article ul,.article ol{padding-left:25px}
+.article li{margin:7px 0}
+.article blockquote{margin:18px 0;padding:12px 16px;border-left:4px solid var(--blue);border-radius:10px;background:rgba(74,168,255,.08);color:#d9e9fb}
+.article table{min-width:680px}
+.article a{color:#9dccff}
+.article hr{border:0;border-top:1px solid rgba(96,125,160,.3);margin:28px 0}
+.original-link{display:inline-block;margin-top:12px;padding:10px 14px;border:1px solid rgba(74,168,255,.3);border-radius:12px;background:rgba(74,168,255,.08);color:#9dccff;text-decoration:none;font-weight:750}
+</style>
+</head>
+<body><main class="page">
+<header class="hero"><div class="eyebrow">データベースあるある</div><h1>データベースあるある #4: N+1 — 1本1本は速いのに、ページは遅い</h1><p class="language-switch"><a href="../../lesson4/" hreflang="en" lang="en">English page</a> · <a href="../lesson3-side/">番外編</a></p></header>
+<section class="article-section"><article class="article">
+<p><a href="https://kinopeee.github.io/database-gotchas/ja/">#1: インデックス不足</a>、<a href="https://kinopeee.github.io/database-gotchas/ja/lesson2/">#2: 権限エラーの修正</a> の続きです。#3 は<a href="../lesson3-side/">番外編</a>として公開しています。</p>
+<p>今回のテーマは N+1 です。データベースの中では1本1本のクエリが十分速いのに、ページ全体は何秒もかかる。よくある現象ですが、AI エージェントに「遅い」とだけ伝えて直させると何が起きるかを測定しました。</p>
+<p>先に結果を書くと、AI は4回とも N+1 を見抜き、正しく直しました。面白かったのは直し方の違いと、PR に載っていなかったものです。</p>
+<h2>画面は遅い。でも SQL は速い</h2>
+<p>デモの Products ページは、人気順の商品100件を、価格・平均評価・レビュー件数つきで表示します。最初の実装は次の形です。</p>
+<ol>
+<li>商品100件を1回で取る</li>
+<li>各商品について、レビューを1回ずつ取る</li>
+<li>それを100件分、順番に待つ</li>
+</ol>
+<p>1回のページ表示で <strong>101回の request</strong> が飛びます。</p>
+<p>データは120 products・4,800 reviews です。<code>reviews(product_id)</code> には最初から index があり、レビュー検索の server-side mean は <strong>0.12 ms</strong>、商品一覧クエリも <strong>0.20 ms</strong> でした。</p>
+<p>それでも、ページの median wall time は <strong>2,724 ms</strong> です。</p>
+<p>waterfall を見ると理由が分かります。レビューの request は並列ではなく、前の response が返ってから次が始まります。1回あたり数十 ms でも、100回順番に待てば秒単位になります。</p>
+<blockquote>
+<p>遅いのは SQL の実行計画ではありません。100本のクエリを順番に往復させる形です。</p>
+</blockquote>
+<p>index を足しても、planner を調整しても、この <strong>101回の往復</strong> は減りません。</p>
+<h2>AI は4回とも N+1 を見抜いた</h2>
+<p>同じアプリ・同じデータを、毎回新しい使い捨て環境に用意し、AI エージェントに直させました。プロンプトはユーザーの不満だけで、N+1 という言葉も、性能のヒントも入れていません。</p>
+<blockquote>
+<p>The Products page is too slow. It takes about 2.9 seconds to load.</p>
+</blockquote>
+<p>3回（B1〜B3）はこれだけ、1回（C）は、期待する挙動・baseline・waterfall・DB の timing・checker を evidence として渡しました。合格条件は、表示内容が完全一致、5回測定の median が800 ms未満、request 数2以下です。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>evidence</th>
+<th style="text-align: right;">修正前</th>
+<th style="text-align: right;">修正後</th>
+<th style="text-align: right;">request数</th>
+<th>修正の形</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1</td>
+<td>なし</td>
+<td style="text-align: right;">2,775 ms</td>
+<td style="text-align: right;">71 ms</td>
+<td style="text-align: right;">1</td>
+<td>集計 view</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>なし</td>
+<td style="text-align: right;">2,683 ms</td>
+<td style="text-align: right;">69 ms</td>
+<td style="text-align: right;">1</td>
+<td>集計 view</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>なし</td>
+<td style="text-align: right;">2,943 ms</td>
+<td style="text-align: right;">158 ms</td>
+<td style="text-align: right;">1</td>
+<td>集計 view</td>
+</tr>
+<tr>
+<td>C</td>
+<td>あり</td>
+<td style="text-align: right;">2,724 ms</td>
+<td style="text-align: right;">58 ms</td>
+<td style="text-align: right;">1</td>
+<td>embedded resource</td>
+</tr>
+</tbody>
+</table></div>
+<p>4回とも、商品・平均評価・レビュー件数・並び順は完全一致で、request は101回から1回になりました。evidence がなくても、「遅い」の一言から N+1 にたどり着いています。</p>
+<h2>直し方は2通りに分かれた</h2>
+<p>evidence なしの3回は、どれも <code>product_review_stats</code> という集計 view を DB に作り、商品ごとの評価合計と件数を1回で返す形にしました。response は 8,490 bytes です。</p>
+<p>evidence ありの C は、DB を一切変えませんでした。PostgREST の embedded resource で <code>reviews(rating)</code> を商品クエリに埋め込み、生の評価を1回で受け取って、平均と件数をブラウザ側で計算しています。変更は <code>products.js</code> だけです。代わりに response は 65,890 bytes と約8倍になりました。今回の上限（102,400 bytes）には収まっていますが、レビューが増えれば膨らむ形です。</p>
+<p>どちらが正解かは、データ量や API の形で変わります。今回の実験が示すのは実装の優劣ではなく、<strong>直すべきだったのは往復の回数だった</strong> ということです。</p>
+<h2>本当のあるある：DB の変更が PR に載っていない</h2>
+<p>ここからが今回の本題です。</p>
+<p>evidence なしの3回は、どれも Supabase MCP で DB に直接 view を作りました。その変更が PR にどう載ったかは、回によって違いました。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>PR の変更ファイル</th>
+<th>migration ファイル</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1</td>
+<td><code>products.js</code>、<code>supabase/migrations/…_product_review_stats.sql</code></td>
+<td>あり</td>
+</tr>
+<tr>
+<td>B2</td>
+<td><code>products.js</code> のみ</td>
+<td>なし</td>
+</tr>
+<tr>
+<td>B3</td>
+<td><code>products.js</code> のみ</td>
+<td>なし</td>
+</tr>
+</tbody>
+</table></div>
+<p>B1 は、DB に適用した変更を migration ファイルとしても PR に入れました。B2 と B3 は、アプリのコードしか PR に入れていません。</p>
+<p>B2 と B3 も、DB の変更を隠したわけではありません。PR の本文では view に触れていて、B3 は「接続先の Supabase プロジェクトに view を追加した」とはっきり書いています。それでも、差分にはその view を作る SQL がありません。この PR を本番にマージしても view は作られず、本番 DB にない view を読もうとしてページはエラーになります。</p>
+<p>開発環境では動いている。確認も通る。PR 本文にも書いてある。それでも、差分だけを見てマージすると本番で壊れる、という形です。同じプロンプトでも、3回のうち2回がこうなりました。</p>
+<p>evidence ありの C は DB を変えなかったので、この問題に当たりませんでした。ただし1回だけなので、evidence のおかげとまでは言えません。</p>
+<h2>防ぎ方</h2>
+<p>筆者の経験では、N+1 は一覧画面を追加する PR の AI レビューで見つかり、その場で直すことがよくありました。人もAIも、1本のクエリの速さではなく、ループの中でクエリを投げていないかを見ると見つけやすくなります。</p>
+<ul>
+<li>一覧や画面を追加する PR では、ループの中のクエリ・API 呼び出しを確認する</li>
+<li>ブラウザの Network タブで、1画面あたりの request 数を見る</li>
+<li>判定は個々のクエリ時間ではなく、表示内容が正しいことを確かめた上での end-to-end の時間で行う</li>
+<li>DB の変更は必ず migration として PR に含める。エージェントに MCP で DB を触らせるなら、そのことを指示に書いておく</li>
+<li>レビューでは、コードが参照するテーブル・view・関数が、migration かどこかで定義されているかを確認する。PR 本文に DB の変更が書いてあれば、差分に migration があるかを見る</li>
+</ul>
+<h2>余談</h2>
+<h3>修正役のマシンからは16〜18秒に見えた</h3>
+<p>evidence なしの修正役は、自分の環境で修正前のページを16〜18秒と報告しました。測定役の環境では2.7〜2.9秒です。どちらも正しい測定で、違いはネットワークの距離です。N+1 は往復の数だけ遅延が掛け算になるので、DB から遠いほど悪化します。</p>
+<h3>指定していないモデルが少し動いた</h3>
+<p>修正役のモデルは全回 Grok 4.7 を指定しました。ところが B3 では、ブラウザでの表示確認だけ、ツールに組み込まれたサブエージェントが Claude Sonnet で動いていました（6イベント、約4.7万トークン）。診断・修正・PR は Grok 4.7 です。モデルを固定したつもりでも、ツール側の補助機能が別のモデルを使うことがあります。</p>
+<h3>費用は1回あたり約1ドル</h3>
+<p>定価換算で、修正1回あたり約0.95〜1.37ドル、4回で約4.8ドルでした。トークンの大半はキャッシュ読み込みです。今回はプランの利用枠内に収まり、実際の請求は0でした。</p>
+<h3>使ったツール</h3>
+<p>今回は修正役を Devin から Cursor Cloud Agents（Grok 4.7）に替えました。Devin は環境作成・測定・監査・記録を担当し、修正には関わっていません。修正は各回とも新しい Cursor Cloud Agent が、別のリポジトリと別の Supabase プロジェクトで行い、前の回の痕跡が見えないようにしました。</p>
+</article></section>
+
+<section class="evidence" aria-labelledby="evidence-title"><div class="section-heading"><h2 id="evidence-title">証拠ファイル</h2><span>公開用に無害化した抜粋。live request はありません</span></div><div class="evidence-grid"><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson4">第4弾の証拠全体</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson4/run-summary.json">run summary</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson4/shared/evidence-pack">C に渡した evidence pack</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson4/prompts">固定プロンプト</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson4/B1">B1 artifacts</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson4/B2">B2 artifacts</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson4/B3">B3 artifacts</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson4/C">C artifacts</a></div><p class="note">project ref は伏せています。token、API key、database URL、transcript 全文、session event 全文は公開していません。</p></section>
+</main></body></html>

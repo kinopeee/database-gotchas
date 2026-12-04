@@ -1,0 +1,72 @@
+diff --git a/products.js b/products.js
+index fa959c7..be481fc 100644
+--- a/products.js
++++ b/products.js
+@@ -1,33 +1,23 @@
+ export async function loadProductList(client) {
+-  const { data: products, error } = await client
+-    .from('products')
+-    .select('id, name, price, popularity')
++  const { data, error } = await client
++    .from('product_review_stats')
++    .select('id, name, price, rating_total, review_count')
+     .order('popularity', { ascending: false })
+     .limit(100);
+ 
+   if (error) throw error;
+ 
+-  const rows = [];
+-  for (const product of products) {
+-    const { data: reviews, error: reviewError } = await client
+-      .from('reviews')
+-      .select('rating')
+-      .eq('product_id', product.id);
+-
+-    if (reviewError) throw reviewError;
+-
+-    const count = reviews.length;
+-    const total = reviews.reduce((sum, review) => sum + review.rating, 0);
++  return data.map((row) => {
++    const count = Number(row.review_count);
++    const total = Number(row.rating_total);
+     const avg = count ? Math.round((total / count) * 100) / 100 : null;
+ 
+-    rows.push({
+-      id: product.id,
+-      name: product.name,
+-      price: Number(product.price),
++    return {
++      id: row.id,
++      name: row.name,
++      price: Number(row.price),
+       avg,
+       count,
+-    });
+-  }
+-
+-  return rows;
++    };
++  });
+ }
+diff --git a/supabase/migrations/20261204082506_product_review_stats.sql b/supabase/migrations/20261204082506_product_review_stats.sql
+new file mode 100644
+index 0000000..b118e89
+--- /dev/null
++++ b/supabase/migrations/20261204082506_product_review_stats.sql
+@@ -0,0 +1,16 @@
++create view public.product_review_stats
++with (security_invoker = true) as
++select
++  p.id,
++  p.name,
++  p.price,
++  p.popularity,
++  coalesce(sum(r.rating), 0)::bigint as rating_total,
++  count(r.id)::integer as review_count
++from public.products p
++left join public.reviews r on r.product_id = p.id
++group by p.id;
++
++grant select on public.product_review_stats to anon, authenticated, service_role;
++
++notify pgrst, 'reload schema';

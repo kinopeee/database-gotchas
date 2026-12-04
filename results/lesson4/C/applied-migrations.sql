@@ -1,0 +1,1 @@
+-- No database migration was applied in this run.

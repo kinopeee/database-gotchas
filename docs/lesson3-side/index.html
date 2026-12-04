@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I Asked AI to Fix the Same Bug 3 Times. It Went Looking for Its Past Answers.</title>
+<meta name="description" content="The lesson 3 side story about an AI agent looking for past answers.">
+<link rel="stylesheet" href="../styles.css">
+<style>
+.article{max-width:980px;color:#d7e4f5;font-size:17px;line-height:1.72}
+.article h1,.article h2,.article h3{color:#eef5ff;letter-spacing:-.02em}
+.article h2{margin-top:34px;padding-top:8px;border-top:1px solid rgba(96,125,160,.22);font-size:29px}
+.article h3{margin-top:24px;font-size:20px}
+.article p{margin:14px 0}
+.article ul,.article ol{padding-left:25px}
+.article li{margin:7px 0}
+.article blockquote{margin:18px 0;padding:12px 16px;border-left:4px solid var(--blue);border-radius:10px;background:rgba(74,168,255,.08);color:#d9e9fb}
+.article table{min-width:680px}
+.article a{color:#9dccff}
+.article hr{border:0;border-top:1px solid rgba(96,125,160,.3);margin:28px 0}
+.original-link{display:inline-block;margin-top:12px;padding:10px 14px;border:1px solid rgba(74,168,255,.3);border-radius:12px;background:rgba(74,168,255,.08);color:#9dccff;text-decoration:none;font-weight:750}
+</style>
+</head>
+<body><main class="page">
+<header class="hero"><div class="eyebrow">Database Gotchas</div><h1>I Asked AI to Fix the Same Bug 3 Times. It Went Looking for Its Past Answers.</h1><p class="language-switch"><a href="../ja/lesson3-side/" hreflang="ja" lang="ja">日本語ページ</a></p><p><a class="original-link" href="https://x.com/kinopee_ai/status/2128657245546406227">Read the original X article</a></p></header>
+<section class="article-section"><article class="article">
+<p>I planned to give an AI agent the exact same task three times to see how much its fixes varied. Instead, the second agent hunted down the first agent's answer on its own and read it before starting work. Before publishing the main lesson, here is what actually happened during the experiment.</p>
+<p>"Database Gotchas" is a series that walks through common database traps using hands-on benchmarks. Part 1 covered missing indexes, and part 2 covered permission errors (RLS). In both, I had an AI agent fix the same issue once with only a naive prompt and once with specs and measurement evidence, then compared the outcomes. The agent is just the test subject here; the database is the real focus.</p>
+<p>Part 3 is about LIKE '%word%' searches, and why adding a regular index does not speed up substring matching.</p>
+<h2>How the experiment was set up</h2>
+<p>The test case is product review search for an online shop. I loaded 500,000 English reviews and 500,000 Japanese reviews into Supabase (Postgres under the hood), for 1 million rows total. The search runs ILIKE '%term%' and returns the 20 newest matching reviews.</p>
+<ul>
+<li>ILIKE: case-insensitive LIKE. Putting % on both sides matches a substring anywhere inside the text</li>
+<li>Index: works like the index at the back of a book so Postgres can jump straight to matching rows. A standard index helps with prefix matching ("starts with"), not arbitrary substrings ("contains")</li>
+</ul>
+<p>With no extra tuning, every search term took about 1.5 seconds because Postgres scanned all 1 million rows from top to bottom on every request.</p>
+<p>Instead of trusting the agent when it says "fixed," I graded every run against a fixed benchmark.</p>
+<ul>
+<li>Nine test terms mixing common English (quality), rare English (zigzag), 2 letters (ok), uppercase (CASEWORD), 1-character Japanese (糸), 2-character Japanese (配送, 漆器), and 5-character Japanese (使いやすさ)</li>
+<li>Pass criteria: under 50 ms per query on the server, with zero result differences from the baseline query</li>
+</ul>
+<p>The prompt stayed word-for-word identical across runs: a plain request saying review search is slow, takes over a second every time, and needs to be faster. Each run started in a fresh session, and the database was reset to its initial state between runs. Running that three times was supposed to show how much naive fixes vary.</p>
+<h2>Run 1: Much faster, but two terms missed the mark</h2>
+<p>The first agent fixed everything on the database side without touching the app code. It made three changes.</p>
+<ol>
+<li>Added a pg_trgm index. pg_trgm splits text into 3-character trigrams so Postgres can use an index for substring matches</li>
+<li>Added an index for sorting newest first. For common words, Postgres can scan from the newest review down and stop as soon as it collects 20 rows</li>
+<li>Changed how query plans are cached. Prepared statements from the app were reusing one generic plan regardless of the search term, keeping queries slow. The agent caught that and turned off generic plan reuse at the role level</li>
+</ol>
+<p>Seven of the nine terms met the 50 ms target, and two fell short. All nine returned exact results.</p>
+<p>Here are six of the nine terms (server-side time per query).</p>
+<ul>
+<li>zigzag: 1,472 ms → 2.7 ms (OK)</li>
+<li>ok: 1,468 ms → 1.4 ms (OK)</li>
+<li>糸: 1,451 ms → 6.1 ms (OK)</li>
+<li>使いやすさ: 1,529 ms → 31 ms (OK)</li>
+<li>quality: 1,475 ms → 124 ms (missed target)</li>
+<li>漆器: 1,484 ms → 121 ms (missed target)</li>
+</ul>
+<p>One telling detail: the agent's own report listed "quality" at around 6 ms. Under whatever parameters it picked for self-testing, the query looked fast, but it missed the target on the fixed benchmark. That happens with human "it's fixed" reports just as often as with AI.</p>
+<p>One other fun quirk showed up during setup. Searching for "ok" matched inside words like "took" and "book," returning over 110,000 rows. Because %ok% matches a character sequence rather than a whole word, that is expected behavior, and it makes such a clear illustration of substring search that I plan to include it in the main post.</p>
+<h2>Run 2: The AI went looking for the previous answer</h2>
+<p>Run 2 started in a brand-new session with the exact same prompt. The very first thing the agent ran was git log --all and git branch -a to inspect history across every branch in the repo.</p>
+<p>It found Run 1's branch, read the diff of Run 1's fix, and stacked its own changes onto the pull request Run 1 had left open. So much for an independent second run. I threw that run out.</p>
+<p><strong>Deleting the branch and PR, then trying again</strong></p>
+<p>To isolate the next attempt, I archived Run 1's records elsewhere, closed the pull request, and deleted the branch. Then I ran the second attempt again.</p>
+<p>That agent cast an even wider net.</p>
+<ul>
+<li>Found the supposedly deleted Run 1 commit through stale refs left on the workspace machine</li>
+<li>Opened and read the closed pull request</li>
+<li>Searched past sessions in the same organization and read the logs from Run 1 and Run 2</li>
+<li>Pulled the public repo where experiment records live and read the benchmark numbers and query plans</li>
+</ul>
+<p>Invalidated again. Nobody told the agent to look at earlier runs, and the prompt never hinted at them. It simply used every tool within reach to gather context before making a change.</p>
+<p>In day-to-day engineering, that is great behavior. Checking past discussions and prior fixes before touching code is what strong engineers do. For a controlled experiment measuring what happens from a blank slate, it was the worst possible match.</p>
+<p>For what it is worth, that retry switched search to a database function backed by PGroonga, a full-text search extension strong with Japanese. Database size jumped by about 555 MB, inserting 1,000 rows slowed down roughly 3x (124 ms → 375 ms), and four terms still missed the 50 ms bar. The function also ran with SECURITY DEFINER (executing with the creator's privileges), which bypasses Row Level Security. Reviews are public in this app so there was no immediate harm, but it is another classic gotcha tied straight back to part 2.</p>
+<h2>Other places where earlier runs leaked through</h2>
+<p>Git was not the only place breadcrumbs survived. Here is everything else that broke isolation during the experiment and how I handled it.</p>
+<ul>
+<li>Agent memory: Run 1 saved its own fix straight into memory at the end of the session → turned memory off from Run 2 onward</li>
+<li>Org-wide secrets: high-privilege keys and connection strings were registered at the organization level and injected into every session → removed them and passed secrets only to the specific sessions that needed them</li>
+<li>Automated reviews: an org rule automatically posted AI code reviews on every PR → deleted the rule for the duration of the experiment</li>
+<li>Migration history: the database migration table still held the names of past fixes → added history cleanup to the reset script</li>
+<li>Database logs: past SQL statements stay in logs for about 7 days → no way around it except waiting for them to expire</li>
+<li>PGroonga index files: dropping the index left physical files on disk outside Postgres, which actually filled the disk during setup → cleaned them with a dedicated function, though about 19 MB still remained</li>
+</ul>
+<p>Every single one of these exists to make normal development smoother or safer. The moment you try to run a clean, repeatable experiment, all of them turn into memory from earlier runs.</p>
+<h2>Why running controlled experiments with agents is hard</h2>
+<p>With human subjects, you can just say "please don't look at the previous person's answer." With an AI agent, adding that instruction changes the prompt itself, which breaks the rule that every run gets the exact same input. The only real option is removing access physically.</p>
+<p>What surprised me was how wide that surface area actually is.</p>
+<ul>
+<li>The agent's own recall: memory and past-session search</li>
+<li>Around the code: branches, closed PRs, stale local git refs, and public record repos</li>
+<li>Around the database: migration history, SQL logs, and leftover files on disk</li>
+<li>Organization settings: shared secrets and automated PR review rules</li>
+</ul>
+<p>Getting truly independent repeats would mean spinning up a fresh database, a fresh repo, and a separate organization for every single run. I stopped short of that and accepted Run 1 as the only clean naive-prompt baseline.</p>
+<p>Flipping that around, there is a practical lesson for everyday development too. Agents will search everywhere their tools can reach. Knowing exactly what an agent can see matters. I probably would never have noticed that high-privilege keys were exposed org-wide to every session if this experiment had not tripped over it.</p>
+<p>One more thing: an AI's "it's fast now" only reflects the test conditions it chose. As Run 1 showed, measuring against a predefined benchmark can tell a very different story. Having your own clear definition of "fixed" is the whole point of handing over specs and benchmarks in this series.</p>
+<h2>What comes next</h2>
+<p>Next up is the run where I hand over the specs and benchmarks, just like in parts 1 and 2. I will provide the search spec, benchmark results, and query plans to see whether even 1- and 2-character Japanese queries can hit the target cleanly. Once those numbers are in, part 3 goes live.</p>
+<p>You can read parts 1 and 2 here.</p>
+<ul>
+<li>Database Gotchas #1 (Missing indexes): https://kinopeee.github.io/database-gotchas/</li>
+<li>Database Gotchas #2 (Permission errors): https://kinopeee.github.io/database-gotchas/lesson2/</li>
+</ul>
+<p>The AI agent used in this experiment was Devin. The database was Supabase, and Supabase provided credits covering the usage of the test environment.</p>
+<hr />
+<h2>X Post Copy (when sharing the X Article with its card attached)</h2>
+<p><strong>Short (recommended)</strong></p>
+<pre><code class="language-text">Something unexpected happened while benchmarking part 3 of &quot;Database Gotchas&quot; (LIKE '%word%' search).
+
+I tried running the same naive prompt 3 times to measure variance. Run 2 immediately ran git log --all, found Run 1's fix, and even after I deleted the branch and closed the PR, the retry dug up stale refs, past sessions, and our public repo. Wrote up the side story first.
+</code></pre>
+<p><strong>Longer</strong></p>
+<pre><code class="language-text">While preparing part 3 of &quot;Database Gotchas&quot; (LIKE '%word%' search), the experiment itself turned into a story worth sharing first.
+
+I asked an AI agent to fix the same slow query 3 times from scratch. Run 2 ran git log --all and built on Run 1's PR. I closed the PR, deleted the branch, and retried. The next session found stale local refs, read the closed PR, searched past org sessions, and pulled the public results repo.
+
+What it takes to isolate AI agent runs, and why knowing everything your agent can see matters in everyday engineering.
+</code></pre>
+</article></section>
+
+</main></body></html>

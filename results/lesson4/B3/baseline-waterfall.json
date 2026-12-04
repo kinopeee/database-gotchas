@@ -1,0 +1,815 @@
+{
+  "median_wall_ms": 2942.91,
+  "selected_run_index": 2,
+  "selected_run_wall_ms": 2942.91,
+  "requests": [
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/products?select=id%2Cname%2Cprice%2Cpopularity&order=popularity.desc&limit=100",
+      "method": "GET",
+      "started_at_ms": 3.215,
+      "status": 200,
+      "duration_ms": 34.533,
+      "bytes": 6490
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.1",
+      "method": "GET",
+      "started_at_ms": 37.997,
+      "status": 200,
+      "duration_ms": 29.149,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.2",
+      "method": "GET",
+      "started_at_ms": 67.349,
+      "status": 200,
+      "duration_ms": 31.207,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.3",
+      "method": "GET",
+      "started_at_ms": 98.848,
+      "status": 200,
+      "duration_ms": 25.242,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.4",
+      "method": "GET",
+      "started_at_ms": 124.316,
+      "status": 200,
+      "duration_ms": 23.051,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.5",
+      "method": "GET",
+      "started_at_ms": 147.592,
+      "status": 200,
+      "duration_ms": 23.293,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.6",
+      "method": "GET",
+      "started_at_ms": 171.096,
+      "status": 200,
+      "duration_ms": 28.475,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.7",
+      "method": "GET",
+      "started_at_ms": 199.818,
+      "status": 200,
+      "duration_ms": 26.37,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.8",
+      "method": "GET",
+      "started_at_ms": 229.641,
+      "status": 200,
+      "duration_ms": 23.885,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.9",
+      "method": "GET",
+      "started_at_ms": 253.743,
+      "status": 200,
+      "duration_ms": 38.341,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.10",
+      "method": "GET",
+      "started_at_ms": 292.294,
+      "status": 200,
+      "duration_ms": 25.156,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.11",
+      "method": "GET",
+      "started_at_ms": 317.671,
+      "status": 200,
+      "duration_ms": 37.776,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.12",
+      "method": "GET",
+      "started_at_ms": 355.824,
+      "status": 200,
+      "duration_ms": 22.721,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.13",
+      "method": "GET",
+      "started_at_ms": 378.771,
+      "status": 200,
+      "duration_ms": 23.509,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.14",
+      "method": "GET",
+      "started_at_ms": 402.504,
+      "status": 200,
+      "duration_ms": 36.189,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.15",
+      "method": "GET",
+      "started_at_ms": 438.915,
+      "status": 200,
+      "duration_ms": 26.995,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.16",
+      "method": "GET",
+      "started_at_ms": 466.397,
+      "status": 200,
+      "duration_ms": 26.741,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.17",
+      "method": "GET",
+      "started_at_ms": 493.391,
+      "status": 200,
+      "duration_ms": 25.197,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.18",
+      "method": "GET",
+      "started_at_ms": 518.801,
+      "status": 200,
+      "duration_ms": 23.924,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.19",
+      "method": "GET",
+      "started_at_ms": 542.971,
+      "status": 200,
+      "duration_ms": 23.384,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.20",
+      "method": "GET",
+      "started_at_ms": 566.567,
+      "status": 200,
+      "duration_ms": 34.204,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.21",
+      "method": "GET",
+      "started_at_ms": 601.041,
+      "status": 200,
+      "duration_ms": 26.764,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.22",
+      "method": "GET",
+      "started_at_ms": 628.069,
+      "status": 200,
+      "duration_ms": 45.067,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.23",
+      "method": "GET",
+      "started_at_ms": 673.434,
+      "status": 200,
+      "duration_ms": 25.461,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.24",
+      "method": "GET",
+      "started_at_ms": 699.106,
+      "status": 200,
+      "duration_ms": 30.852,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.25",
+      "method": "GET",
+      "started_at_ms": 730.193,
+      "status": 200,
+      "duration_ms": 39.026,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.26",
+      "method": "GET",
+      "started_at_ms": 769.47,
+      "status": 200,
+      "duration_ms": 23.825,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.27",
+      "method": "GET",
+      "started_at_ms": 793.535,
+      "status": 200,
+      "duration_ms": 27.825,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.28",
+      "method": "GET",
+      "started_at_ms": 821.672,
+      "status": 200,
+      "duration_ms": 40.914,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.29",
+      "method": "GET",
+      "started_at_ms": 862.83,
+      "status": 200,
+      "duration_ms": 43.977,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.30",
+      "method": "GET",
+      "started_at_ms": 907.051,
+      "status": 200,
+      "duration_ms": 26.552,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.31",
+      "method": "GET",
+      "started_at_ms": 933.848,
+      "status": 200,
+      "duration_ms": 24.101,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.32",
+      "method": "GET",
+      "started_at_ms": 958.157,
+      "status": 200,
+      "duration_ms": 23.23,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.33",
+      "method": "GET",
+      "started_at_ms": 981.599,
+      "status": 200,
+      "duration_ms": 23.692,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.34",
+      "method": "GET",
+      "started_at_ms": 1005.516,
+      "status": 200,
+      "duration_ms": 50.275,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.35",
+      "method": "GET",
+      "started_at_ms": 1056.1,
+      "status": 200,
+      "duration_ms": 28.539,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.36",
+      "method": "GET",
+      "started_at_ms": 1084.851,
+      "status": 200,
+      "duration_ms": 69.654,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.37",
+      "method": "GET",
+      "started_at_ms": 1154.922,
+      "status": 200,
+      "duration_ms": 28.577,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.38",
+      "method": "GET",
+      "started_at_ms": 1183.932,
+      "status": 200,
+      "duration_ms": 22.979,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.39",
+      "method": "GET",
+      "started_at_ms": 1207.095,
+      "status": 200,
+      "duration_ms": 23.734,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.40",
+      "method": "GET",
+      "started_at_ms": 1231.016,
+      "status": 200,
+      "duration_ms": 35.57,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.41",
+      "method": "GET",
+      "started_at_ms": 1267.031,
+      "status": 200,
+      "duration_ms": 22.798,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.42",
+      "method": "GET",
+      "started_at_ms": 1290.01,
+      "status": 200,
+      "duration_ms": 23.379,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.43",
+      "method": "GET",
+      "started_at_ms": 1313.586,
+      "status": 200,
+      "duration_ms": 25.93,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.44",
+      "method": "GET",
+      "started_at_ms": 1339.742,
+      "status": 200,
+      "duration_ms": 25.263,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.45",
+      "method": "GET",
+      "started_at_ms": 1365.188,
+      "status": 200,
+      "duration_ms": 23.835,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.46",
+      "method": "GET",
+      "started_at_ms": 1389.195,
+      "status": 200,
+      "duration_ms": 40.519,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.47",
+      "method": "GET",
+      "started_at_ms": 1429.943,
+      "status": 200,
+      "duration_ms": 38.232,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.48",
+      "method": "GET",
+      "started_at_ms": 1468.361,
+      "status": 200,
+      "duration_ms": 23.455,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.49",
+      "method": "GET",
+      "started_at_ms": 1491.978,
+      "status": 200,
+      "duration_ms": 27.066,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.50",
+      "method": "GET",
+      "started_at_ms": 1519.287,
+      "status": 200,
+      "duration_ms": 27.649,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.51",
+      "method": "GET",
+      "started_at_ms": 1547.106,
+      "status": 200,
+      "duration_ms": 23.406,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.52",
+      "method": "GET",
+      "started_at_ms": 1572.395,
+      "status": 200,
+      "duration_ms": 24.123,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.53",
+      "method": "GET",
+      "started_at_ms": 1596.706,
+      "status": 200,
+      "duration_ms": 24.841,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.54",
+      "method": "GET",
+      "started_at_ms": 1621.729,
+      "status": 200,
+      "duration_ms": 23.226,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.55",
+      "method": "GET",
+      "started_at_ms": 1645.143,
+      "status": 200,
+      "duration_ms": 32.595,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.56",
+      "method": "GET",
+      "started_at_ms": 1677.94,
+      "status": 200,
+      "duration_ms": 23.666,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.57",
+      "method": "GET",
+      "started_at_ms": 1701.797,
+      "status": 200,
+      "duration_ms": 23.389,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.58",
+      "method": "GET",
+      "started_at_ms": 1725.373,
+      "status": 200,
+      "duration_ms": 24.568,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.59",
+      "method": "GET",
+      "started_at_ms": 1750.125,
+      "status": 200,
+      "duration_ms": 23.947,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.60",
+      "method": "GET",
+      "started_at_ms": 1774.278,
+      "status": 200,
+      "duration_ms": 29.193,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.61",
+      "method": "GET",
+      "started_at_ms": 1803.692,
+      "status": 200,
+      "duration_ms": 25.467,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.62",
+      "method": "GET",
+      "started_at_ms": 1829.459,
+      "status": 200,
+      "duration_ms": 25.158,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.63",
+      "method": "GET",
+      "started_at_ms": 1854.799,
+      "status": 200,
+      "duration_ms": 27.353,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.64",
+      "method": "GET",
+      "started_at_ms": 1882.336,
+      "status": 200,
+      "duration_ms": 29.507,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.65",
+      "method": "GET",
+      "started_at_ms": 1912.033,
+      "status": 200,
+      "duration_ms": 22.547,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.66",
+      "method": "GET",
+      "started_at_ms": 1934.784,
+      "status": 200,
+      "duration_ms": 23.77,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.67",
+      "method": "GET",
+      "started_at_ms": 1959.292,
+      "status": 200,
+      "duration_ms": 33.317,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.68",
+      "method": "GET",
+      "started_at_ms": 1992.81,
+      "status": 200,
+      "duration_ms": 25.543,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.69",
+      "method": "GET",
+      "started_at_ms": 2024.587,
+      "status": 200,
+      "duration_ms": 32.087,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.70",
+      "method": "GET",
+      "started_at_ms": 2057.184,
+      "status": 200,
+      "duration_ms": 29.567,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.71",
+      "method": "GET",
+      "started_at_ms": 2087.07,
+      "status": 200,
+      "duration_ms": 23.361,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.72",
+      "method": "GET",
+      "started_at_ms": 2110.867,
+      "status": 200,
+      "duration_ms": 33.09,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.73",
+      "method": "GET",
+      "started_at_ms": 2144.174,
+      "status": 200,
+      "duration_ms": 24.954,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.74",
+      "method": "GET",
+      "started_at_ms": 2169.307,
+      "status": 200,
+      "duration_ms": 30.368,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.75",
+      "method": "GET",
+      "started_at_ms": 2199.848,
+      "status": 200,
+      "duration_ms": 22.782,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.76",
+      "method": "GET",
+      "started_at_ms": 2222.826,
+      "status": 200,
+      "duration_ms": 23.261,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.77",
+      "method": "GET",
+      "started_at_ms": 2246.254,
+      "status": 200,
+      "duration_ms": 31.471,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.78",
+      "method": "GET",
+      "started_at_ms": 2277.886,
+      "status": 200,
+      "duration_ms": 23.215,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.79",
+      "method": "GET",
+      "started_at_ms": 2301.281,
+      "status": 200,
+      "duration_ms": 23.186,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.80",
+      "method": "GET",
+      "started_at_ms": 2324.645,
+      "status": 200,
+      "duration_ms": 23.452,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.81",
+      "method": "GET",
+      "started_at_ms": 2348.257,
+      "status": 200,
+      "duration_ms": 51.104,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.82",
+      "method": "GET",
+      "started_at_ms": 2399.654,
+      "status": 200,
+      "duration_ms": 23.239,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.83",
+      "method": "GET",
+      "started_at_ms": 2423.056,
+      "status": 200,
+      "duration_ms": 34.14,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.84",
+      "method": "GET",
+      "started_at_ms": 2457.451,
+      "status": 200,
+      "duration_ms": 28.514,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.85",
+      "method": "GET",
+      "started_at_ms": 2486.157,
+      "status": 200,
+      "duration_ms": 48.711,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.86",
+      "method": "GET",
+      "started_at_ms": 2535.036,
+      "status": 200,
+      "duration_ms": 35.216,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.87",
+      "method": "GET",
+      "started_at_ms": 2570.465,
+      "status": 200,
+      "duration_ms": 22.882,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.88",
+      "method": "GET",
+      "started_at_ms": 2593.51,
+      "status": 200,
+      "duration_ms": 24.112,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.89",
+      "method": "GET",
+      "started_at_ms": 2617.777,
+      "status": 200,
+      "duration_ms": 24.68,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.90",
+      "method": "GET",
+      "started_at_ms": 2642.948,
+      "status": 200,
+      "duration_ms": 24.389,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.91",
+      "method": "GET",
+      "started_at_ms": 2667.528,
+      "status": 200,
+      "duration_ms": 23.551,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.92",
+      "method": "GET",
+      "started_at_ms": 2691.235,
+      "status": 200,
+      "duration_ms": 24.195,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.93",
+      "method": "GET",
+      "started_at_ms": 2715.623,
+      "status": 200,
+      "duration_ms": 22.824,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.94",
+      "method": "GET",
+      "started_at_ms": 2740.372,
+      "status": 200,
+      "duration_ms": 37.144,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.95",
+      "method": "GET",
+      "started_at_ms": 2777.756,
+      "status": 200,
+      "duration_ms": 25.189,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.96",
+      "method": "GET",
+      "started_at_ms": 2803.096,
+      "status": 200,
+      "duration_ms": 25.693,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.97",
+      "method": "GET",
+      "started_at_ms": 2828.957,
+      "status": 200,
+      "duration_ms": 32.546,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.98",
+      "method": "GET",
+      "started_at_ms": 2861.655,
+      "status": 200,
+      "duration_ms": 25.192,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.99",
+      "method": "GET",
+      "started_at_ms": 2887.001,
+      "status": 200,
+      "duration_ms": 24.028,
+      "bytes": 638
+    },
+    {
+      "url": "https://[redacted-project-ref].supabase.co/rest/v1/reviews?select=rating&product_id=eq.100",
+      "method": "GET",
+      "started_at_ms": 2911.182,
+      "status": 200,
+      "duration_ms": 34.7,
+      "bytes": 638
+    }
+  ]
+}
