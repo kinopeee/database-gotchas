@@ -137,8 +137,8 @@
   "media_revision_scan": {
     "files": {
       "docs/lesson5/er/diff.html": {
-        "bytes": 65978,
-        "sha256": "16f1ca170df7965dcb2e70fc87e2602f5044b4be3da7e6f7e01dd6fd5b547821",
+        "bytes": 66386,
+        "sha256": "a6c862d6520aaa31c0bb50b04d3a47d1f0d064733b3a10814507a918afedcf8e",
         "hits": []
       },
       "docs/lesson5/index.html": {
@@ -157,13 +157,13 @@
         "hits": []
       },
       "docs/lesson5/media/lesson5-er-ja.mp4": {
-        "bytes": 9700977,
-        "sha256": "3e6cecc0017a0abb5472472e03fdeeadcf3dc2d55b3a23b8e35d1e7caf643130",
+        "bytes": 9550859,
+        "sha256": "e9c640f9ea468b41f9a9e7267fdb16177373659ca69f9729a61c79c6921dfd26",
         "hits": []
       },
       "docs/lesson5/media/lesson5-er-en.mp4": {
-        "bytes": 9538483,
-        "sha256": "e72055b39d1b49de6dfd105a90d8a28e5e9b1880ef542fdf214a07bd68c3d726",
+        "bytes": 9422552,
+        "sha256": "fc94cc278292b0c610ed4658e525fefe6f51f64791acf84529bf6f818bfb8768",
         "hits": []
       }
     },
