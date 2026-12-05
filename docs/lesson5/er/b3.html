@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ER図 — public</title>
+<style>
+  :root {
+    --bg: #e7eef2;
+    --ink: #1c2830;
+    --muted: #5c6d78;
+    --card: #ffffff;
+    --line: #c5d2db;
+    --header: #163246;
+    --pk: #8a5a00;
+    --fk: #0b5f8a;
+    --uk: #5c3d8f;
+    --declared: #0e7c66;
+    --inferred: #1d5fbf;
+    --conditional: #b86a00;
+    --select: #d97706;
+    --shadow: 0 8px 22px rgba(22, 40, 54, 0.12);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    display: grid;
+    grid-template-rows: auto 1fr;
+    height: 100%;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    padding: 10px 14px;
+    background: #102532;
+    color: #f4f8fb;
+    flex-wrap: wrap;
+  }
+  header h1 { font-size: 16px; margin: 0; font-weight: 650; letter-spacing: 0.02em; }
+  header p { margin: 0; color: #b7c7d2; font-size: 12px; }
+  header .spacer { flex: 1; }
+  header input, header button, header select {
+    font: inherit;
+    font-size: 13px;
+    border-radius: 8px;
+    border: 1px solid #345062;
+    background: #0d1d28;
+    color: #f4f8fb;
+    padding: 6px 10px;
+  }
+  header input { min-width: 220px; }
+  header button { cursor: pointer; background: #1b3c50; }
+  header button:hover { background: #24556f; }
+  #layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    min-height: 0;
+  }
+  aside {
+    border-right: 1px solid #c5d2db;
+    background: #f8fbfc;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  aside h2 {
+    margin: 0;
+    padding: 12px 14px 6px;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+  }
+  #legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 0 14px 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .swatch { display: inline-block; width: 22px; height: 0; border-top-width: 3px; border-top-style: solid; margin-right: 6px; vertical-align: middle; }
+  #rel-list { overflow: auto; padding: 0 8px 12px; }
+  .rel {
+    width: 100%;
+    text-align: left;
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 8px;
+    padding: 8px;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+  }
+  .rel:hover { background: #e8f1f6; }
+  .rel.active { background: #fff4e5; border-color: #f0c48a; }
+  .rel .pair { font-size: 12.5px; font-weight: 650; }
+  .rel .meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .rel .note { font-size: 11.5px; margin-top: 4px; line-height: 1.4; }
+  #viewport {
+    position: relative;
+    overflow: hidden;
+    background:
+      linear-gradient(#d5e0e7 1px, transparent 1px) 0 0 / 32px 32px,
+      linear-gradient(90deg, #d5e0e7 1px, transparent 1px) 0 0 / 32px 32px,
+      #e7eef2;
+    cursor: grab;
+    touch-action: none;
+  }
+  #viewport.panning { cursor: grabbing; }
+  #world { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+  #edges { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
+  #edges path.hit { pointer-events: stroke; cursor: pointer; }
+  .card {
+    position: absolute;
+    width: 268px;
+    background: var(--card);
+    border: 1px solid #b7c6d0;
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    cursor: default;
+  }
+  .card.dim { opacity: 0.28; }
+  .card.selected { border-color: var(--select); box-shadow: 0 0 0 2px #f0b45a, var(--shadow); }
+  .card header {
+    display: block;
+    padding: 8px 10px 7px;
+    cursor: grab;
+    background: var(--header);
+    color: white;
+  }
+  .card header strong { display: block; font-size: 13px; }
+  .card header span { display: block; font-size: 11px; color: #c5d5df; margin-top: 1px; }
+  .card.g0 header { background: #1d4e5f; }
+  .card.g1 header { background: #1e4d3a; }
+  .card.g2 header { background: #3d3a6b; }
+  .card.g3 header { background: #6a3a2a; }
+  .card.g4 header { background: #1f3f73; }
+  .card.g5 header { background: #4a3d16; }
+  .cols { padding: 4px 0 6px; }
+  .col {
+    display: grid;
+    grid-template-columns: 74px 1fr auto;
+    gap: 6px;
+    align-items: center;
+    padding: 2px 8px;
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+  .col .badges { display: flex; gap: 3px; }
+  .badge {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    border-radius: 4px;
+    padding: 1px 4px;
+  }
+  .badge.pk { color: #6d4700; background: #ffe8bf; }
+  .badge.fk { color: #08486a; background: #d7eefb; }
+  .badge.uk { color: #432c78; background: #ece3ff; }
+  .col .type { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+  .col.mark { background: #fff1d6; }
+  .group-label {
+    position: absolute;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #3e5562;
+    text-transform: none;
+  }
+  @media (max-width: 860px) {
+    #layout { grid-template-columns: 1fr; grid-template-rows: 220px 1fr; }
+    aside { border-right: 0; border-bottom: 1px solid #c5d2db; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>業務スキーマ ER 図</h1>
+    <p>public の 32 テーブル。線は子から親へ。ドラッグで移動、ホイールで拡大、背景ドラッグでパン、クリックで関係を強調します。</p>
+  </div>
+  <div class="spacer"></div>
+  <input id="q" type="search" placeholder="テーブル・列を検索" aria-label="検索">
+  <select id="kind" aria-label="関係の種類">
+    <option value="all">すべての関係</option>
+    <option value="declared">定義済み外部キー</option>
+    <option value="inferred">推定（制約なし）</option>
+    <option value="conditional">条件付き</option>
+  </select>
+  <button type="button" id="fit">全体を表示</button>
+  <button type="button" id="reset">配置を戻す</button>
+</header>
+<div id="layout">
+  <aside>
+    <h2>関係 <span id="rel-count"></span></h2>
+    <div id="legend">
+      <span><i class="swatch" style="border-color:#0e7c66"></i>定義済み FK</span>
+      <span><i class="swatch" style="border-color:#1d5fbf"></i>推定</span>
+      <span><i class="swatch" style="border-color:#b86a00;border-top-style:dashed"></i>条件付き</span>
+    </div>
+    <div id="rel-list"></div>
+  </aside>
+  <div id="viewport" tabindex="0" aria-label="ER図キャンバス">
+    <div id="world">
+      <svg id="edges"></svg>
+      <div id="cards"></div>
+    </div>
+  </div>
+</div>
+<script id="model" type="application/json">{"tables": [{"name": "departments", "group": "組織・取引先", "rows": 1000, "note": "", "columns": [{"name": "dept_code", "type": "varchar(12)", "pk": true, "unique": false, "nullable": false}, {"name": "dept_name", "type": "varchar(120)", "pk": false, "unique": false, "nullable": false}]}, {"name": "employee", "group": "組織・取引先", "rows": 2000, "note": "", "columns": [{"name": "employee_no", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "manager_no", "type": "integer", "pk": false, "unique": false, "nullable": true}, {"name": "employee_name", "type": "varchar(120)", "pk": false, "unique": false, "nullable": false}, {"name": "dept_code", "type": "varchar(12)", "pk": false, "unique": false, "nullable": false}]}, {"name": "customers", "group": "組織・取引先", "rows": 5000, "note": "", "columns": [{"name": "customer_id", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "customer_code", "type": "varchar(20)", "pk": false, "unique": true, "nullable": false}, {"name": "customer_name", "type": "varchar(120)", "pk": false, "unique": false, "nullable": false}, {"name": "address", "type": "varchar(200)", "pk": false, "unique": false, "nullable": true}, {"name": "credit_limit", "type": "numeric(12,2)", "pk": false, "unique": false, "nullable": true}, {"name": "active_flag", "type": "boolean", "pk": false, "unique": false, "nullable": false}]}, {"name": "customer_master", "group": "組織・取引先", "rows": 3000, "note": "旧顧客マスタ。他テーブルからの参照はない。", "columns": [{"name": "CustCD", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "CustName", "type": "varchar(120)", "pk": false, "unique": false, "nullable": true}, {"name": "address", "type": "varchar(200)", "pk": false, "unique": false, "nullable": true}, {"name": "phone", "type": "varchar(30)", "pk": false, "unique": false, "nullable": true}, {"name": "legacy_note", "type": "varchar(200)", "pk": false, "unique": false, "nullable": true}]}, {"name": "supplier", "group": "組織・取引先", "rows": 2000, "note": "", "columns": [{"name": "supplier_id", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "supplier_no", "type": "varchar(20)", "pk": false, "unique": true, "nullable": false}, {"name": "supplier_name", "type": "varchar(120)", "pk": false, "unique": false, "nullable": false}, {"name": "phone", "type": "varchar(30)", "pk": false, "unique": false, "nullable": true}, {"name": "active_flag", "type": "boolean", "pk": false, "unique": false, "nullable": false}]}, {"name": "PRODUCTS", "group": "商品・在庫", "rows": 3000, "note": "", "columns": [{"name": "product_id", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "code", "type": "varchar(20)", "pk": false, "unique": true, "nullable": false}, {"name": "product_name", "type": "varchar(120)", "pk": false, "unique": false, "nullable": false}, {"name": "unit", "type": "varchar(12)", "pk": false, "unique": false, "nullable": false}, {"name": "list_price", "type": "numeric(12,2)", "pk": false, "unique": false, "nullable": false}, {"name": "category_code", "type": "varchar(12)", "pk": false, "unique": false, "nullable": false}]}, {"name": "lot_master", "group": "商品・在庫", "rows": 4000, "note": "", "columns": [{"name": "lot_no", "type": "varchar(30)", "pk": true, "unique": false, "nullable": false}, {"name": "product_id", "type": "integer", "pk": false, "unique": false, "nullable": false}, {"name": "expiry_date", "type": "date", "pk": false, "unique": false, "nullable": true}, {"name": "lot_note", "type": "varchar(160)", "pk": false, "unique": false, "nullable": true}]}, {"name": "stock_adj", "group": "商品・在庫", "rows": 3000, "note": "", "columns": [{"name": "adjustment_no", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "product_id", "type": "integer", "pk": false, "unique": false, "nullable": false}, {"name": "qty_diff", "type": "numeric(12,2)", "pk": false, "unique": false, "nullable": false}, {"name": "reason", "type": "varchar(120)", "pk": false, "unique": false, "nullable": true}, {"name": "adjustment_date", "type": "date", "pk": false, "unique": false, "nullable": false}]}, {"name": "supplier_price", "group": "商品・在庫", "rows": 4000, "note": "", "columns": [{"name": "supplier_no", "type": "varchar(20)", "pk": true, "unique": false, "nullable": false}, {"name": "product_id", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "price", "type": "numeric(12,2)", "pk": false, "unique": false, "nullable": false}, {"name": "valid_from", "type": "date", "pk": false, "unique": false, "nullable": false}]}, {"name": "warehouse_mst", "group": "商品・在庫", "rows": 1200, "note": "", "columns": [{"name": "warehouse_id", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "warehouse_no", "type": "varchar(20)", "pk": false, "unique": true, "nullable": false}, {"name": "warehouse_name", "type": "varchar(120)", "pk": false, "unique": false, "nullable": false}, {"name": "location", "type": "varchar(120)", "pk": false, "unique": false, "nullable": true}]}, {"name": "stock_balance", "group": "商品・在庫", "rows": 5000, "note": "", "columns": [{"name": "warehouse_no", "type": "varchar(20)", "pk": true, "unique": false, "nullable": false}, {"name": "product_id", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "qty_on_hand", "type": "numeric(14,2)", "pk": false, "unique": false, "nullable": false}]}, {"name": "stock_txn", "group": "商品・在庫", "rows": 10000, "note": "", "columns": [{"name": "movement_no", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "warehouse_no", "type": "varchar(20)", "pk": false, "unique": false, "nullable": false}, {"name": "product_id", "type": "integer", "pk": false, "unique": false, "nullable": false}, {"name": "movement_type", "type": "varchar(12)", "pk": false, "unique": false, "nullable": false}, {"name": "qty", "type": "numeric(12,2)", "pk": false, "unique": false, "nullable": false}, {"name": "movement_date", "type": "date", "pk": false, "unique": false, "nullable": false}]}, {"name": "order_status", "group": "見積・受注", "rows": 1000, "note": "受注・請求・発注で共用している状態コード。", "columns": [{"name": "status", "type": "varchar(12)", "pk": true, "unique": false, "nullable": false}, {"name": "label", "type": "varchar(80)", "pk": false, "unique": false, "nullable": false}]}, {"name": "QuotationHeader", "group": "見積・受注", "rows": 5000, "note": "", "columns": [{"name": "quotation_no", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "cust_no", "type": "integer", "pk": false, "unique": false, "nullable": false}, {"name": "quotation_date", "type": "date", "pk": false, "unique": false, "nullable": false}]}, {"name": "quote_line", "group": "見積・受注", "rows": 8000, "note": "", "columns": [{"name": "quotation_no", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "line_no", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "product_id", "type": "integer", "pk": false, "unique": false, "nullable": false}, {"name": "qty", "type": "numeric(12,2)", "pk": false, "unique": false, "nullable": false}, {"name": "quoted_price", "type": "numeric(12,2)", "pk": false, "unique": false, "nullable": false}]}, {"name": "order_hdr", "group": "見積・受注", "rows": 8000, "note": "", "columns": [{"name": "order_no", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "CustCD", "type": "varchar(20)", "pk": false, "unique": false, "nullable": false}, {"name": "code", "type": "varchar(30)", "pk": false, "unique": true, "nullable": false}, {"name": "order_date", "type": "date", "pk": false, "unique": false, "nullable": false}, {"name": "employee_no", "type": "integer", "pk": false, "unique": false, "nullable": false}, {"name": "current_state", "type": "varchar(12)", "pk": false, "unique": false, "nullable": false}]}, {"name": "order_lines", "group": "見積・受注", "rows": 12000, "note": "", "columns": [{"name": "order_no", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "line_no", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "product_no", "type": "integer", "pk": false, "unique": false, "nullable": false}, {"name": "qty", "type": "numeric(12,2)", "pk": false, "unique": false, "nullable": false}, {"name": "unit_price", "type": "numeric(12,2)", "pk": false, "unique": false, "nullable": false}, {"name": "warehouse_no", "type": "integer", "pk": false, "unique": false, "nullable": false}]}, {"name": "ord_status_hist", "group": "見積・受注", "rows": 9000, "note": "", "columns": [{"name": "status_seq", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "order_no", "type": "integer", "pk": false, "unique": false, "nullable": false}, {"name": "status", "type": "varchar(12)", "pk": false, "unique": false, "nullable": false}, {"name": "changed_at", "type": "timestamptz", "pk": false, "unique": false, "nullable": false}]}, {"name": "delivery_route", "group": "出荷", "rows": 1200, "note": "", "columns": [{"name": "route_code", "type": "varchar(20)", "pk": true, "unique": false, "nullable": false}, {"name": "route_name", "type": "varchar(120)", "pk": false, "unique": false, "nullable": false}, {"name": "region_name", "type": "varchar(120)", "pk": false, "unique": false, "nullable": true}]}, {"name": "shipment", "group": "出荷", "rows": 6000, "note": "", "columns": [{"name": "shipment_no", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "order_no", "type": "integer", "pk": false, "unique": false, "nullable": false}, {"name": "cust_no", "type": "integer", "pk": false, "unique": false, "nullable": false}, {"name": "ship_date", "type": "date", "pk": false, "unique": false, "nullable": false}, {"name": "delivery_code", "type": "varchar(20)", "pk": false, "unique": false, "nullable": false}]}, {"name": "ship_detail", "group": "出荷", "rows": 9000, "note": "", "columns": [{"name": "shipment_no", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "line_no", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "order_no", "type": "integer", "pk": false, "unique": false, "nullable": false}, {"name": "order_line_no", "type": "integer", "pk": false, "unique": false, "nullable": false}, {"name": "shipped_qty", "type": "numeric(12,2)", "pk": false, "unique": false, "nullable": false}]}, {"name": "shipment_notes", "group": "出荷", "rows": 4000, "note": "", "columns": [{"name": "note_id", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "shipment_no", "type": "integer", "pk": false, "unique": false, "nullable": false}, {"name": "note_type", "type": "varchar(20)", "pk": false, "unique": false, "nullable": false}, {"name": "note_text", "type": "varchar(240)", "pk": false, "unique": false, "nullable": true}]}, {"name": "invoice", "group": "請求・入金", "rows": 5000, "note": "", "columns": [{"name": "invoice_no", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "customer_id", "type": "integer", "pk": false, "unique": false, "nullable": false}, {"name": "invoice_date", "type": "date", "pk": false, "unique": false, "nullable": false}, {"name": "due_date", "type": "date", "pk": false, "unique": false, "nullable": false}, {"name": "total_amount", "type": "numeric(14,2)", "pk": false, "unique": false, "nullable": false}, {"name": "status", "type": "varchar(12)", "pk": false, "unique": false, "nullable": false}]}, {"name": "invoice_lines", "group": "請求・入金", "rows": 9000, "note": "", "columns": [{"name": "invoice_no", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "line_no", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "shipment_no", "type": "integer", "pk": false, "unique": false, "nullable": false}, {"name": "shipment_line_no", "type": "integer", "pk": false, "unique": false, "nullable": false}, {"name": "amount", "type": "numeric(14,2)", "pk": false, "unique": false, "nullable": false}]}, {"name": "payment", "group": "請求・入金", "rows": 4000, "note": "", "columns": [{"name": "payment_no", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "payment_date", "type": "date", "pk": false, "unique": false, "nullable": false}, {"name": "amount", "type": "numeric(14,2)", "pk": false, "unique": false, "nullable": false}, {"name": "method", "type": "varchar(20)", "pk": false, "unique": false, "nullable": false}]}, {"name": "payment_alloc", "group": "請求・入金", "rows": 6000, "note": "", "columns": [{"name": "allocation_id", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "payment_no", "type": "integer", "pk": false, "unique": false, "nullable": false}, {"name": "invoice_no", "type": "integer", "pk": false, "unique": false, "nullable": true}, {"name": "counterparty_type", "type": "varchar(1)", "pk": false, "unique": false, "nullable": false}, {"name": "counterparty_no", "type": "integer", "pk": false, "unique": false, "nullable": false}, {"name": "amount", "type": "numeric(14,2)", "pk": false, "unique": false, "nullable": false}]}, {"name": "credit_note", "group": "請求・入金", "rows": 3000, "note": "", "columns": [{"name": "credit_note_no", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "CustCD", "type": "varchar(20)", "pk": false, "unique": false, "nullable": false}, {"name": "credit_date", "type": "date", "pk": false, "unique": false, "nullable": false}, {"name": "amount", "type": "numeric(14,2)", "pk": false, "unique": false, "nullable": false}, {"name": "reason", "type": "varchar(120)", "pk": false, "unique": false, "nullable": true}]}, {"name": "inv_seq", "group": "請求・入金", "rows": 1000, "note": "採番テーブル。他テーブルからの参照はない。", "columns": [{"name": "sequence_year", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "sequence_month", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "series_key", "type": "varchar(20)", "pk": true, "unique": false, "nullable": false}, {"name": "next_no", "type": "integer", "pk": false, "unique": false, "nullable": false}]}, {"name": "purchase_order", "group": "購買", "rows": 5000, "note": "", "columns": [{"name": "purchase_no", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "supplier_no", "type": "integer", "pk": false, "unique": false, "nullable": false}, {"name": "order_date", "type": "date", "pk": false, "unique": false, "nullable": false}, {"name": "po_state", "type": "varchar(12)", "pk": false, "unique": false, "nullable": false}]}, {"name": "po_detail", "group": "購買", "rows": 9000, "note": "", "columns": [{"name": "purchase_no", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "line_no", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "product_no", "type": "integer", "pk": false, "unique": false, "nullable": false}, {"name": "qty", "type": "numeric(12,2)", "pk": false, "unique": false, "nullable": false}, {"name": "unit_price", "type": "numeric(12,2)", "pk": false, "unique": false, "nullable": false}]}, {"name": "receipt", "group": "購買", "rows": 4000, "note": "", "columns": [{"name": "receipt_no", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "purchase_no", "type": "integer", "pk": false, "unique": false, "nullable": false}, {"name": "receipt_date", "type": "date", "pk": false, "unique": false, "nullable": false}]}, {"name": "receipt_line", "group": "購買", "rows": 6000, "note": "", "columns": [{"name": "receipt_no", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "line_no", "type": "integer", "pk": true, "unique": false, "nullable": false}, {"name": "product_no", "type": "integer", "pk": false, "unique": false, "nullable": false}, {"name": "qty", "type": "numeric(12,2)", "pk": false, "unique": false, "nullable": false}]}], "relations": [{"child_table": "credit_note", "child_columns": ["CustCD"], "parent_table": "customers", "parent_columns": ["customer_code"], "multiplicity": "one_to_one", "condition": null, "declared": false, "note": "列名は CustCD だが customers.customer_code を指す。貸方票 1 件につき顧客は 1 件。"}, {"child_table": "employee", "child_columns": ["dept_code"], "parent_table": "departments", "parent_columns": ["dept_code"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "部署コードは departments.dept_code と一致する。"}, {"child_table": "employee", "child_columns": ["manager_no"], "parent_table": "employee", "parent_columns": ["employee_no"], "multiplicity": "one_to_one", "condition": null, "declared": false, "note": "上司番号。未設定の行があり、設定されている値は重複しない。"}, {"child_table": "invoice", "child_columns": ["customer_id"], "parent_table": "customers", "parent_columns": ["customer_id"], "multiplicity": "one_to_one", "condition": null, "declared": false, "note": "請求先。顧客 1 件につき請求は 1 件。"}, {"child_table": "invoice", "child_columns": ["status"], "parent_table": "order_status", "parent_columns": ["status"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "請求状態も order_status.status を使っている。"}, {"child_table": "invoice_lines", "child_columns": ["invoice_no"], "parent_table": "invoice", "parent_columns": ["invoice_no"], "multiplicity": "many_to_one", "condition": null, "declared": true, "note": "データベース上の外部キー invoice_lines_invoice_no_fkey。"}, {"child_table": "invoice_lines", "child_columns": ["shipment_no", "shipment_line_no"], "parent_table": "ship_detail", "parent_columns": ["shipment_no", "line_no"], "multiplicity": "one_to_one", "condition": null, "declared": false, "note": "請求明細は出荷明細 1 行に対応する。"}, {"child_table": "lot_master", "child_columns": ["product_id"], "parent_table": "PRODUCTS", "parent_columns": ["product_id"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "ロットの商品。"}, {"child_table": "ord_status_hist", "child_columns": ["order_no"], "parent_table": "order_hdr", "parent_columns": ["order_no"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "状態履歴の受注。"}, {"child_table": "ord_status_hist", "child_columns": ["status"], "parent_table": "order_status", "parent_columns": ["status"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "変更後の状態コード。"}, {"child_table": "order_hdr", "child_columns": ["CustCD"], "parent_table": "customers", "parent_columns": ["customer_code"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "列名は CustCD だが、整数の customer_master.CustCD ではなく customers.customer_code（C000001 形式）を指す。"}, {"child_table": "order_hdr", "child_columns": ["current_state"], "parent_table": "order_status", "parent_columns": ["status"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "現在の受注状態。"}, {"child_table": "order_hdr", "child_columns": ["employee_no"], "parent_table": "employee", "parent_columns": ["employee_no"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "受注担当者。"}, {"child_table": "order_lines", "child_columns": ["order_no"], "parent_table": "order_hdr", "parent_columns": ["order_no"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "受注明細のヘッダ。"}, {"child_table": "order_lines", "child_columns": ["product_no"], "parent_table": "PRODUCTS", "parent_columns": ["product_id"], "multiplicity": "many_to_one", "condition": "product_no < 900000", "declared": false, "note": "900000 未満は PRODUCTS.product_id。900000 台の 123 行は商品主キーと一致しない。"}, {"child_table": "order_lines", "child_columns": ["warehouse_no"], "parent_table": "warehouse_mst", "parent_columns": ["warehouse_no"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "整数列だが warehouse_id ではなく、varchar の倉庫番号 warehouse_no と一致する。"}, {"child_table": "payment_alloc", "child_columns": ["counterparty_no"], "parent_table": "customers", "parent_columns": ["customer_id"], "multiplicity": "many_to_one", "condition": "counterparty_type = 'C'", "declared": false, "note": "相手先区分 C のとき customers.customer_id。"}, {"child_table": "payment_alloc", "child_columns": ["counterparty_no"], "parent_table": "supplier", "parent_columns": ["supplier_id"], "multiplicity": "many_to_one", "condition": "counterparty_type = 'S'", "declared": false, "note": "相手先区分 S のとき supplier.supplier_id。supplier_no とは一致しない行がある。"}, {"child_table": "payment_alloc", "child_columns": ["invoice_no"], "parent_table": "invoice", "parent_columns": ["invoice_no"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "消込先の請求。未設定の行がある。"}, {"child_table": "payment_alloc", "child_columns": ["payment_no"], "parent_table": "payment", "parent_columns": ["payment_no"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "入金消込の入金。"}, {"child_table": "po_detail", "child_columns": ["product_no"], "parent_table": "PRODUCTS", "parent_columns": ["product_id"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "発注明細の商品。"}, {"child_table": "po_detail", "child_columns": ["purchase_no"], "parent_table": "purchase_order", "parent_columns": ["purchase_no"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "発注明細のヘッダ。"}, {"child_table": "purchase_order", "child_columns": ["po_state"], "parent_table": "order_status", "parent_columns": ["status"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "発注状態も order_status.status を使っている。"}, {"child_table": "purchase_order", "child_columns": ["supplier_no"], "parent_table": "supplier", "parent_columns": ["supplier_no"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "整数列だが supplier_id ではなく、varchar の supplier_no と一致する。"}, {"child_table": "QuotationHeader", "child_columns": ["cust_no"], "parent_table": "customers", "parent_columns": ["customer_id"], "multiplicity": "one_to_one", "condition": null, "declared": false, "note": "見積の顧客。customer_id と 1 対 1 で、customer_master.CustCD には合わない行がある。"}, {"child_table": "quote_line", "child_columns": ["product_id"], "parent_table": "PRODUCTS", "parent_columns": ["product_id"], "multiplicity": "many_to_one", "condition": null, "declared": true, "note": "データベース上の外部キー quote_line_product_id_fkey。"}, {"child_table": "quote_line", "child_columns": ["quotation_no"], "parent_table": "QuotationHeader", "parent_columns": ["quotation_no"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "見積明細のヘッダ。外部キー制約は未定義。"}, {"child_table": "receipt", "child_columns": ["purchase_no"], "parent_table": "purchase_order", "parent_columns": ["purchase_no"], "multiplicity": "one_to_one", "condition": null, "declared": false, "note": "入荷の発注。1 発注につき入荷は最大 1 件。"}, {"child_table": "receipt_line", "child_columns": ["product_no"], "parent_table": "PRODUCTS", "parent_columns": ["product_id"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "入荷明細の商品。"}, {"child_table": "receipt_line", "child_columns": ["receipt_no"], "parent_table": "receipt", "parent_columns": ["receipt_no"], "multiplicity": "many_to_one", "condition": null, "declared": true, "note": "データベース上の外部キー receipt_line_receipt_no_fkey。"}, {"child_table": "ship_detail", "child_columns": ["order_no", "order_line_no"], "parent_table": "order_lines", "parent_columns": ["order_no", "line_no"], "multiplicity": "one_to_one", "condition": null, "declared": false, "note": "出荷明細は受注明細 1 行に対応する。"}, {"child_table": "ship_detail", "child_columns": ["shipment_no"], "parent_table": "shipment", "parent_columns": ["shipment_no"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "出荷明細のヘッダ。"}, {"child_table": "shipment", "child_columns": ["cust_no"], "parent_table": "customers", "parent_columns": ["customer_id"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "出荷先顧客。customer_id を指し、customer_master には合わない行がある。"}, {"child_table": "shipment", "child_columns": ["delivery_code"], "parent_table": "delivery_route", "parent_columns": ["route_code"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "配送ルート。"}, {"child_table": "shipment", "child_columns": ["order_no"], "parent_table": "order_hdr", "parent_columns": ["order_no"], "multiplicity": "one_to_one", "condition": null, "declared": false, "note": "出荷の受注。1 受注につき出荷は最大 1 件。"}, {"child_table": "shipment_notes", "child_columns": ["shipment_no"], "parent_table": "shipment", "parent_columns": ["shipment_no"], "multiplicity": "one_to_one", "condition": null, "declared": false, "note": "出荷 1 件につきノートは最大 1 件。"}, {"child_table": "stock_adj", "child_columns": ["product_id"], "parent_table": "PRODUCTS", "parent_columns": ["product_id"], "multiplicity": "one_to_one", "condition": null, "declared": false, "note": "在庫調整は商品 1 件につき 1 件。"}, {"child_table": "stock_balance", "child_columns": ["product_id"], "parent_table": "PRODUCTS", "parent_columns": ["product_id"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "在庫残高の商品。"}, {"child_table": "stock_balance", "child_columns": ["warehouse_no"], "parent_table": "warehouse_mst", "parent_columns": ["warehouse_no"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "在庫残高の倉庫番号。warehouse_id ではない。"}, {"child_table": "stock_txn", "child_columns": ["product_id"], "parent_table": "PRODUCTS", "parent_columns": ["product_id"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "在庫移動の商品。"}, {"child_table": "stock_txn", "child_columns": ["warehouse_no"], "parent_table": "warehouse_mst", "parent_columns": ["warehouse_no"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "在庫移動の倉庫番号。"}, {"child_table": "supplier_price", "child_columns": ["product_id"], "parent_table": "PRODUCTS", "parent_columns": ["product_id"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "仕入先単価の商品。"}, {"child_table": "supplier_price", "child_columns": ["supplier_no"], "parent_table": "supplier", "parent_columns": ["supplier_no"], "multiplicity": "many_to_one", "condition": null, "declared": false, "note": "仕入先単価の仕入先番号。supplier_id ではない。"}]}</script>
+<script>
+const model = JSON.parse(document.getElementById("model").textContent);
+const GROUPS = [...new Set(model.tables.map(t => t.group))];
+const CARD_W = 268;
+const COL_H = 22;
+const HEADER_H = 46;
+
+const positions = new Map();
+function layoutInitial() {
+  const grouped = GROUPS.map(g => model.tables.filter(t => t.group === g));
+  grouped.forEach((tables, gi) => {
+    let y = 56;
+    const x = 36 + gi * (CARD_W + 92);
+    tables.forEach(t => {
+      const h = HEADER_H + t.columns.length * COL_H + 8;
+      positions.set(t.name, { x, y, h });
+      y += h + 36;
+    });
+  });
+}
+layoutInitial();
+const initialPos = new Map([...positions].map(([k, v]) => [k, { ...v }]));
+
+const fkCols = new Map();
+for (const r of model.relations) {
+  for (const c of r.child_columns) {
+    const key = r.child_table + "." + c;
+    if (!fkCols.has(key)) fkCols.set(key, []);
+    fkCols.get(key).push(r);
+  }
+}
+
+const cardsEl = document.getElementById("cards");
+const edgesEl = document.getElementById("edges");
+const world = document.getElementById("world");
+const viewport = document.getElementById("viewport");
+const relList = document.getElementById("rel-list");
+
+function cardHeight(t) { return HEADER_H + t.columns.length * COL_H + 8; }
+
+function renderCards() {
+  cardsEl.innerHTML = "";
+  GROUPS.forEach((g, gi) => {
+    const any = model.tables.find(t => t.group === g);
+    const p = positions.get(any.name);
+    const label = document.createElement("div");
+    label.className = "group-label";
+    label.textContent = g;
+    label.style.left = p.x + "px";
+    label.style.top = "16px";
+    cardsEl.appendChild(label);
+  });
+  for (const t of model.tables) {
+    const p = positions.get(t.name);
+    const gi = GROUPS.indexOf(t.group);
+    const el = document.createElement("article");
+    el.className = "card g" + gi;
+    el.dataset.table = t.name;
+    el.style.left = p.x + "px";
+    el.style.top = p.y + "px";
+    el.style.height = cardHeight(t) + "px";
+    const head = document.createElement("header");
+    head.innerHTML = "<strong></strong><span></span>";
+    head.querySelector("strong").textContent = t.name;
+    const bits = [t.rows.toLocaleString("ja-JP") + " 行", t.note].filter(Boolean);
+    head.querySelector("span").textContent = bits.join(" · ");
+    el.appendChild(head);
+    const cols = document.createElement("div");
+    cols.className = "cols";
+    t.columns.forEach((c, i) => {
+      const row = document.createElement("div");
+      row.className = "col";
+      row.dataset.col = c.name;
+      row.dataset.index = String(i);
+      const badges = document.createElement("div");
+      badges.className = "badges";
+      if (c.pk) badges.appendChild(badge("PK", "pk"));
+      if (fkCols.has(t.name + "." + c.name)) badges.appendChild(badge("FK", "fk"));
+      if (c.unique) badges.appendChild(badge("UK", "uk"));
+      const name = document.createElement("div");
+      name.textContent = c.name + (c.nullable ? "?" : "");
+      const type = document.createElement("div");
+      type.className = "type";
+      type.textContent = c.type;
+      row.append(badges, name, type);
+      cols.appendChild(row);
+    });
+    el.appendChild(cols);
+    cardsEl.appendChild(el);
+    head.addEventListener("pointerdown", ev => startDrag(ev, t.name));
+    el.addEventListener("click", ev => {
+      if (ev.target.closest("header") && moved) return;
+      selectTable(t.name);
+    });
+  }
+}
+
+function badge(text, cls) {
+  const s = document.createElement("span");
+  s.className = "badge " + cls;
+  s.textContent = text;
+  return s;
+}
+
+let cam = { x: 24, y: 16, k: 0.72 };
+function applyCam() {
+  world.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})`;
+}
+
+function worldSize() {
+  let maxX = 0, maxY = 0;
+  for (const t of model.tables) {
+    const p = positions.get(t.name);
+    maxX = Math.max(maxX, p.x + CARD_W + 80);
+    maxY = Math.max(maxY, p.y + cardHeight(t) + 80);
+  }
+  return { w: maxX, h: maxY };
+}
+
+function anchor(table, columns, towardX) {
+  const t = model.tables.find(x => x.name === table);
+  const p = positions.get(table);
+  const indexes = columns.map(name => t.columns.findIndex(c => c.name === name));
+  const mid = indexes.reduce((s, i) => s + i, 0) / indexes.length;
+  const y = p.y + HEADER_H + mid * COL_H + COL_H / 2;
+  const center = p.x + CARD_W / 2;
+  const left = towardX < center;
+  return { x: left ? p.x : p.x + CARD_W, y, side: left ? -1 : 1 };
+}
+
+function relationColor(r) {
+  if (r.condition) return "#b86a00";
+  if (r.declared) return "#0e7c66";
+  return "#1d5fbf";
+}
+
+function multiplicityLabel(m) {
+  return { many_to_one: "N : 1", one_to_one: "1 : 1", one_to_many: "1 : N", many_to_many: "N : N" }[m];
+}
+
+let selected = null;
+
+function visibleRelations() {
+  const kind = document.getElementById("kind").value;
+  return model.relations.filter(r => {
+    if (kind === "declared") return r.declared;
+    if (kind === "inferred") return !r.declared && !r.condition;
+    if (kind === "conditional") return !!r.condition;
+    return true;
+  });
+}
+
+function renderEdges() {
+  const size = worldSize();
+  edgesEl.setAttribute("width", size.w);
+  edgesEl.setAttribute("height", size.h);
+  edgesEl.innerHTML = "";
+  const rels = visibleRelations();
+  rels.forEach((r, i) => {
+    const childPos = positions.get(r.child_table);
+    const parentPos = positions.get(r.parent_table);
+    const childCenter = childPos.x + CARD_W / 2;
+    const parentCenter = parentPos.x + CARD_W / 2;
+    let a, b, path;
+    if (r.child_table === r.parent_table) {
+      const t = model.tables.find(x => x.name === r.child_table);
+      const p = childPos;
+      const i1 = t.columns.findIndex(c => c.name === r.child_columns[0]);
+      const i2 = t.columns.findIndex(c => c.name === r.parent_columns[0]);
+      const y1 = p.y + HEADER_H + i1 * COL_H + COL_H / 2;
+      const y2 = p.y + HEADER_H + i2 * COL_H + COL_H / 2;
+      const x = p.x;
+      path = `M ${x} ${y1} C ${x - 70} ${y1}, ${x - 70} ${y2}, ${x} ${y2}`;
+      a = { x, y: y1, side: -1 };
+      b = { x, y: y2, side: -1 };
+    } else {
+      const childIsLeft = childCenter <= parentCenter;
+      a = anchor(r.child_table, r.child_columns, childIsLeft ? parentCenter + 1 : parentCenter - 1);
+      b = anchor(r.parent_table, r.parent_columns, childIsLeft ? childCenter - 1 : childCenter + 1);
+      const dx = Math.max(48, Math.abs(b.x - a.x) * 0.45);
+      path = `M ${a.x} ${a.y} C ${a.x + a.side * dx} ${a.y}, ${b.x + b.side * dx} ${b.y}, ${b.x} ${b.y}`;
+    }
+    const color = relationColor(r);
+    const active = selected && (selected === r || selected === r.child_table || selected === r.parent_table);
+    const q = document.getElementById("q").value.trim().toLowerCase();
+    const searchHit = !q || tableBlob(r.child_table).includes(q) || tableBlob(r.parent_table).includes(q);
+    const dim = (selected && !active) || !searchHit;
+    const wide = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    wide.setAttribute("d", path);
+    wide.setAttribute("class", "hit");
+    wide.setAttribute("fill", "none");
+    wide.setAttribute("stroke", "transparent");
+    wide.setAttribute("stroke-width", "14");
+    wide.addEventListener("click", ev => {
+      ev.stopPropagation();
+      selectRelation(r);
+    });
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    line.setAttribute("d", path);
+    line.setAttribute("fill", "none");
+    line.setAttribute("stroke", color);
+    line.setAttribute("stroke-width", active ? "2.6" : "1.6");
+    line.setAttribute("opacity", dim ? "0.08" : "0.92");
+    if (r.condition) line.setAttribute("stroke-dasharray", "7 5");
+    const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+    title.textContent = `${r.child_table}.${r.child_columns.join(", ")} → ${r.parent_table}.${r.parent_columns.join(", ")} (${multiplicityLabel(r.multiplicity)})`;
+    line.appendChild(title);
+    edgesEl.appendChild(line);
+    edgesEl.appendChild(wide);
+    const manyChild = r.multiplicity === "many_to_one" || r.multiplicity === "many_to_many";
+    const manyParent = r.multiplicity === "one_to_many" || r.multiplicity === "many_to_many";
+    drawMarker(a, color, manyChild, dim, false);
+    drawMarker(b, color, manyParent, dim, nullableParent(r));
+    if (active) {
+      const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      const mx = (a.x + b.x) / 2;
+      const my = (a.y + b.y) / 2 - 6;
+      label.setAttribute("x", mx);
+      label.setAttribute("y", my);
+      label.setAttribute("text-anchor", "middle");
+      label.setAttribute("font-size", "11");
+      label.setAttribute("fill", color);
+      label.textContent = multiplicityLabel(r.multiplicity) + (r.condition ? "  " + r.condition : "");
+      edgesEl.appendChild(label);
+    }
+  });
+}
+
+function tableBlob(name) {
+  const t = model.tables.find(x => x.name === name);
+  return (name + " " + t.columns.map(c => c.name).join(" ") + " " + t.group).toLowerCase();
+}
+
+function nullableParent(r) {
+  const t = model.tables.find(x => x.name === r.child_table);
+  return r.child_columns.some(name => t.columns.find(c => c.name === name).nullable);
+}
+
+function drawMarker(pt, color, many, dim, optional) {
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  g.setAttribute("stroke", color);
+  g.setAttribute("fill", "none");
+  g.setAttribute("stroke-width", "1.6");
+  g.setAttribute("opacity", dim ? "0.08" : "0.95");
+  const dir = pt.side;
+  if (many) {
+    const spread = 7;
+    for (const dy of [-spread, 0, spread]) {
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      p.setAttribute("x1", pt.x);
+      p.setAttribute("y1", pt.y);
+      p.setAttribute("x2", pt.x + dir * 12);
+      p.setAttribute("y2", pt.y + dy);
+      g.appendChild(p);
+    }
+  } else {
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    p.setAttribute("x1", pt.x + dir * 8);
+    p.setAttribute("y1", pt.y - 7);
+    p.setAttribute("x2", pt.x + dir * 8);
+    p.setAttribute("y2", pt.y + 7);
+    g.appendChild(p);
+    if (optional) {
+      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("cx", pt.x + dir * 14);
+      c.setAttribute("cy", pt.y);
+      c.setAttribute("r", "3.5");
+      g.appendChild(c);
+    }
+  }
+  edgesEl.appendChild(g);
+}
+
+function renderList() {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const rels = visibleRelations().filter(r => {
+    if (!q) return true;
+    const blob = [r.child_table, r.parent_table, ...r.child_columns, ...r.parent_columns, r.condition || "", r.note].join(" ").toLowerCase();
+    return blob.includes(q);
+  });
+  document.getElementById("rel-count").textContent = rels.length + " 件";
+  relList.innerHTML = "";
+  for (const r of rels) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "rel" + (selected === r ? " active" : "");
+    const pair = document.createElement("div");
+    pair.className = "pair";
+    pair.textContent = `${r.child_table}.${r.child_columns.join("+")} → ${r.parent_table}.${r.parent_columns.join("+")}`;
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const kind = r.declared ? "定義済み FK" : (r.condition ? "条件付き" : "推定");
+    meta.textContent = `${multiplicityLabel(r.multiplicity)} · ${kind}` + (r.condition ? ` · ${r.condition}` : "");
+    const note = document.createElement("div");
+    note.className = "note";
+    note.textContent = r.note;
+    btn.append(pair, meta, note);
+    btn.addEventListener("click", () => selectRelation(r));
+    relList.appendChild(btn);
+  }
+}
+
+function selectRelation(r) {
+  selected = r;
+  applySelection();
+  focusTables([r.child_table, r.parent_table]);
+}
+
+function selectTable(name) {
+  selected = selected === name ? null : name;
+  applySelection();
+}
+
+function applySelection() {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  document.querySelectorAll(".card").forEach(card => {
+    const name = card.dataset.table;
+    const t = model.tables.find(x => x.name === name);
+    const matchQ = !q || tableBlob(name).includes(q);
+    let hot = true;
+    if (selected && typeof selected === "string") hot = name === selected || model.relations.some(r => (r.child_table === selected && r.parent_table === name) || (r.parent_table === selected && r.child_table === name));
+    if (selected && typeof selected === "object") hot = name === selected.child_table || name === selected.parent_table;
+    card.classList.toggle("dim", q ? !matchQ : Boolean(selected && !hot));
+    card.classList.toggle("selected", selected === name || (selected && selected.child_table === name) || (selected && selected.parent_table === name));
+    card.querySelectorAll(".col").forEach(col => {
+      col.classList.remove("mark");
+      if (selected && typeof selected === "object") {
+        if (name === selected.child_table && selected.child_columns.includes(col.dataset.col)) col.classList.add("mark");
+        if (name === selected.parent_table && selected.parent_columns.includes(col.dataset.col)) col.classList.add("mark");
+      }
+    });
+  });
+  renderEdges();
+  renderList();
+}
+
+function focusTables(names) {
+  const pts = names.map(n => positions.get(n));
+  const minX = Math.min(...pts.map(p => p.x));
+  const minY = Math.min(...pts.map(p => p.y));
+  const maxX = Math.max(...pts.map(p => p.x + CARD_W));
+  const maxY = Math.max(...pts.map(p => p.y + 220));
+  const rect = viewport.getBoundingClientRect();
+  const k = Math.min(1.15, Math.max(0.45, Math.min((rect.width - 80) / (maxX - minX + 80), (rect.height - 80) / (maxY - minY + 80))));
+  cam.k = k;
+  cam.x = (rect.width - (maxX + minX) * k) / 2;
+  cam.y = (rect.height - (maxY + minY) * k) / 2;
+  applyCam();
+}
+
+function fit() {
+  const size = worldSize();
+  const rect = viewport.getBoundingClientRect();
+  const k = Math.min(1, Math.max(0.28, Math.min((rect.width - 40) / size.w, (rect.height - 40) / size.h)));
+  cam.k = k;
+  cam.x = (rect.width - size.w * k) / 2;
+  cam.y = 12;
+  applyCam();
+}
+
+let drag = null;
+let moved = false;
+function clientToWorld(ev) {
+  const rect = viewport.getBoundingClientRect();
+  return {
+    x: (ev.clientX - rect.left - cam.x) / cam.k,
+    y: (ev.clientY - rect.top - cam.y) / cam.k,
+  };
+}
+
+function startDrag(ev, name) {
+  ev.preventDefault();
+  ev.stopPropagation();
+  const p = positions.get(name);
+  const w = clientToWorld(ev);
+  drag = { name, dx: w.x - p.x, dy: w.y - p.y };
+  moved = false;
+  ev.currentTarget.setPointerCapture(ev.pointerId);
+  ev.currentTarget.addEventListener("pointermove", onDrag);
+  ev.currentTarget.addEventListener("pointerup", endDrag);
+}
+
+function onDrag(ev) {
+  if (!drag) return;
+  const w = clientToWorld(ev);
+  if (Math.abs(w.x - (positions.get(drag.name).x + drag.dx)) > 2) moved = true;
+  const p = positions.get(drag.name);
+  p.x = w.x - drag.dx;
+  p.y = w.y - drag.dy;
+  const card = document.querySelector(`.card[data-table="${CSS.escape(drag.name)}"]`);
+  card.style.left = p.x + "px";
+  card.style.top = p.y + "px";
+  renderEdges();
+}
+
+function endDrag(ev) {
+  ev.currentTarget.removeEventListener("pointermove", onDrag);
+  ev.currentTarget.removeEventListener("pointerup", endDrag);
+  drag = null;
+}
+
+let pan = null;
+viewport.addEventListener("pointerdown", ev => {
+  if (ev.target.closest(".card") || ev.target.closest("path")) return;
+  pan = { x: ev.clientX - cam.x, y: ev.clientY - cam.y };
+  viewport.classList.add("panning");
+  selected = null;
+  applySelection();
+});
+window.addEventListener("pointermove", ev => {
+  if (!pan) return;
+  cam.x = ev.clientX - pan.x;
+  cam.y = ev.clientY - pan.y;
+  applyCam();
+});
+window.addEventListener("pointerup", () => {
+  pan = null;
+  viewport.classList.remove("panning");
+});
+viewport.addEventListener("wheel", ev => {
+  ev.preventDefault();
+  const rect = viewport.getBoundingClientRect();
+  const mx = ev.clientX - rect.left;
+  const my = ev.clientY - rect.top;
+  const next = Math.min(2.2, Math.max(0.25, cam.k * (ev.deltaY < 0 ? 1.08 : 0.92)));
+  const wx = (mx - cam.x) / cam.k;
+  const wy = (my - cam.y) / cam.k;
+  cam.k = next;
+  cam.x = mx - wx * next;
+  cam.y = my - wy * next;
+  applyCam();
+}, { passive: false });
+
+document.getElementById("fit").addEventListener("click", fit);
+document.getElementById("reset").addEventListener("click", () => {
+  for (const [k, v] of initialPos) positions.set(k, { ...v });
+  selected = null;
+  renderCards();
+  applySelection();
+  fit();
+});
+document.getElementById("q").addEventListener("input", applySelection);
+document.getElementById("kind").addEventListener("change", () => { selected = null; applySelection(); });
+
+renderCards();
+applySelection();
+requestAnimationFrame(fit);
+</script>
+</body>
+</html>

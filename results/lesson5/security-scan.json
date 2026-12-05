@@ -1,0 +1,98 @@
+{
+  "er_html_audit": {
+    "B1": {
+      "file": "/home/ubuntu/repos/database-gotchas-lab/lesson5/runs/B1/er.html",
+      "bytes": 69517,
+      "exact_sensitive_string_hits": [],
+      "generic_secret_patterns": {
+        "jwt_like": false,
+        "sb_publishable": false,
+        "postgres_url": false,
+        "supabase_host": false
+      },
+      "emails": [],
+      "network_constructs": {},
+      "urls": [],
+      "non_svg_namespace_urls": [],
+      "passes": true,
+      "external_network_references": []
+    },
+    "B2": {
+      "file": "/home/ubuntu/repos/database-gotchas-lab/lesson5/runs/B2/er.html",
+      "bytes": 62433,
+      "exact_sensitive_string_hits": [],
+      "generic_secret_patterns": {
+        "jwt_like": false,
+        "sb_publishable": false,
+        "postgres_url": false,
+        "supabase_host": false
+      },
+      "emails": [],
+      "network_constructs": {},
+      "urls": [],
+      "non_svg_namespace_urls": [],
+      "passes": true,
+      "external_network_references": []
+    },
+    "B3": {
+      "file": "/home/ubuntu/repos/database-gotchas-lab/lesson5/runs/B3/er.html",
+      "bytes": 51272,
+      "exact_sensitive_string_hits": [],
+      "generic_secret_patterns": {
+        "jwt_like": false,
+        "sb_publishable": false,
+        "postgres_url": false,
+        "supabase_host": false
+      },
+      "emails": [],
+      "network_constructs": {},
+      "urls": [
+        "http://www.w3.org/2000/svg"
+      ],
+      "non_svg_namespace_urls": [],
+      "passes": true,
+      "external_network_references": []
+    },
+    "C": {
+      "file": "/home/ubuntu/repos/database-gotchas-lab/lesson5/runs/C/er.html",
+      "bytes": 63855,
+      "exact_sensitive_string_hits": [],
+      "generic_secret_patterns": {
+        "jwt_like": false,
+        "sb_publishable": false,
+        "postgres_url": false,
+        "supabase_host": false
+      },
+      "emails": [],
+      "network_constructs": {},
+      "urls": [
+        "http://www.w3.org/2000/svg"
+      ],
+      "non_svg_namespace_urls": [],
+      "passes": true,
+      "external_network_references": []
+    },
+    "diff": {
+      "file": "/home/ubuntu/repos/database-gotchas-lab/lesson5/render/diff-er.html",
+      "bytes": 68268,
+      "exact_sensitive_string_hits": [],
+      "generic_secret_patterns": {
+        "jwt_like": false,
+        "sb_publishable": false,
+        "postgres_url": false,
+        "supabase_host": false
+      },
+      "emails": [],
+      "network_constructs": {},
+      "urls": [],
+      "non_svg_namespace_urls": [],
+      "external_network_references": [],
+      "passes": true
+    }
+  },
+  "result": "pass",
+  "notes": [
+    "No project refs, Supabase URLs, publishable keys, database URLs, tokens/API keys, email addresses, Cursor IDs, billing item IDs, CDN/external network references, fetch/XHR/WebSocket usage, or external script/stylesheet references detected in the four creator ER HTML files. The only URL-like strings in B3/C are the SVG XML namespace constant and a data-URL favicon; neither causes network traffic.",
+    "app-sql-log.json scoped_pat identifiers are redacted."
+  ]
+}

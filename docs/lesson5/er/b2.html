@@ -1,0 +1,2319 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ER図 — public スキーマ</title>
+<style>
+  :root {
+    --paper: #f3efe6;
+    --ink: #2a2622;
+    --muted: #746b60;
+    --line: #ddd4c6;
+    --panel: #faf7f2;
+    --hot: #c2410c;
+    --declared: #047857;
+    --inferred: #1e4e8c;
+    --conditional: #b45309;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  #app { height: 100vh; display: flex; flex-direction: column; }
+  header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 10px 16px; background: #2a2622; color: #f6f1e8;
+    flex: 0 0 auto;
+  }
+  header h1 { font-size: 16px; font-weight: 650; margin: 0; letter-spacing: .02em; }
+  header p { margin: 2px 0 0; font-size: 12px; color: #d9d0c3; }
+  .stats { display: flex; gap: 8px; margin-left: auto; align-items: center; flex-wrap: wrap; }
+  .stats span, header button, .filters button {
+    border: 1px solid transparent; background: transparent; color: inherit;
+    border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12px;
+  }
+  .stats span { background: #3d3832; }
+  header button, .filters button { border-color: #6b6258; cursor: pointer; }
+  header button:hover, .filters button:hover { background: #3d3832; }
+  #main { flex: 1; display: flex; min-height: 0; }
+  #panel {
+    width: 360px; flex: 0 0 360px; background: var(--panel);
+    border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0;
+  }
+  .panel-tools { padding: 10px 12px 8px; border-bottom: 1px solid var(--line); }
+  #q {
+    width: 100%; border: 1px solid #d9d0c3; background: #fff; color: var(--ink);
+    border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px;
+  }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .filters button { color: var(--ink); border-color: #d9d0c3; background: #fff; }
+  .filters button.on { background: #2a2622; color: #f6f1e8; border-color: #2a2622; }
+  #list { overflow: auto; padding: 8px; }
+  .rel {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    border: 1px solid transparent; background: transparent; color: inherit;
+    border-radius: 10px; padding: 8px 10px; margin-bottom: 4px; font: inherit;
+  }
+  .rel:hover { background: #fff; }
+  .rel.on { background: #fff7ed; border-color: #fdba74; }
+  .rel-top { display: flex; gap: 6px; margin-bottom: 4px; }
+  .badge {
+    font-size: 10px; letter-spacing: .04em; border-radius: 999px;
+    padding: 1px 6px; background: #ece6dc; color: #5c5348;
+  }
+  .badge.decl { background: #d1fae5; color: #065f46; }
+  .badge.cond { background: #ffedd5; color: #9a3412; }
+  .badge.opt { background: #e0e7ff; color: #3730a3; }
+  .rel-main, .rel-sub { font-size: 12.5px; line-height: 1.45; }
+  .rel-sub { color: #444; }
+  .cols { color: var(--muted); }
+  .note { color: #7c5b32; font-size: 11.5px; margin-top: 4px; line-height: 1.4; }
+  #viewport { flex: 1; position: relative; overflow: hidden; cursor: grab; background:
+    linear-gradient(#e7e0d4 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, #e7e0d4 1px, transparent 1px) 0 0 / 28px 28px,
+    var(--paper);
+  }
+  #viewport.panning { cursor: grabbing; }
+  #world { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+  #edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  #edges g .hit { pointer-events: stroke; cursor: pointer; }
+  .banner {
+    position: absolute; font-size: 12px; letter-spacing: .14em; color: #8a8175;
+    font-weight: 650;
+  }
+  .table {
+    position: absolute; width: 244px; background: #fffdf8;
+    border: 1px solid #e4dccf; border-radius: 10px;
+    box-shadow: 0 10px 24px rgba(70, 50, 20, .06);
+    user-select: none;
+  }
+  .table.dim { opacity: .28; }
+  .table.hot { border-color: #f59e0b; box-shadow: 0 0 0 2px #fdba74; }
+  .thead {
+    height: 34px; display: flex; align-items: center; gap: 8px;
+    padding: 0 10px; color: white; border-radius: 9px 9px 0 0; cursor: grab;
+  }
+  .thead strong { font-size: 13px; font-weight: 650; }
+  .rows-pill { margin-left: auto; font-size: 10px; opacity: .85; }
+  .alone { font-size: 10px; background: rgba(255,255,255,.18); border-radius: 999px; padding: 1px 6px; }
+  .col {
+    height: 20px; display: flex; align-items: center; gap: 6px;
+    padding: 0 8px 0 10px; font-size: 12px; border-top: 1px solid #f3eee6;
+  }
+  .col .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .col .ty { margin-left: auto; color: #9a9084; font-size: 10px; flex: 0 0 auto; }
+  .col.pk .nm { font-weight: 700; }
+  .col.hot { background: #fff1e6; }
+  .tag {
+    flex: 0 0 auto; font-size: 9px; font-weight: 700; border-radius: 4px;
+    padding: 0 4px; line-height: 14px;
+  }
+  .tag.pk { color: #9a3412; background: #ffedd5; }
+  .tag.uk { color: #5b21b6; background: #ede9fe; }
+  .tag.fk { color: #1e4e8c; background: #dbeafe; }
+  .tag.null { color: #6b7280; background: #f3f4f6; }
+  .legend {
+    position: absolute; left: 12px; bottom: 12px; background: rgba(255,253,248,.94);
+    border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px;
+    font-size: 11px; color: #5c5348; display: flex; gap: 12px; flex-wrap: wrap;
+    max-width: min(680px, calc(100% - 24px));
+  }
+  .swatch { display: inline-block; width: 22px; height: 0; border-top-width: 2px; border-top-style: solid; vertical-align: middle; margin-right: 4px; }
+  #err { background: #fee2e2; color: #7f1d1d; padding: 8px 12px; margin: 0; white-space: pre-wrap; }
+  @media (max-width: 860px) {
+    #main { flex-direction: column; }
+    #panel { width: 100%; flex: 0 0 38vh; border-right: 0; border-bottom: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div>
+      <h1>販売・購買・在庫 ER図</h1>
+      <p>public スキーマ。線は子テーブルから親テーブルへの参照です。</p>
+    </div>
+    <div class="stats">
+      <span id="stat-tables">32 テーブル</span>
+      <span id="stat-rels">43 関係</span>
+      <button type="button" id="zoom-out" title="縮小">−</button>
+      <button type="button" id="zoom-in" title="拡大">+</button>
+      <button type="button" id="fit">全体</button>
+      <button type="button" id="reset">配置を戻す</button>
+    </div>
+  </header>
+  <div id="main">
+    <aside id="panel">
+      <div class="panel-tools">
+        <input id="q" type="search" placeholder="テーブル・列を検索" autocomplete="off">
+        <div class="filters" id="filters">
+          <button type="button" data-filter="all" class="on">すべて</button>
+          <button type="button" data-filter="declared">明示FK</button>
+          <button type="button" data-filter="inferred">推定</button>
+          <button type="button" data-filter="conditional">条件付き</button>
+        </div>
+      </div>
+      <div id="list"></div>
+    </aside>
+    <div id="viewport">
+      <div id="world">
+        <svg id="edges"></svg>
+        <div id="tables"></div>
+      </div>
+      <div class="legend">
+        <span><i class="swatch" style="border-top-color:#1e4e8c"></i>推定の多対1</span>
+        <span><i class="swatch" style="border-top-color:#047857"></i>明示の外部キー</span>
+        <span><i class="swatch" style="border-top-color:#b45309; border-top-style:dashed"></i>条件付き</span>
+        <span>カラスの足が子（多）、一本線が親（1）</span>
+        <span>ドラッグで移動、ホイールで拡大、背景ドラッグでパン</span>
+      </div>
+    </div>
+  </div>
+</div>
+<script id="model" type="application/json">
+{
+  "banners": [
+    {
+      "title": "組織",
+      "x": 36,
+      "y": 80
+    },
+    {
+      "title": "見積・受注",
+      "x": 372,
+      "y": 80
+    },
+    {
+      "title": "マスタ",
+      "x": 708,
+      "y": 80
+    },
+    {
+      "title": "出荷・請求",
+      "x": 1044,
+      "y": 80
+    },
+    {
+      "title": "入金",
+      "x": 1380,
+      "y": 80
+    },
+    {
+      "title": "購買",
+      "x": 1716,
+      "y": 80
+    },
+    {
+      "title": "在庫",
+      "x": 2052,
+      "y": 80
+    }
+  ],
+  "tables": [
+    {
+      "name": "departments",
+      "rows": 1000,
+      "group": "org",
+      "columns": [
+        {
+          "name": "dept_code",
+          "type": "varchar",
+          "pk": true
+        },
+        {
+          "name": "dept_name",
+          "type": "varchar"
+        }
+      ],
+      "x": 36,
+      "y": 108,
+      "w": 244,
+      "h": 80,
+      "color": "#3f4c5a"
+    },
+    {
+      "name": "employee",
+      "rows": 2000,
+      "group": "org",
+      "columns": [
+        {
+          "name": "employee_no",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "manager_no",
+          "type": "integer",
+          "null": true
+        },
+        {
+          "name": "employee_name",
+          "type": "varchar"
+        },
+        {
+          "name": "dept_code",
+          "type": "varchar"
+        }
+      ],
+      "x": 36,
+      "y": 224,
+      "w": 244,
+      "h": 120,
+      "color": "#3f4c5a"
+    },
+    {
+      "name": "customer_master",
+      "rows": 3000,
+      "group": "org",
+      "columns": [
+        {
+          "name": "CustCD",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "CustName",
+          "type": "varchar",
+          "null": true
+        },
+        {
+          "name": "address",
+          "type": "varchar",
+          "null": true
+        },
+        {
+          "name": "phone",
+          "type": "varchar",
+          "null": true
+        },
+        {
+          "name": "legacy_note",
+          "type": "varchar",
+          "null": true
+        }
+      ],
+      "x": 36,
+      "y": 380,
+      "w": 244,
+      "h": 140,
+      "color": "#3f4c5a"
+    },
+    {
+      "name": "inv_seq",
+      "rows": 1000,
+      "group": "org",
+      "columns": [
+        {
+          "name": "sequence_year",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "sequence_month",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "series_key",
+          "type": "varchar",
+          "pk": true
+        },
+        {
+          "name": "next_no",
+          "type": "integer"
+        }
+      ],
+      "x": 36,
+      "y": 556,
+      "w": 244,
+      "h": 120,
+      "color": "#3f4c5a"
+    },
+    {
+      "name": "QuotationHeader",
+      "rows": 5000,
+      "group": "sales",
+      "columns": [
+        {
+          "name": "quotation_no",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "cust_no",
+          "type": "integer"
+        },
+        {
+          "name": "quotation_date",
+          "type": "date"
+        }
+      ],
+      "x": 372,
+      "y": 108,
+      "w": 244,
+      "h": 100,
+      "color": "#9a3412"
+    },
+    {
+      "name": "quote_line",
+      "rows": 8000,
+      "group": "sales",
+      "columns": [
+        {
+          "name": "quotation_no",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "line_no",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "product_id",
+          "type": "integer"
+        },
+        {
+          "name": "qty",
+          "type": "numeric"
+        },
+        {
+          "name": "quoted_price",
+          "type": "numeric"
+        }
+      ],
+      "x": 372,
+      "y": 244,
+      "w": 244,
+      "h": 140,
+      "color": "#9a3412"
+    },
+    {
+      "name": "order_hdr",
+      "rows": 8000,
+      "group": "sales",
+      "columns": [
+        {
+          "name": "order_no",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "CustCD",
+          "type": "varchar"
+        },
+        {
+          "name": "code",
+          "type": "varchar",
+          "uk": true
+        },
+        {
+          "name": "order_date",
+          "type": "date"
+        },
+        {
+          "name": "employee_no",
+          "type": "integer"
+        },
+        {
+          "name": "current_state",
+          "type": "varchar"
+        }
+      ],
+      "x": 372,
+      "y": 420,
+      "w": 244,
+      "h": 160,
+      "color": "#9a3412"
+    },
+    {
+      "name": "order_lines",
+      "rows": 12000,
+      "group": "sales",
+      "columns": [
+        {
+          "name": "order_no",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "line_no",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "product_no",
+          "type": "integer"
+        },
+        {
+          "name": "qty",
+          "type": "numeric"
+        },
+        {
+          "name": "unit_price",
+          "type": "numeric"
+        },
+        {
+          "name": "warehouse_no",
+          "type": "integer"
+        }
+      ],
+      "x": 372,
+      "y": 616,
+      "w": 244,
+      "h": 160,
+      "color": "#9a3412"
+    },
+    {
+      "name": "ord_status_hist",
+      "rows": 9000,
+      "group": "sales",
+      "columns": [
+        {
+          "name": "status_seq",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "order_no",
+          "type": "integer"
+        },
+        {
+          "name": "status",
+          "type": "varchar"
+        },
+        {
+          "name": "changed_at",
+          "type": "timestamptz"
+        }
+      ],
+      "x": 372,
+      "y": 812,
+      "w": 244,
+      "h": 120,
+      "color": "#9a3412"
+    },
+    {
+      "name": "customers",
+      "rows": 5000,
+      "group": "hub",
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "customer_code",
+          "type": "varchar",
+          "uk": true
+        },
+        {
+          "name": "customer_name",
+          "type": "varchar"
+        },
+        {
+          "name": "address",
+          "type": "varchar",
+          "null": true
+        },
+        {
+          "name": "credit_limit",
+          "type": "numeric",
+          "null": true
+        },
+        {
+          "name": "active_flag",
+          "type": "boolean"
+        }
+      ],
+      "x": 708,
+      "y": 108,
+      "w": 244,
+      "h": 160,
+      "color": "#1e4e8c"
+    },
+    {
+      "name": "supplier",
+      "rows": 2000,
+      "group": "hub",
+      "columns": [
+        {
+          "name": "supplier_id",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "supplier_no",
+          "type": "varchar",
+          "uk": true
+        },
+        {
+          "name": "supplier_name",
+          "type": "varchar"
+        },
+        {
+          "name": "phone",
+          "type": "varchar",
+          "null": true
+        },
+        {
+          "name": "active_flag",
+          "type": "boolean"
+        }
+      ],
+      "x": 708,
+      "y": 304,
+      "w": 244,
+      "h": 140,
+      "color": "#1e4e8c"
+    },
+    {
+      "name": "PRODUCTS",
+      "rows": 3000,
+      "group": "hub",
+      "columns": [
+        {
+          "name": "product_id",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "code",
+          "type": "varchar",
+          "uk": true
+        },
+        {
+          "name": "product_name",
+          "type": "varchar"
+        },
+        {
+          "name": "unit",
+          "type": "varchar"
+        },
+        {
+          "name": "list_price",
+          "type": "numeric"
+        },
+        {
+          "name": "category_code",
+          "type": "varchar"
+        }
+      ],
+      "x": 708,
+      "y": 480,
+      "w": 244,
+      "h": 160,
+      "color": "#1e4e8c"
+    },
+    {
+      "name": "warehouse_mst",
+      "rows": 1200,
+      "group": "hub",
+      "columns": [
+        {
+          "name": "warehouse_id",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "warehouse_no",
+          "type": "varchar",
+          "uk": true
+        },
+        {
+          "name": "warehouse_name",
+          "type": "varchar"
+        },
+        {
+          "name": "location",
+          "type": "varchar",
+          "null": true
+        }
+      ],
+      "x": 708,
+      "y": 676,
+      "w": 244,
+      "h": 120,
+      "color": "#1e4e8c"
+    },
+    {
+      "name": "order_status",
+      "rows": 1000,
+      "group": "hub",
+      "columns": [
+        {
+          "name": "status",
+          "type": "varchar",
+          "pk": true
+        },
+        {
+          "name": "label",
+          "type": "varchar"
+        }
+      ],
+      "x": 708,
+      "y": 832,
+      "w": 244,
+      "h": 80,
+      "color": "#1e4e8c"
+    },
+    {
+      "name": "delivery_route",
+      "rows": 1200,
+      "group": "hub",
+      "columns": [
+        {
+          "name": "route_code",
+          "type": "varchar",
+          "pk": true
+        },
+        {
+          "name": "route_name",
+          "type": "varchar"
+        },
+        {
+          "name": "region_name",
+          "type": "varchar",
+          "null": true
+        }
+      ],
+      "x": 708,
+      "y": 948,
+      "w": 244,
+      "h": 100,
+      "color": "#1e4e8c"
+    },
+    {
+      "name": "shipment",
+      "rows": 6000,
+      "group": "flow",
+      "columns": [
+        {
+          "name": "shipment_no",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "order_no",
+          "type": "integer"
+        },
+        {
+          "name": "cust_no",
+          "type": "integer"
+        },
+        {
+          "name": "ship_date",
+          "type": "date"
+        },
+        {
+          "name": "delivery_code",
+          "type": "varchar"
+        }
+      ],
+      "x": 1044,
+      "y": 108,
+      "w": 244,
+      "h": 140,
+      "color": "#0f6e6e"
+    },
+    {
+      "name": "ship_detail",
+      "rows": 9000,
+      "group": "flow",
+      "columns": [
+        {
+          "name": "shipment_no",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "line_no",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "order_no",
+          "type": "integer"
+        },
+        {
+          "name": "order_line_no",
+          "type": "integer"
+        },
+        {
+          "name": "shipped_qty",
+          "type": "numeric"
+        }
+      ],
+      "x": 1044,
+      "y": 284,
+      "w": 244,
+      "h": 140,
+      "color": "#0f6e6e"
+    },
+    {
+      "name": "shipment_notes",
+      "rows": 4000,
+      "group": "flow",
+      "columns": [
+        {
+          "name": "note_id",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "shipment_no",
+          "type": "integer"
+        },
+        {
+          "name": "note_type",
+          "type": "varchar"
+        },
+        {
+          "name": "note_text",
+          "type": "varchar",
+          "null": true
+        }
+      ],
+      "x": 1044,
+      "y": 460,
+      "w": 244,
+      "h": 120,
+      "color": "#0f6e6e"
+    },
+    {
+      "name": "invoice",
+      "rows": 5000,
+      "group": "flow",
+      "columns": [
+        {
+          "name": "invoice_no",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "customer_id",
+          "type": "integer"
+        },
+        {
+          "name": "invoice_date",
+          "type": "date"
+        },
+        {
+          "name": "due_date",
+          "type": "date"
+        },
+        {
+          "name": "total_amount",
+          "type": "numeric"
+        },
+        {
+          "name": "status",
+          "type": "varchar"
+        }
+      ],
+      "x": 1044,
+      "y": 616,
+      "w": 244,
+      "h": 160,
+      "color": "#0f6e6e"
+    },
+    {
+      "name": "invoice_lines",
+      "rows": 9000,
+      "group": "flow",
+      "columns": [
+        {
+          "name": "invoice_no",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "line_no",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "shipment_no",
+          "type": "integer"
+        },
+        {
+          "name": "shipment_line_no",
+          "type": "integer"
+        },
+        {
+          "name": "amount",
+          "type": "numeric"
+        }
+      ],
+      "x": 1044,
+      "y": 812,
+      "w": 244,
+      "h": 140,
+      "color": "#0f6e6e"
+    },
+    {
+      "name": "credit_note",
+      "rows": 3000,
+      "group": "money",
+      "columns": [
+        {
+          "name": "credit_note_no",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "CustCD",
+          "type": "varchar"
+        },
+        {
+          "name": "credit_date",
+          "type": "date"
+        },
+        {
+          "name": "amount",
+          "type": "numeric"
+        },
+        {
+          "name": "reason",
+          "type": "varchar",
+          "null": true
+        }
+      ],
+      "x": 1380,
+      "y": 108,
+      "w": 244,
+      "h": 140,
+      "color": "#8a5a12"
+    },
+    {
+      "name": "payment",
+      "rows": 4000,
+      "group": "money",
+      "columns": [
+        {
+          "name": "payment_no",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "payment_date",
+          "type": "date"
+        },
+        {
+          "name": "amount",
+          "type": "numeric"
+        },
+        {
+          "name": "method",
+          "type": "varchar"
+        }
+      ],
+      "x": 1380,
+      "y": 284,
+      "w": 244,
+      "h": 120,
+      "color": "#8a5a12"
+    },
+    {
+      "name": "payment_alloc",
+      "rows": 6000,
+      "group": "money",
+      "columns": [
+        {
+          "name": "allocation_id",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "payment_no",
+          "type": "integer"
+        },
+        {
+          "name": "invoice_no",
+          "type": "integer",
+          "null": true
+        },
+        {
+          "name": "counterparty_type",
+          "type": "varchar"
+        },
+        {
+          "name": "counterparty_no",
+          "type": "integer"
+        },
+        {
+          "name": "amount",
+          "type": "numeric"
+        }
+      ],
+      "x": 1380,
+      "y": 440,
+      "w": 244,
+      "h": 160,
+      "color": "#8a5a12"
+    },
+    {
+      "name": "purchase_order",
+      "rows": 5000,
+      "group": "buy",
+      "columns": [
+        {
+          "name": "purchase_no",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "supplier_no",
+          "type": "integer"
+        },
+        {
+          "name": "order_date",
+          "type": "date"
+        },
+        {
+          "name": "po_state",
+          "type": "varchar"
+        }
+      ],
+      "x": 1716,
+      "y": 108,
+      "w": 244,
+      "h": 120,
+      "color": "#7f1d3a"
+    },
+    {
+      "name": "po_detail",
+      "rows": 9000,
+      "group": "buy",
+      "columns": [
+        {
+          "name": "purchase_no",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "line_no",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "product_no",
+          "type": "integer"
+        },
+        {
+          "name": "qty",
+          "type": "numeric"
+        },
+        {
+          "name": "unit_price",
+          "type": "numeric"
+        }
+      ],
+      "x": 1716,
+      "y": 264,
+      "w": 244,
+      "h": 140,
+      "color": "#7f1d3a"
+    },
+    {
+      "name": "receipt",
+      "rows": 4000,
+      "group": "buy",
+      "columns": [
+        {
+          "name": "receipt_no",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "purchase_no",
+          "type": "integer"
+        },
+        {
+          "name": "receipt_date",
+          "type": "date"
+        }
+      ],
+      "x": 1716,
+      "y": 440,
+      "w": 244,
+      "h": 100,
+      "color": "#7f1d3a"
+    },
+    {
+      "name": "receipt_line",
+      "rows": 6000,
+      "group": "buy",
+      "columns": [
+        {
+          "name": "receipt_no",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "line_no",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "product_no",
+          "type": "integer"
+        },
+        {
+          "name": "qty",
+          "type": "numeric"
+        }
+      ],
+      "x": 1716,
+      "y": 576,
+      "w": 244,
+      "h": 120,
+      "color": "#7f1d3a"
+    },
+    {
+      "name": "supplier_price",
+      "rows": 4000,
+      "group": "buy",
+      "columns": [
+        {
+          "name": "supplier_no",
+          "type": "varchar",
+          "pk": true
+        },
+        {
+          "name": "product_id",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "price",
+          "type": "numeric"
+        },
+        {
+          "name": "valid_from",
+          "type": "date"
+        }
+      ],
+      "x": 1716,
+      "y": 732,
+      "w": 244,
+      "h": 120,
+      "color": "#7f1d3a"
+    },
+    {
+      "name": "stock_balance",
+      "rows": 5000,
+      "group": "stock",
+      "columns": [
+        {
+          "name": "warehouse_no",
+          "type": "varchar",
+          "pk": true
+        },
+        {
+          "name": "product_id",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "qty_on_hand",
+          "type": "numeric"
+        }
+      ],
+      "x": 2052,
+      "y": 108,
+      "w": 244,
+      "h": 100,
+      "color": "#1e5b4a"
+    },
+    {
+      "name": "stock_txn",
+      "rows": 10000,
+      "group": "stock",
+      "columns": [
+        {
+          "name": "movement_no",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "warehouse_no",
+          "type": "varchar"
+        },
+        {
+          "name": "product_id",
+          "type": "integer"
+        },
+        {
+          "name": "movement_type",
+          "type": "varchar"
+        },
+        {
+          "name": "qty",
+          "type": "numeric"
+        },
+        {
+          "name": "movement_date",
+          "type": "date"
+        }
+      ],
+      "x": 2052,
+      "y": 244,
+      "w": 244,
+      "h": 160,
+      "color": "#1e5b4a"
+    },
+    {
+      "name": "lot_master",
+      "rows": 4000,
+      "group": "stock",
+      "columns": [
+        {
+          "name": "lot_no",
+          "type": "varchar",
+          "pk": true
+        },
+        {
+          "name": "product_id",
+          "type": "integer"
+        },
+        {
+          "name": "expiry_date",
+          "type": "date",
+          "null": true
+        },
+        {
+          "name": "lot_note",
+          "type": "varchar",
+          "null": true
+        }
+      ],
+      "x": 2052,
+      "y": 440,
+      "w": 244,
+      "h": 120,
+      "color": "#1e5b4a"
+    },
+    {
+      "name": "stock_adj",
+      "rows": 3000,
+      "group": "stock",
+      "columns": [
+        {
+          "name": "adjustment_no",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "product_id",
+          "type": "integer"
+        },
+        {
+          "name": "qty_diff",
+          "type": "numeric"
+        },
+        {
+          "name": "reason",
+          "type": "varchar",
+          "null": true
+        },
+        {
+          "name": "adjustment_date",
+          "type": "date"
+        }
+      ],
+      "x": 2052,
+      "y": 596,
+      "w": 244,
+      "h": 140,
+      "color": "#1e5b4a"
+    }
+  ],
+  "relations": [
+    {
+      "child_table": "employee",
+      "child_columns": [
+        "manager_no"
+      ],
+      "parent_table": "employee",
+      "parent_columns": [
+        "employee_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "optional": true,
+      "note": "manager_no が NULL の行は上司を持たない。"
+    },
+    {
+      "child_table": "employee",
+      "child_columns": [
+        "dept_code"
+      ],
+      "parent_table": "departments",
+      "parent_columns": [
+        "dept_code"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "QuotationHeader",
+      "child_columns": [
+        "cust_no"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "quote_line",
+      "child_columns": [
+        "quotation_no"
+      ],
+      "parent_table": "QuotationHeader",
+      "parent_columns": [
+        "quotation_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "quote_line",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": true
+    },
+    {
+      "child_table": "order_hdr",
+      "child_columns": [
+        "CustCD"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_code"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "note": "CustCD は customers.customer_code（C000001 形式）と一致する。"
+    },
+    {
+      "child_table": "order_hdr",
+      "child_columns": [
+        "employee_no"
+      ],
+      "parent_table": "employee",
+      "parent_columns": [
+        "employee_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "order_hdr",
+      "child_columns": [
+        "current_state"
+      ],
+      "parent_table": "order_status",
+      "parent_columns": [
+        "status"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "order_lines",
+      "child_columns": [
+        "order_no"
+      ],
+      "parent_table": "order_hdr",
+      "parent_columns": [
+        "order_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "order_lines",
+      "child_columns": [
+        "product_no"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "note": "12,000行のうち123行（product_no 900006–900499）は PRODUCTS に存在しない。"
+    },
+    {
+      "child_table": "order_lines",
+      "child_columns": [
+        "warehouse_no"
+      ],
+      "parent_table": "warehouse_mst",
+      "parent_columns": [
+        "warehouse_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "note": "子は integer、親の warehouse_no は varchar。値は warehouse_no と一致し、warehouse_id とは一致しない行がある。"
+    },
+    {
+      "child_table": "ord_status_hist",
+      "child_columns": [
+        "order_no"
+      ],
+      "parent_table": "order_hdr",
+      "parent_columns": [
+        "order_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "ord_status_hist",
+      "child_columns": [
+        "status"
+      ],
+      "parent_table": "order_status",
+      "parent_columns": [
+        "status"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "shipment",
+      "child_columns": [
+        "order_no"
+      ],
+      "parent_table": "order_hdr",
+      "parent_columns": [
+        "order_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "shipment",
+      "child_columns": [
+        "cust_no"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "shipment",
+      "child_columns": [
+        "delivery_code"
+      ],
+      "parent_table": "delivery_route",
+      "parent_columns": [
+        "route_code"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "ship_detail",
+      "child_columns": [
+        "shipment_no"
+      ],
+      "parent_table": "shipment",
+      "parent_columns": [
+        "shipment_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "ship_detail",
+      "child_columns": [
+        "order_no",
+        "order_line_no"
+      ],
+      "parent_table": "order_lines",
+      "parent_columns": [
+        "order_no",
+        "line_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "note": "明細の受注は出荷ヘッダの order_no とは別。ヘッダの order_no と一致する明細はない。"
+    },
+    {
+      "child_table": "shipment_notes",
+      "child_columns": [
+        "shipment_no"
+      ],
+      "parent_table": "shipment",
+      "parent_columns": [
+        "shipment_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "invoice",
+      "child_columns": [
+        "customer_id"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "invoice",
+      "child_columns": [
+        "status"
+      ],
+      "parent_table": "order_status",
+      "parent_columns": [
+        "status"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "note": "請求ステータスは order_status.status（ST0001 形式）を共有している。"
+    },
+    {
+      "child_table": "invoice_lines",
+      "child_columns": [
+        "invoice_no"
+      ],
+      "parent_table": "invoice",
+      "parent_columns": [
+        "invoice_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": true
+    },
+    {
+      "child_table": "invoice_lines",
+      "child_columns": [
+        "shipment_no",
+        "shipment_line_no"
+      ],
+      "parent_table": "ship_detail",
+      "parent_columns": [
+        "shipment_no",
+        "line_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "credit_note",
+      "child_columns": [
+        "CustCD"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_code"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "note": "CustCD は customers.customer_code と一致する。"
+    },
+    {
+      "child_table": "payment_alloc",
+      "child_columns": [
+        "payment_no"
+      ],
+      "parent_table": "payment",
+      "parent_columns": [
+        "payment_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "payment_alloc",
+      "child_columns": [
+        "invoice_no"
+      ],
+      "parent_table": "invoice",
+      "parent_columns": [
+        "invoice_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "optional": true,
+      "note": "invoice_no が NULL の行は請求に充当されていない。"
+    },
+    {
+      "child_table": "payment_alloc",
+      "child_columns": [
+        "counterparty_no"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": "counterparty_type = 'C'",
+      "note": "相手先区分 C のとき、counterparty_no は customers.customer_id。"
+    },
+    {
+      "child_table": "payment_alloc",
+      "child_columns": [
+        "counterparty_no"
+      ],
+      "parent_table": "supplier",
+      "parent_columns": [
+        "supplier_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": "counterparty_type = 'S'",
+      "note": "相手先区分 S のとき、counterparty_no は supplier.supplier_id。supplier_no ではない。"
+    },
+    {
+      "child_table": "purchase_order",
+      "child_columns": [
+        "supplier_no"
+      ],
+      "parent_table": "supplier",
+      "parent_columns": [
+        "supplier_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "note": "子は integer、親の supplier_no は varchar（1000–2999）。supplier_id には揃わない。"
+    },
+    {
+      "child_table": "purchase_order",
+      "child_columns": [
+        "po_state"
+      ],
+      "parent_table": "order_status",
+      "parent_columns": [
+        "status"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "note": "発注状態は order_status.status を共有している。"
+    },
+    {
+      "child_table": "po_detail",
+      "child_columns": [
+        "purchase_no"
+      ],
+      "parent_table": "purchase_order",
+      "parent_columns": [
+        "purchase_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "po_detail",
+      "child_columns": [
+        "product_no"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "receipt",
+      "child_columns": [
+        "purchase_no"
+      ],
+      "parent_table": "purchase_order",
+      "parent_columns": [
+        "purchase_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "receipt_line",
+      "child_columns": [
+        "receipt_no"
+      ],
+      "parent_table": "receipt",
+      "parent_columns": [
+        "receipt_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": true
+    },
+    {
+      "child_table": "receipt_line",
+      "child_columns": [
+        "product_no"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "supplier_price",
+      "child_columns": [
+        "supplier_no"
+      ],
+      "parent_table": "supplier",
+      "parent_columns": [
+        "supplier_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "supplier_price",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "stock_balance",
+      "child_columns": [
+        "warehouse_no"
+      ],
+      "parent_table": "warehouse_mst",
+      "parent_columns": [
+        "warehouse_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "stock_balance",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "stock_txn",
+      "child_columns": [
+        "warehouse_no"
+      ],
+      "parent_table": "warehouse_mst",
+      "parent_columns": [
+        "warehouse_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "stock_txn",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "lot_master",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "stock_adj",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    }
+  ]
+}
+</script>
+<script>
+const MODEL = JSON.parse(document.getElementById("model").textContent);
+const HEADER = 34;
+const ROW = 20;
+const tables = MODEL.tables;
+const relations = MODEL.relations;
+const byName = Object.fromEntries(tables.map((t) => [t.name, t]));
+tables.forEach((t) => { t.x0 = t.x; t.y0 = t.y; });
+
+const viewport = document.getElementById("viewport");
+const world = document.getElementById("world");
+const svg = document.getElementById("edges");
+const listEl = document.getElementById("list");
+const qEl = document.getElementById("q");
+
+let scale = 1, tx = 40, ty = 30;
+let filter = "all";
+let selectedRel = null;
+let selectedTable = null;
+let edgeFrame = 0;
+
+window.onerror = (msg, src, line) => {
+  const pre = document.createElement("pre");
+  pre.id = "err";
+  pre.textContent = String(msg) + " (" + line + ")";
+  document.body.prepend(pre);
+};
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[ch]);
+}
+
+function colIndex(table, name) {
+  const i = table.columns.findIndex((c) => c.name === name);
+  return i < 0 ? 0 : i;
+}
+function rowCenter(table, names) {
+  const ys = names.map((n) => table.y + HEADER + colIndex(table, n) * ROW + ROW / 2);
+  return ys.reduce((a, b) => a + b, 0) / ys.length;
+}
+function fmtCols(cols) {
+  return cols.length === 1 ? cols[0] : "(" + cols.join(", ") + ")";
+}
+function relKindOk(rel) {
+  if (filter === "declared") return !!rel.declared;
+  if (filter === "inferred") return !rel.declared && !rel.condition;
+  if (filter === "conditional") return !!rel.condition;
+  return true;
+}
+function relMatches(rel) {
+  if (!relKindOk(rel)) return false;
+  const q = qEl.value.trim().toLowerCase();
+  if (!q) return true;
+  const blob = [rel.child_table, rel.parent_table, rel.condition || "", rel.note || ""]
+    .concat(rel.child_columns, rel.parent_columns).join(" ").toLowerCase();
+  return blob.includes(q);
+}
+function edgeColor(rel) {
+  if (rel.condition) return "#b45309";
+  if (rel.declared) return "#047857";
+  return "#1e4e8c";
+}
+
+function renderTables() {
+  const root = document.getElementById("tables");
+  const connected = new Set();
+  relations.forEach((r) => { connected.add(r.child_table); connected.add(r.parent_table); });
+  const fk = new Map();
+  relations.forEach((r) => {
+    r.child_columns.forEach((name) => {
+      const key = r.child_table + "." + name;
+      const prev = fk.get(key) || { declared: false, cond: false };
+      prev.declared = prev.declared || !!r.declared;
+      prev.cond = prev.cond || !!r.condition;
+      fk.set(key, prev);
+    });
+  });
+  root.innerHTML = MODEL.banners.map((b) =>
+    `<div class="banner" style="left:${b.x}px;top:${b.y}px">${esc(b.title)}</div>`
+  ).join("") + tables.map((t) => {
+    const cols = t.columns.map((c) => {
+      const meta = fk.get(t.name + "." + c.name);
+      const tags = [
+        c.pk ? '<span class="tag pk">PK</span>' : "",
+        c.uk ? '<span class="tag uk">UK</span>' : "",
+        meta ? `<span class="tag fk">${meta.cond ? "FK*" : "FK"}</span>` : "",
+        c.null ? '<span class="tag null">NULL</span>' : ""
+      ].join("");
+      return `<div class="col${c.pk ? " pk" : ""}" data-col="${esc(c.name)}"><span class="nm">${esc(c.name)}</span>${tags}<span class="ty">${esc(c.type)}</span></div>`;
+    }).join("");
+    const alone = connected.has(t.name) ? "" : '<span class="alone">独立</span>';
+    return `<article class="table" data-table="${esc(t.name)}" style="left:${t.x}px;top:${t.y}px">
+      <div class="thead" style="background:${t.color}"><strong>${esc(t.name)}</strong>${alone}<span class="rows-pill">${t.rows.toLocaleString("ja-JP")}</span></div>
+      ${cols}
+    </article>`;
+  }).join("");
+
+  root.querySelectorAll(".table").forEach((el) => {
+    const table = byName[el.dataset.table];
+    el.querySelector(".thead").addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      e.stopPropagation();
+      e.preventDefault();
+      const sx = e.clientX, sy = e.clientY, ox = table.x, oy = table.y;
+      let moved = false;
+      const move = (ev) => {
+        const dx = ev.clientX - sx, dy = ev.clientY - sy;
+        if (Math.hypot(dx, dy) > 3) moved = true;
+        table.x = ox + dx / scale;
+        table.y = oy + dy / scale;
+        el.style.left = table.x + "px";
+        el.style.top = table.y + "px";
+        scheduleEdges();
+      };
+      const up = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        if (!moved) {
+          selectedTable = selectedTable === table.name ? null : table.name;
+          selectedRel = null;
+          paint();
+        }
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+    });
+    el.querySelectorAll(".col").forEach((col) => {
+      col.addEventListener("click", (e) => {
+        e.stopPropagation();
+        selectedTable = table.name;
+        const name = col.dataset.col;
+        const hit = relations.findIndex((r) =>
+          (r.child_table === table.name && r.child_columns.includes(name)) ||
+          (r.parent_table === table.name && r.parent_columns.includes(name))
+        );
+        selectedRel = hit >= 0 ? hit : null;
+        paint();
+      });
+    });
+  });
+}
+
+function renderList() {
+  listEl.innerHTML = relations.map((rel, i) => {
+    if (!relMatches(rel)) return "";
+    const badges = [
+      rel.declared ? '<span class="badge decl">明示FK</span>' : '<span class="badge">推定</span>',
+      rel.condition ? '<span class="badge cond">条件</span>' : "",
+      rel.optional ? '<span class="badge opt">NULL可</span>' : ""
+    ].join("");
+    const note = rel.note ? `<div class="note">${esc(rel.note)}</div>` : "";
+    const cond = rel.condition ? `<div class="note">${esc(rel.condition)}</div>` : "";
+    return `<button type="button" class="rel${selectedRel === i ? " on" : ""}" data-i="${i}">
+      <div class="rel-top">${badges}</div>
+      <div class="rel-main"><b>${esc(rel.child_table)}</b> <span class="cols">${esc(fmtCols(rel.child_columns))}</span></div>
+      <div class="rel-sub">→ <b>${esc(rel.parent_table)}</b> <span class="cols">${esc(fmtCols(rel.parent_columns))}</span> · 多対1</div>
+      ${cond}${note}
+    </button>`;
+  }).join("");
+  listEl.querySelectorAll(".rel").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const i = Number(btn.dataset.i);
+      selectedRel = selectedRel === i ? null : i;
+      selectedTable = null;
+      paint();
+      if (selectedRel != null) focusRel(relations[selectedRel]);
+    });
+  });
+}
+
+function focusRel(rel) {
+  const a = byName[rel.child_table], b = byName[rel.parent_table];
+  const minX = Math.min(a.x, b.x), minY = Math.min(a.y, b.y);
+  const maxX = Math.max(a.x + a.w, b.x + b.w), maxY = Math.max(a.y + a.h, b.y + b.h);
+  const pad = 80;
+  const bw = maxX - minX + pad * 2, bh = maxY - minY + pad * 2;
+  const vw = viewport.clientWidth, vh = viewport.clientHeight;
+  scale = Math.min(1.15, vw / bw, vh / bh);
+  tx = (vw - (maxX + minX) * scale) / 2;
+  ty = (vh - (maxY + minY) * scale) / 2;
+  applyTransform();
+}
+
+function sideOf(from, to) {
+  return (to.x + to.w / 2) >= (from.x + from.w / 2) ? "right" : "left";
+}
+function portPoint(table, side, y) {
+  const min = table.y + HEADER + 8;
+  const max = table.y + table.h - 8;
+  const yy = Math.max(min, Math.min(max, y));
+  if (side === "right") return { x: table.x + table.w, y: yy, nx: 1, ny: 0 };
+  return { x: table.x, y: yy, nx: -1, ny: 0 };
+}
+function shift(p, dist) { return { x: p.x + p.nx * dist, y: p.y + p.ny * dist }; }
+
+function assignPorts() {
+  const groups = new Map();
+  relations.forEach((rel, i) => {
+    rel._i = i;
+    const child = byName[rel.child_table];
+    const parent = byName[rel.parent_table];
+    if (child === parent) return;
+    const cs = sideOf(child, parent);
+    const ps = sideOf(parent, child);
+    const cy = rowCenter(child, rel.child_columns);
+    const py = rowCenter(parent, rel.parent_columns);
+    pushPort(groups, child, cs, cy, rel, "child");
+    pushPort(groups, parent, ps, py, rel, "parent");
+  });
+  groups.forEach((items) => {
+    items.sort((a, b) => a.y - b.y || a.rel._i - b.rel._i);
+    const table = items[0].table;
+    const min = table.y + HEADER + 8;
+    const max = Math.max(min, table.y + table.h - 8);
+    const ys = items.map((it) => Math.max(min, Math.min(max, it.y)));
+    const gap = 7;
+    for (let i = 1; i < ys.length; i++) if (ys[i] < ys[i - 1] + gap) ys[i] = ys[i - 1] + gap;
+    if (ys.length && ys[ys.length - 1] > max) {
+      ys[ys.length - 1] = max;
+      for (let i = ys.length - 2; i >= 0; i--) if (ys[i] > ys[i + 1] - gap) ys[i] = ys[i + 1] - gap;
+    }
+    items.forEach((it, i) => {
+      if (it.role === "child") it.rel._cy = ys[i];
+      else it.rel._py = ys[i];
+    });
+  });
+}
+function pushPort(groups, table, side, y, rel, role) {
+  const key = table.name + "|" + side;
+  if (!groups.has(key)) groups.set(key, []);
+  groups.get(key).push({ table, side, y, rel, role });
+}
+
+function routeAll() {
+  assignPorts();
+  let maxY = 0;
+  tables.forEach((t) => { maxY = Math.max(maxY, t.y + t.h); });
+  const topLane = { n: 0 };
+  const botLane = { n: 0 };
+  const gutterLane = new Map();
+  relations.forEach((rel) => {
+    const child = byName[rel.child_table];
+    const parent = byName[rel.parent_table];
+    if (child === parent) {
+      rel.points = selfPoints(child, rel);
+      rel.marks = selfMarks(child, rel);
+      return;
+    }
+    rel._cPort = null;
+    const span = Math.abs((child.x + child.w / 2) - (parent.x + parent.w / 2));
+    const same = span < 30;
+    const adjacent = span < WIDTH_PITCH;
+    const useBottom = span > 800;
+    if (same || adjacent) rel.points = elbow(child, parent, rel, gutterLane, same);
+    else rel.points = highway(child, parent, rel, useBottom ? botLane : topLane, useBottom ? maxY : 0);
+    rel.marks = endMarks(child, parent, rel);
+  });
+}
+
+const WIDTH_PITCH = 244 + 92 + 40;
+
+function gutterSlot(map, key) {
+  const n = map.get(key) || 0;
+  map.set(key, n + 1);
+  return n;
+}
+function elbow(child, parent, rel, lanes, same) {
+  const childSide = same ? "right" : sideOf(child, parent);
+  const parentSide = same ? "right" : sideOf(parent, child);
+  const cPort = portPoint(child, childSide, rel._cy);
+  const pPort = portPoint(parent, parentSide, rel._py);
+  const key = [Math.round(Math.min(child.x, parent.x)), childSide, parentSide].join(":");
+  const slot = gutterSlot(lanes, key);
+  const offset = 18 + (slot % 10) * 6;
+  const gx = childSide === "right" ? cPort.x + offset : cPort.x - offset;
+  const start = rel.multiplicity === "many_to_one" ? shift(cPort, 15) : cPort;
+  return [start, { x: gx, y: start.y }, { x: gx, y: pPort.y }, pPort];
+}
+function outerSide(from, to) {
+  return (to.x + to.w / 2) >= (from.x + from.w / 2) ? "left" : "right";
+}
+function highway(child, parent, rel, laneBag, baseY) {
+  // Leave via the outer side so the vertical run is not squeezed against the
+  // columns that sit between the two tables.
+  const childSide = outerSide(child, parent);
+  const parentSide = outerSide(parent, child);
+  const cPort = portPoint(child, childSide, rel._cy);
+  const pPort = portPoint(parent, parentSide, rel._py);
+  rel._cPort = cPort;
+  rel._pPort = pPort;
+  const slot = laneBag.n++;
+  const hy = baseY === 0 ? 16 + slot * 12 : baseY + 22 + slot * 12;
+  const coff = 18 + (slot % 8) * 6;
+  const cgx = childSide === "right" ? cPort.x + coff : cPort.x - coff;
+  const pgx = parentSide === "right" ? pPort.x + coff : pPort.x - coff;
+  const start = shift(cPort, 15);
+  return [start, { x: cgx, y: start.y }, { x: cgx, y: hy }, { x: pgx, y: hy }, { x: pgx, y: pPort.y }, pPort];
+}
+function selfPoints(table, rel) {
+  const yChild = rowCenter(table, rel.child_columns);
+  const yParent = rowCenter(table, rel.parent_columns);
+  const x = table.x + table.w;
+  const far = x + 28;
+  return [{ x: x + 15, y: yChild }, { x: far, y: yChild }, { x: far, y: yParent }, { x, y: yParent }];
+}
+function selfMarks(table, rel) {
+  const yChild = rowCenter(table, rel.child_columns);
+  const yParent = rowCenter(table, rel.parent_columns);
+  return [
+    { x: table.x + table.w, y: yChild, nx: 1, ny: 0, kind: "many", optional: !!rel.optional },
+    { x: table.x + table.w, y: yParent, nx: 1, ny: 0, kind: "one", optional: false }
+  ];
+}
+function endMarks(child, parent, rel) {
+  if (rel._cPort) {
+    return [
+      Object.assign({}, rel._cPort, { kind: "many", optional: !!rel.optional }),
+      Object.assign({}, rel._pPort, { kind: "one", optional: false })
+    ];
+  }
+  const childSide = Math.abs((child.x + child.w / 2) - (parent.x + parent.w / 2)) < 30 ? "right" : sideOf(child, parent);
+  const parentSide = childSide === "right" && child !== parent && Math.abs((child.x + child.w / 2) - (parent.x + parent.w / 2)) < 30
+    ? "right" : sideOf(parent, child);
+  const same = Math.abs((child.x + child.w / 2) - (parent.x + parent.w / 2)) < 30;
+  return [
+    Object.assign(portPoint(child, same ? "right" : sideOf(child, parent), rel._cy), { kind: "many", optional: !!rel.optional }),
+    Object.assign(portPoint(parent, same ? "right" : sideOf(parent, child), rel._py), { kind: "one", optional: false })
+  ];
+}
+
+function pathD(points) {
+  return points.map((p, i) => (i ? "L" : "M") + p.x.toFixed(1) + " " + p.y.toFixed(1)).join(" ");
+}
+function markLines(mark) {
+  const px = -mark.ny, py = mark.nx;
+  const spread = 6;
+  if (mark.kind === "many") {
+    const jx = mark.x + mark.nx * 14, jy = mark.y + mark.ny * 14;
+    const toes = [spread, 0, -spread].map((s) => [jx, jy, mark.x + px * s, mark.y + py * s]);
+    if (mark.optional) {
+      const cx = mark.x + mark.nx * 18, cy = mark.y + mark.ny * 18;
+      toes.push(["C", cx, cy]);
+    }
+    return toes;
+  }
+  const mx = mark.x + mark.nx * 8, my = mark.y + mark.ny * 8;
+  return [[mx - px * spread, my - py * spread, mx + px * spread, my + py * spread]];
+}
+
+function renderEdges() {
+  routeAll();
+  let maxX = 200, maxY = 200;
+  const parts = [];
+  relations.forEach((rel, i) => {
+    rel.points.forEach((p) => { maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y); });
+    const color = edgeColor(rel);
+    const dash = rel.condition ? ' stroke-dasharray="5 4"' : "";
+    const title = `${rel.child_table}.${fmtCols(rel.child_columns)} → ${rel.parent_table}.${fmtCols(rel.parent_columns)}`;
+    parts.push(`<g data-i="${i}">`);
+    parts.push(`<path class="wire" d="${pathD(rel.points)}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round"${dash}><title>${esc(title)}</title></path>`);
+    parts.push(`<path class="hit" d="${pathD(rel.points)}" fill="none" stroke="transparent" stroke-width="12"></path>`);
+    if (rel.condition) {
+      let best = -1, bi = 0;
+      for (let s = 0; s < rel.points.length - 1; s++) {
+        const horiz = Math.abs(rel.points[s].y - rel.points[s + 1].y) < 1;
+        const len = Math.hypot(rel.points[s + 1].x - rel.points[s].x, rel.points[s + 1].y - rel.points[s].y);
+        if (horiz && len > best) { best = len; bi = s; }
+      }
+      const a = rel.points[bi], b = rel.points[bi + 1];
+      const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
+      const label = rel.parent_table === "supplier" ? "type = S" : "type = C";
+      parts.push(`<rect x="${(x - 30).toFixed(1)}" y="${(y - 9).toFixed(1)}" width="60" height="18" rx="9" fill="#fff7ed" stroke="${color}" stroke-width="1"></rect>`);
+      parts.push(`<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-family="sans-serif" fill="#9a3412">${label}</text>`);
+    }
+    (rel.marks || []).forEach((mark) => {
+      markLines(mark).forEach((seg) => {
+        if (seg[0] === "C") {
+          parts.push(`<circle cx="${seg[1]}" cy="${seg[2]}" r="3.2" fill="none" stroke="${color}" stroke-width="1.3"></circle>`);
+        } else {
+          parts.push(`<line class="mark" x1="${seg[0]}" y1="${seg[1]}" x2="${seg[2]}" y2="${seg[3]}" stroke="${color}" stroke-width="1.4"></line>`);
+        }
+      });
+    });
+    parts.push("</g>");
+  });
+  svg.setAttribute("width", String(maxX + 60));
+  svg.setAttribute("height", String(maxY + 60));
+  svg.innerHTML = parts.join("");
+  svg.querySelectorAll(".hit").forEach((node) => {
+    node.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const i = Number(node.closest("g").dataset.i);
+      selectedRel = selectedRel === i ? null : i;
+      selectedTable = null;
+      paint();
+    });
+  });
+  document.getElementById("stat-rels").textContent = relations.length + " 関係";
+  document.getElementById("stat-tables").textContent = tables.length + " テーブル";
+}
+
+function paint() {
+  renderEdges();
+  renderList();
+  const hotTables = new Set();
+  const hotCols = new Map();
+  if (selectedRel != null) {
+    const rel = relations[selectedRel];
+    hotTables.add(rel.child_table);
+    hotTables.add(rel.parent_table);
+    hotCols.set(rel.child_table, new Set(rel.child_columns));
+    const prev = hotCols.get(rel.parent_table) || new Set();
+    rel.parent_columns.forEach((c) => prev.add(c));
+    hotCols.set(rel.parent_table, prev);
+  } else if (selectedTable) {
+    hotTables.add(selectedTable);
+    relations.forEach((rel) => {
+      if (rel.child_table === selectedTable || rel.parent_table === selectedTable) {
+        hotTables.add(rel.child_table);
+        hotTables.add(rel.parent_table);
+      }
+    });
+  }
+  const filtering = filter !== "all" && selectedRel == null && !selectedTable;
+  if (filtering) {
+    relations.forEach((rel) => {
+      if (relKindOk(rel)) { hotTables.add(rel.child_table); hotTables.add(rel.parent_table); }
+    });
+  }
+  const dimming = selectedRel != null || !!selectedTable || filtering;
+  document.querySelectorAll(".table").forEach((el) => {
+    const name = el.dataset.table;
+    el.classList.toggle("hot", hotTables.has(name) && (selectedRel != null || !!selectedTable));
+    el.classList.toggle("dim", dimming && !hotTables.has(name));
+    el.querySelectorAll(".col").forEach((col) => {
+      const set = hotCols.get(name);
+      col.classList.toggle("hot", !!(set && set.has(col.dataset.col)));
+    });
+  });
+  svg.querySelectorAll("g[data-i]").forEach((g) => {
+    const i = Number(g.dataset.i);
+    const rel = relations[i];
+    const selected = selectedRel === i || (!!selectedTable && (rel.child_table === selectedTable || rel.parent_table === selectedTable));
+    const shown = filter === "all" || relKindOk(rel);
+    const faded = !shown || ((selectedRel != null || !!selectedTable) && !selected);
+    g.setAttribute("opacity", faded ? "0.07" : "1");
+    const color = selected ? "#c2410c" : edgeColor(rel);
+    const wire = g.querySelector(".wire");
+    wire.setAttribute("stroke", color);
+    wire.setAttribute("stroke-width", selected ? "2.8" : "1.6");
+    g.querySelectorAll("line, circle, rect").forEach((node) => node.setAttribute("stroke", color));
+  });
+}
+
+function scheduleEdges() {
+  if (edgeFrame) cancelAnimationFrame(edgeFrame);
+  edgeFrame = requestAnimationFrame(() => { edgeFrame = 0; paint(); });
+}
+
+function applyTransform() {
+  world.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+}
+function contentBounds() {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  tables.forEach((t) => {
+    minX = Math.min(minX, t.x); minY = Math.min(minY, t.y - 32);
+    maxX = Math.max(maxX, t.x + t.w); maxY = Math.max(maxY, t.y + t.h);
+  });
+  relations.forEach((rel) => (rel.points || []).forEach((p) => {
+    minX = Math.min(minX, p.x); minY = Math.min(minY, p.y);
+    maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y);
+  }));
+  return { minX, minY, maxX, maxY };
+}
+function fit() {
+  const b = contentBounds();
+  const pad = 36;
+  const bw = b.maxX - b.minX + pad * 2;
+  const bh = b.maxY - b.minY + pad * 2;
+  const vw = viewport.clientWidth, vh = viewport.clientHeight;
+  scale = Math.min(vw / bw, vh / bh);
+  tx = (vw - bw * scale) / 2 - b.minX * scale + pad * scale;
+  ty = (vh - bh * scale) / 2 - b.minY * scale + pad * scale;
+  applyTransform();
+}
+
+viewport.addEventListener("pointerdown", (e) => {
+  if (e.target.closest(".table") || e.target.closest("#edges")) return;
+  viewport.classList.add("panning");
+  const sx = e.clientX, sy = e.clientY, ox = tx, oy = ty;
+  const move = (ev) => { tx = ox + ev.clientX - sx; ty = oy + ev.clientY - sy; applyTransform(); };
+  const up = () => {
+    viewport.classList.remove("panning");
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
+});
+viewport.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const rect = viewport.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  const next = Math.min(2.4, Math.max(0.18, scale * (e.deltaY < 0 ? 1.08 : 1 / 1.08)));
+  tx = mx - (mx - tx) * (next / scale);
+  ty = my - (my - ty) * (next / scale);
+  scale = next;
+  applyTransform();
+}, { passive: false });
+
+document.getElementById("zoom-in").onclick = () => { scale = Math.min(2.4, scale * 1.15); applyTransform(); };
+document.getElementById("zoom-out").onclick = () => { scale = Math.max(0.18, scale / 1.15); applyTransform(); };
+document.getElementById("fit").onclick = fit;
+document.getElementById("reset").onclick = () => {
+  tables.forEach((t) => {
+    t.x = t.x0; t.y = t.y0;
+    const el = document.querySelector(`.table[data-table="${CSS.escape(t.name)}"]`);
+    if (el) { el.style.left = t.x + "px"; el.style.top = t.y + "px"; }
+  });
+  selectedRel = null; selectedTable = null;
+  paint(); fit();
+};
+qEl.addEventListener("input", () => { selectedRel = null; selectedTable = null; paint(); });
+document.getElementById("filters").addEventListener("click", (e) => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  filter = btn.dataset.filter;
+  document.querySelectorAll("#filters button").forEach((b) => b.classList.toggle("on", b === btn));
+  selectedRel = null;
+  selectedTable = null;
+  paint();
+});
+
+renderTables();
+paint();
+fit();
+document.body.dataset.ready = "1";
+</script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+{
+  "source_csv_sha256": "88390088cdbe1d1f530d89121c5c6b96f11ba4f38af171fc3d0497f746b92707",
+  "source_csv_row_count": 428,
+  "assignment_method": "Events are assigned when event_time is within the Cursor run createdAt through updatedAt, plus a 30 second post-completion billing-emission grace window. Runs were sequential and non-overlapping. CSV token values are authoritative; stream token deltas are not used for billing totals.",
+  "token_fields": {
+    "input": "prompt-text-tokens",
+    "cache_read": "cached-prompt-text-tokens",
+    "cache_write": "cache-write-text-tokens",
+    "output": "completion-text-tokens"
+  },
+  "runs": [
+    {
+      "run": "S1",
+      "cursor_start_time": "2026-12-05T05:51:33.967Z",
+      "cursor_end_time": "2026-12-05T05:54:00.917Z",
+      "event_count": 4,
+      "strict_window_event_count": 4,
+      "post_end_grace_event_count": 0,
+      "post_end_grace_event_times": [],
+      "by_model": {
+        "grok-4.7-high": {
+          "event_count": 4,
+          "input": 35291,
+          "cache_read": 58752,
+          "cache_write": 0,
+          "output": 10227
+        }
+      },
+      "first_event_time": "2026-12-05T05:51:37.505Z",
+      "last_event_time": "2026-12-05T05:53:59.324Z"
+    },
+    {
+      "run": "S2",
+      "cursor_start_time": "2026-12-05T05:55:41.526Z",
+      "cursor_end_time": "2026-12-05T05:57:06.123Z",
+      "event_count": 5,
+      "strict_window_event_count": 5,
+      "post_end_grace_event_count": 0,
+      "post_end_grace_event_times": [],
+      "by_model": {
+        "grok-4.7-high": {
+          "event_count": 5,
+          "input": 34351,
+          "cache_read": 93952,
+          "cache_write": 0,
+          "output": 7479
+        }
+      },
+      "first_event_time": "2026-12-05T05:55:46.216Z",
+      "last_event_time": "2026-12-05T05:57:04.310Z"
+    },
+    {
+      "run": "B1",
+      "cursor_start_time": "2026-12-05T05:58:46.545Z",
+      "cursor_end_time": "2026-12-05T06:27:27.239Z",
+      "event_count": 60,
+      "strict_window_event_count": 59,
+      "post_end_grace_event_count": 1,
+      "post_end_grace_event_times": [
+        "2026-12-05T06:27:31.752Z"
+      ],
+      "by_model": {
+        "gemini-3.1-pro": {
+          "event_count": 1,
+          "input": 9172,
+          "cache_read": 0,
+          "cache_write": 0,
+          "output": 1662
+        },
+        "grok-4.7-high": {
+          "event_count": 59,
+          "input": 424655,
+          "cache_read": 7285760,
+          "cache_write": 0,
+          "output": 120008
+        }
+      },
+      "first_event_time": "2026-12-05T05:58:52.353Z",
+      "last_event_time": "2026-12-05T06:27:31.752Z"
+    },
+    {
+      "run": "B2",
+      "cursor_start_time": "2026-12-05T06:28:54.880Z",
+      "cursor_end_time": "2026-12-05T07:13:05.852Z",
+      "event_count": 87,
+      "strict_window_event_count": 87,
+      "post_end_grace_event_count": 0,
+      "post_end_grace_event_times": [],
+      "by_model": {
+        "claude-sonnet-5-5-high": {
+          "event_count": 20,
+          "input": 42,
+          "cache_read": 340202,
+          "cache_write": 23186,
+          "output": 7373
+        },
+        "gemini-3.1-pro": {
+          "event_count": 1,
+          "input": 10866,
+          "cache_read": 0,
+          "cache_write": 0,
+          "output": 1584
+        },
+        "grok-4.7-high": {
+          "event_count": 66,
+          "input": 517733,
+          "cache_read": 9648896,
+          "cache_write": 0,
+          "output": 142116
+        }
+      },
+      "first_event_time": "2026-12-05T06:29:00.326Z",
+      "last_event_time": "2026-12-05T07:13:03.810Z"
+    },
+    {
+      "run": "B3",
+      "cursor_start_time": "2026-12-05T07:14:14.681Z",
+      "cursor_end_time": "2026-12-05T07:32:01.734Z",
+      "event_count": 50,
+      "strict_window_event_count": 50,
+      "post_end_grace_event_count": 0,
+      "post_end_grace_event_times": [],
+      "by_model": {
+        "grok-4.7-high": {
+          "event_count": 50,
+          "input": 176782,
+          "cache_read": 5076608,
+          "cache_write": 0,
+          "output": 84929
+        }
+      },
+      "first_event_time": "2026-12-05T07:14:19.529Z",
+      "last_event_time": "2026-12-05T07:32:00.480Z"
+    },
+    {
+      "run": "C",
+      "cursor_start_time": "2026-12-05T07:33:01.536Z",
+      "cursor_end_time": "2026-12-05T08:13:53.058Z",
+      "event_count": 77,
+      "strict_window_event_count": 76,
+      "post_end_grace_event_count": 1,
+      "post_end_grace_event_times": [
+        "2026-12-05T08:14:00.391Z"
+      ],
+      "by_model": {
+        "claude-sonnet-5-5-high": {
+          "event_count": 23,
+          "input": 52,
+          "cache_read": 821926,
+          "cache_write": 59982,
+          "output": 15852
+        },
+        "grok-4.7-high": {
+          "event_count": 54,
+          "input": 409387,
+          "cache_read": 6296576,
+          "cache_write": 0,
+          "output": 117658
+        }
+      },
+      "first_event_time": "2026-12-05T07:33:07.094Z",
+      "last_event_time": "2026-12-05T08:14:00.391Z"
+    }
+  ],
+  "assigned_totals_by_model": {
+    "claude-sonnet-5-5-high": {
+      "event_count": 43,
+      "input": 94,
+      "cache_read": 1162128,
+      "cache_write": 83168,
+      "output": 23225
+    },
+    "gemini-3.1-pro": {
+      "event_count": 2,
+      "input": 20038,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 3246
+    },
+    "grok-4.7-high": {
+      "event_count": 238,
+      "input": 1598199,
+      "cache_read": 28460544,
+      "cache_write": 0,
+      "output": 482417
+    }
+  },
+  "assigned_event_count": 283,
+  "unassigned_event_count": 145,
+  "unassigned_event_time_range": {
+    "first": "2026-12-04T07:15:05.572Z",
+    "last": "2026-12-04T18:13:53.266Z"
+  },
+  "redactions": "billing item IDs, user email addresses, Cursor agent/run IDs, project refs, keys, tokens, and raw CSV rows are omitted"
+}
