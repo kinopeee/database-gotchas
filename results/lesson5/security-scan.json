@@ -133,5 +133,44 @@
       "Exact-match scan covered project refs, Supabase project URLs, publishable keys, Cursor agent/run IDs, and billing CSV Billing Item IDs / Principal IDs / User Email. Generic scan covered JWT-like tokens, sb_publishable keys, database/Supabase URLs, email-shaped strings, scoped PAT UUIDs, and Cursor ID shapes.",
       "The MP4 files are silent H.264 videos generated from already-scanned local pages; binary scan found no exact or generic hits."
     ]
+  },
+  "media_revision_scan": {
+    "files": {
+      "docs/lesson5/er/diff.html": {
+        "bytes": 65978,
+        "sha256": "16f1ca170df7965dcb2e70fc87e2602f5044b4be3da7e6f7e01dd6fd5b547821",
+        "hits": []
+      },
+      "docs/lesson5/index.html": {
+        "bytes": 21230,
+        "sha256": "bcaf8f99e65f4e5bb2209b23fe1fefa1220fce9546ae526435d5e91132189986",
+        "hits": []
+      },
+      "docs/ja/lesson5/index.html": {
+        "bytes": 24160,
+        "sha256": "849aabf06d3057013b28120740c1af3d454144e7875bc81dcfea4246488deaab",
+        "hits": []
+      },
+      "docs/lesson5/media/lesson5-er-grid.png": {
+        "bytes": 691164,
+        "sha256": "a9a45835589cf143b50f2bfd5252758a216de1364ef10646996f8c8baa77e2b8",
+        "hits": []
+      },
+      "docs/lesson5/media/lesson5-er-ja.mp4": {
+        "bytes": 9700977,
+        "sha256": "3e6cecc0017a0abb5472472e03fdeeadcf3dc2d55b3a23b8e35d1e7caf643130",
+        "hits": []
+      },
+      "docs/lesson5/media/lesson5-er-en.mp4": {
+        "bytes": 9538483,
+        "sha256": "e72055b39d1b49de6dfd105a90d8a28e5e9b1880ef542fdf214a07bd68c3d726",
+        "hits": []
+      }
+    },
+    "result": "pass",
+    "notes": [
+      "Exact-match scan covered project refs, Supabase project URLs, publishable keys, Cursor agent/run IDs, billing CSV Billing Item IDs / Principal IDs / User Email, and session token material available to the experiment records. Generic scan covered JWT-like tokens, sb_publishable keys, database/Supabase URLs, email-shaped strings, Cursor ID shapes. External network behavior in diff.html was checked separately; the SVG XML namespace and x264 encoder metadata URL are non-network strings.",
+      "The revised MP4 files are silent H.264 videos generated from already-scanned local pages. No audio stream is present."
+    ]
   }
 }
