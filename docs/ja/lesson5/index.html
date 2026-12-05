@@ -17,6 +17,7 @@
 .article table{min-width:680px}
 .article a{color:#9dccff}
 .article hr{border:0;border-top:1px solid rgba(96,125,160,.3);margin:28px 0}
+.hero-media{margin:22px 0 30px;padding:10px;border-radius:18px;background:rgba(20,35,58,.58);box-shadow:0 14px 40px rgba(0,0,0,.22)}.hero-media video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#08111f}.hero-media img{display:block;width:100%;height:auto}
 .original-link{display:inline-block;margin-top:12px;padding:10px 14px;border:1px solid rgba(74,168,255,.3);border-radius:12px;background:rgba(74,168,255,.08);color:#9dccff;text-decoration:none;font-weight:750}
 </style>
 </head>
@@ -24,6 +25,7 @@
 <header class="hero"><div class="eyebrow">データベースあるある</div><h1>データベースあるある #5: つながりが書かれていない古い DB。AI は ER 図を描けるか</h1><p class="language-switch"><a href="../../lesson5/" hreflang="en" lang="en">English page</a> · <a href="../lesson4/">#4: N+1</a></p></header>
 <section class="article-section"><article class="article">
 <p><a href="https://kinopeee.github.io/database-gotchas/ja/lesson4/">#4: N+1</a> の続きです。</p>
+<figure class="hero-media"><video controls playsinline preload="metadata" poster="../../lesson5/media/lesson5-er-grid.png" aria-label="第5弾 ER 図実験の動画"><source src="../../lesson5/media/lesson5-er-ja.mp4" type="video/mp4"><img src="../../lesson5/media/lesson5-er-grid.png" alt="B1、B2、B3、C の4つの ER 図"></video></figure>
 <h2>今回のあるある</h2>
 <p>データベースは、たくさんの表（テーブル）でできています。「受注」の表には得意先の番号が入っていて、その番号で「得意先」の表を引くと、名前や住所が分かります。このような表と表のつながりを、線で結んで一枚の図にしたものが <strong>ER 図</strong>です。知らないシステムを理解するときの地図になります。</p>
 <p>本来、このつながりはデータベース自身に登録できます。「受注の得意先番号は、得意先の表の番号を指す」という約束で、<strong>外部キー</strong>と呼びます。登録してあれば、ツールが ER 図を自動で描いてくれます。</p>

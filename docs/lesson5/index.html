@@ -17,6 +17,7 @@
 .article table{min-width:680px}
 .article a{color:#9dccff}
 .article hr{border:0;border-top:1px solid rgba(96,125,160,.3);margin:28px 0}
+.hero-media{margin:22px 0 30px;padding:10px;border-radius:18px;background:rgba(20,35,58,.58);box-shadow:0 14px 40px rgba(0,0,0,.22)}.hero-media video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#08111f}.hero-media img{display:block;width:100%;height:auto}
 .original-link{display:inline-block;margin-top:12px;padding:10px 14px;border:1px solid rgba(74,168,255,.3);border-radius:12px;background:rgba(74,168,255,.08);color:#9dccff;text-decoration:none;font-weight:750}
 </style>
 </head>
@@ -24,6 +25,7 @@
 <header class="hero"><div class="eyebrow">Database Gotchas</div><h1>Database Gotchas #5: An old database with no recorded relationships. Can AI draw its ER diagram?</h1><p class="language-switch"><a href="../ja/lesson5/" hreflang="ja" lang="ja">日本語ページ</a> · <a href="../lesson4/">#4: N+1</a></p></header>
 <section class="article-section"><article class="article">
 <p>This continues <a href="https://kinopeee.github.io/database-gotchas/lesson4/">#4: N+1</a>.</p>
+<figure class="hero-media"><video controls playsinline preload="metadata" poster="./media/lesson5-er-grid.png" aria-label="Lesson 5 ER experiment video"><source src="./media/lesson5-er-en.mp4" type="video/mp4"><img src="./media/lesson5-er-grid.png" alt="Four ER diagrams from runs B1, B2, B3, and C"></video></figure>
 <h2>This lesson&#x27;s gotcha</h2>
 <p>A database is made of many tables. The &quot;orders&quot; table holds a customer number, and looking that number up in the &quot;customers&quot; table gives you the name and address. An <strong>ER diagram</strong> is a single picture that connects tables with lines to show these relationships. It is the map you use to understand a system you don&#x27;t know.</p>
 <p>A database can record these relationships itself. You declare that &quot;the customer number in orders points to the number in the customers table.&quot; That declaration is called a <strong>foreign key</strong>. When foreign keys are declared, a tool can draw the ER diagram for you.</p>
