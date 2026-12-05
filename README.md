@@ -8,6 +8,7 @@ Database Gotchas is a series that demonstrates one common database pitfall at a 
 - #2: [Fixing a permission error](https://kinopeee.github.io/database-gotchas/lesson2/) — comparing permission repair with and without evidence. [Report](REPORT-lesson2.md)
 - #3 side story: [The AI went looking for past answers](https://kinopeee.github.io/database-gotchas/lesson3-side/)
 - #4: [N+1](https://kinopeee.github.io/database-gotchas/lesson4/) — every query is fast, but the page is slow
+- #5: [An old database with no recorded relationships](https://kinopeee.github.io/database-gotchas/lesson5/) — measuring wrong and missing inferred ER relationships
 
 ## What the #1 public page shows
 

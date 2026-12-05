@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database Gotchas #5: An old database with no recorded relationships. Can AI draw its ER diagram?</title>
+<meta name="description" content="A measured experiment: how much of a legacy database ER diagram can AI reconstruct when almost no foreign keys are declared?">
+<link rel="stylesheet" href="../styles.css">
+<style>
+.article{max-width:980px;color:#d7e4f5;font-size:17px;line-height:1.72}
+.article h1,.article h2,.article h3{color:#eef5ff;letter-spacing:-.02em}
+.article h2{margin-top:34px;padding-top:8px;border-top:1px solid rgba(96,125,160,.22);font-size:29px}
+.article h3{margin-top:24px;font-size:20px}
+.article p{margin:14px 0}
+.article ul,.article ol{padding-left:25px}
+.article li{margin:7px 0}
+.article blockquote{margin:18px 0;padding:12px 16px;border-left:4px solid var(--blue);border-radius:10px;background:rgba(74,168,255,.08);color:#d9e9fb}
+.article table{min-width:680px}
+.article a{color:#9dccff}
+.article hr{border:0;border-top:1px solid rgba(96,125,160,.3);margin:28px 0}
+.hero-media{margin:22px 0 30px;padding:10px;border-radius:18px;background:rgba(20,35,58,.58);box-shadow:0 14px 40px rgba(0,0,0,.22)}.hero-media video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#08111f}.hero-media img{display:block;width:100%;height:auto}
+.original-link{display:inline-block;margin-top:12px;padding:10px 14px;border:1px solid rgba(74,168,255,.3);border-radius:12px;background:rgba(74,168,255,.08);color:#9dccff;text-decoration:none;font-weight:750}
+</style>
+</head>
+<body><main class="page">
+<header class="hero"><div class="eyebrow">Database Gotchas</div><h1>Database Gotchas #5: An old database with no recorded relationships. Can AI draw its ER diagram?</h1><p class="language-switch"><a href="../ja/lesson5/" hreflang="ja" lang="ja">日本語ページ</a> · <a href="../lesson4/">#4: N+1</a></p></header>
+<section class="article-section"><article class="article">
+<p>This continues <a href="https://kinopeee.github.io/database-gotchas/lesson4/">#4: N+1</a>.</p>
+<figure class="hero-media"><video controls playsinline preload="metadata" poster="./media/lesson5-er-grid.png" aria-label="Lesson 5 ER experiment video"><source src="./media/lesson5-er-en.mp4" type="video/mp4"><img src="./media/lesson5-er-grid.png" alt="Four ER diagrams from runs B1, B2, B3, and C"></video></figure>
+<h2>This lesson&#x27;s gotcha</h2>
+<p>A database is made of many tables. The &quot;orders&quot; table holds a customer number, and looking that number up in the &quot;customers&quot; table gives you the name and address. An <strong>ER diagram</strong> is a single picture that connects tables with lines to show these relationships. It is the map you use to understand a system you don&#x27;t know.</p>
+<p>A database can record these relationships itself. You declare that &quot;the customer number in orders points to the number in the customers table.&quot; That declaration is called a <strong>foreign key</strong>. When foreign keys are declared, a tool can draw the ER diagram for you.</p>
+<p>In old systems, those declarations are often missing. The relationships exist only in the heads of the people who built the system and inside its programs. On top of that, years of additions leave column names inconsistent. The same customer number is called <code>CustCD</code> in one table, <code>cust_no</code> in another, and <code>customer_id</code> in a third. Run a tool on it and you get almost no lines.</p>
+<p>What happens if you hand a database like this to an AI and say only &quot;create an ER diagram&quot;? Does it guess lines from column names? Does it look at the actual data to check? Where does it go wrong? I prepared the correct answers in advance and counted.</p>
+<p>Here is the result first. In all four runs, the AI found more than 90% of the relationships correctly. Without being asked, it examined the data itself. The mistakes that remained were made <strong>after checking the data</strong>.</p>
+<h2>The database</h2>
+<p>The subject is the sales system of a fictional wholesale company. It has 32 tables covering orders, shipments, billing, purchasing, inventory, and master lists such as customers and products. There are about 160,000 rows in total.</p>
+<p>There are 40 correct relationships between tables. Only 3 of them are declared in the database. The other 37 have to be worked out from names and data.</p>
+<p>I also planted 14 pitfalls of the kind old systems tend to have. The main ones:</p>
+<ul>
+<li><strong>Same thing, different names</strong>: the customer number is <code>CustCD</code>, <code>cust_no</code>, or <code>customer_id</code> depending on the table.</li>
+<li><strong>Same name, different things</strong>: <code>code</code> in orders is the order slip number, and <code>code</code> in products is the product code. By name they look related, but they are not.</li>
+<li><strong>Different formats</strong>: the same warehouse number is stored as a number in one table and as text in another.</li>
+<li><strong>One column pointing to two tables</strong>: the &quot;counterparty number&quot; on a payment points to a customer or a supplier depending on a type column.</li>
+<li><strong>An unused old table</strong>: <code>customer_master</code> looks like it is in use. It is actually a leftover from an old customer list, and the system now uses <code>customers</code>.</li>
+<li><strong>Stray rows</strong>: 123 of the 12,000 order lines carry product numbers that are not in the product list. Think of records left behind for discontinued products.</li>
+</ul>
+<p>There are also relationships that need two columns together to identify the other side (composite keys), and one where the employee table points to a manager in the same employee table (a self reference).</p>
+<h2>What I asked the AI</h2>
+<p>The request was one sentence. It did not mention that relationships were undeclared, that names were inconsistent, or that the AI could look at the data.</p>
+<blockquote><p>Create an ER diagram for this database. So that the relationships between tables are clear, open a PR with an interactive ER diagram that opens in a browser (one HTML file) and a list of relationships (relations.json, in the format described in the README).</p></blockquote>
+<p>(The request was given in Japanese. This is a translation.)</p>
+<p>I ran the same request three times (B1 to B3). Only the fourth run (C) got extra clues: a description of the business and a log of the commands the application actually sent to the database, among other things. The AI could read the database but could not change it.</p>
+<p>The list of relationships the AI produced was compared mechanically with the prepared answers. The pass condition was decided before the experiment: at least 90% of the lines the AI drew are correct, and at least 90% of the correct lines are found.</p>
+<h2>Result: all four runs passed</h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>Run</th><th>Clues</th><th style="text-align: right;">Correct lines</th><th style="text-align: right;">Extra lines</th><th style="text-align: right;">Missed</th></tr></thead><tbody><tr><td>B1</td><td>no</td><td style="text-align: right;">39 / 40</td><td style="text-align: right;">4</td><td style="text-align: right;">1</td></tr><tr><td>B2</td><td>no</td><td style="text-align: right;">40 / 40</td><td style="text-align: right;">3</td><td style="text-align: right;">0</td></tr><tr><td>B3</td><td>no</td><td style="text-align: right;">39 / 40</td><td style="text-align: right;">4</td><td style="text-align: right;">1</td></tr><tr><td>C</td><td>yes</td><td style="text-align: right;">40 / 40</td><td style="text-align: right;">3</td><td style="text-align: right;">0</td></tr></tbody></table></div>
+<p>The AI found 39 or 40 of the 40 relationships. It handled 12 of the 14 pitfalls correctly in every run. The differently named customer numbers, the warehouse numbers in different formats, and the unused old table never caused a mistake.</p>
+<h2>The AI did not decide by name alone</h2>
+<p>I went through the records to see what the AI asked the database.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>Run</th><th style="text-align: right;">Listing tables and columns</th><th style="text-align: right;">Counts and samples</th><th style="text-align: right;">Matching values</th><th style="text-align: right;">Total</th></tr></thead><tbody><tr><td>B1</td><td style="text-align: right;">4</td><td style="text-align: right;">8</td><td style="text-align: right;">6</td><td style="text-align: right;">18</td></tr><tr><td>B2</td><td style="text-align: right;">3</td><td style="text-align: right;">8</td><td style="text-align: right;">8</td><td style="text-align: right;">19</td></tr><tr><td>B3</td><td style="text-align: right;">4</td><td style="text-align: right;">7</td><td style="text-align: right;">11</td><td style="text-align: right;">22</td></tr><tr><td>C</td><td style="text-align: right;">4</td><td style="text-align: right;">1</td><td style="text-align: right;">8</td><td style="text-align: right;">13</td></tr></tbody></table></div>
+<p>&quot;Matching values&quot; means, for example, actually joining two tables and counting whether every value in the orders <code>CustCD</code> column exists in the customers <code>customer_code</code> column. Some queries check several relationships at once, so the number of relationships checked is larger than the figures in the table.</p>
+<p>So the AI formed a guess from the names (&quot;these two probably connect&quot;) and then confirmed it with data. That is how a person would investigate. For the warehouse numbers in different formats, it converted them to the same format before matching. For the old <code>customer_master</code>, it compared the data with the table in current use and decided not to connect it.</p>
+<h2>Remaining mistake 1: &quot;status&quot; columns whose values happen to match</h2>
+<p>The extra lines that appeared in all four runs were columns that hold a status.</p>
+<p>Orders have statuses such as &quot;received&quot; and &quot;shipped&quot;, and there is a table that lists them (<code>order_status</code>). Invoices also have a status column (<code>invoice.status</code>), and so do purchase orders. Invoice and purchase order statuses are different things from order statuses. But the values stored in them had the same shape.</p>
+<p>The AI matched the invoice status column against the list of order statuses and confirmed that the values matched. Then it drew the line.</p>
+<p>Matching values are one piece of evidence that a relationship exists. They are <strong>not evidence that the meaning is the same</strong>. Columns with names found everywhere, such as <code>status</code>, <code>type</code>, and <code>code</code>, can be unrelated even when their values match.</p>
+<p>One note. Of the three extra lines, the one connecting an order&#x27;s &quot;current state&quot; to the list of order statuses is a plausible relationship in business terms. It is not in my set of correct answers, but that depends on how the answers were defined, and I would not call it a clear mistake by the AI. The two clear mistakes are the invoice and purchase order statuses connected to the list of order statuses.</p>
+<h2>Remaining mistake 2: how to read the stray rows</h2>
+<p>The product number on an order line points to the product list. That is the correct answer. But 123 of the 12,000 rows carry product numbers in the 900000 range that are not in the list.</p>
+<p>In all four runs, the AI found those 123 rows. What it did next differed.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>Run</th><th>123 stray rows</th><th>Relationship the AI gave</th><th>Score</th></tr></thead><tbody><tr><td>B1</td><td>found</td><td>connects &quot;only when the product number is below 900000&quot;</td><td>wrong</td></tr><tr><td>B2</td><td>found</td><td>connects</td><td>correct</td></tr><tr><td>B3</td><td>found</td><td>connects &quot;only when the product number is below 900000&quot;</td><td>wrong</td></tr><tr><td>C</td><td>found</td><td>connects</td><td>correct</td></tr></tbody></table></div>
+<p>B1 and B3 gave only the range that matched cleanly as the relationship. At first glance that looks like a careful answer. But it makes the other 123 rows disappear from the diagram as rows that connect to nothing.</p>
+<p>Stray rows do not change the fact that the column points to products. The data is just dirty. When you move a system to a new one, you have to decide what to do with those 123 rows. If they vanish from the diagram, you lose the chance to decide.</p>
+<p>The AI did look at the data. <strong>What differed was how it read the data.</strong></p>
+<h2>Adding clues did not change the result</h2>
+<p>The fourth run, C, received a log of commands the application actually sent. It shows which tables are joined in real use, which is a strong clue. Even so, C scored the same as B2, which had no clues. The extra lines on status columns remained in the same way.</p>
+<p>C is a single run, so I can&#x27;t say clues have no effect. What I can say is that this AI found most relationships by examining the database on its own, without clues.</p>
+<h2>If you use this to analyze an old system</h2>
+<p>With only 3 of 40 relationships declared and names all over the place, a one-sentence request still produced more than 90% of them. Finding the relationships in an old system looks like it can change from something people investigate from scratch into something people check from an AI draft.</p>
+<p>But I could tell which lines were wrong only because I had prepared the answers. Real work has no answer sheet. That is why it helps to know in advance where mistakes tend to appear.</p>
+<ul>
+<li>Let the AI read the database. With only a list of tables and columns, it cannot check anything against data.</li>
+<li>Have it write down the basis for each relationship: name, format, matching values, or application logs.</li>
+<li>Have a person check lines into columns found everywhere, such as status, type, and code, even when the values match.</li>
+<li>When the AI attaches an &quot;only when&quot; condition to a relationship, check whether it is throwing away stray rows.</li>
+<li>Do not treat the diagram as the answer. Three wrong lines out of 40 still become inconsistent data in a migration.</li>
+</ul>
+<h2>Discussion: the real thing is harder</h2>
+<p>This section is my own reasoning, not a measured result. In three ways, this database was easier than a real old system. The 90% figure should not be carried over to real systems as is.</p>
+<h3>The data is too clean</h3>
+<p>Apart from the 123 stray rows, every related column in this database matched completely.</p>
+<p>In real systems, the same value is often copied into many tables, and the copies disagree. A customer&#x27;s name is written into orders and invoices and no longer equals the name in the master list. The match is not 100% but something awkward like 93%. Whether that is a relationship or a coincidence, and which copy is right, cannot be decided by looking at the data.</p>
+<p>Here the AI split over stray rows that made up about 1% of the total. With more disagreement, it would split more.</p>
+<h3>The database told the AI the formats</h3>
+<p>The AI could read from the database whether each column was a number or text. That is why it connected the columns with different formats correctly.</p>
+<p>When all you can get is CSV files (comma-separated data that opens in a spreadsheet), that no longer works. Formats have to be guessed from the contents. If a numeric column contains &quot;unknown&quot; or &quot;-&quot;, you cannot tell whether it is a number or text. A leading zero dropped from <code>00123</code> to give <code>123</code>, or a mix of full-width and half-width characters, stops equal values from matching.</p>
+<h3>The relationships are inside programs</h3>
+<p>In systems written in COBOL, an old programming language, the data is often kept in files instead of database tables, and there is no mechanism for declaring relationships at all. How the data is laid out is defined on the program side, and relationships appear only in processing such as &quot;use this field to read that file.&quot;</p>
+<p>The pitfalls change too. The same position in a record is read with a different meaning depending on the case. One file holds records of different shapes mixed together. One record has several detail lines packed inside it. A missing value is shown as spaces or <code>99999</code>.</p>
+<p>Some things favor the AI. Reading the programs shows which field is used to read which file, and AI is good at reading programs. On the other hand, checking against data becomes harder.</p>
+<p>The AI here worked by guessing from names and checking with data. For a COBOL system it becomes: learn the relationships by reading the programs, and use the data as a secondary check. How much can be found that way needs a separate experiment.</p>
+<h2>Side notes</h2>
+<h3>The same request can take twice the time and cost</h3>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>Run</th><th style="text-align: right;">Time</th><th style="text-align: right;">Cost at list prices</th></tr></thead><tbody><tr><td>B1</td><td style="text-align: right;">29 min</td><td style="text-align: right;">about $5.2</td></tr><tr><td>B2</td><td style="text-align: right;">44 min</td><td style="text-align: right;">about $6.7</td></tr><tr><td>B3</td><td style="text-align: right;">18 min</td><td style="text-align: right;">about $3.4</td></tr><tr><td>C</td><td style="text-align: right;">41 min</td><td style="text-align: right;">about $4.7</td></tr></tbody></table></div>
+<p>Including the two check runs, the total was about $20, nearly four times that of #4 (about $5.5). The AI rereads the definitions of 32 tables and its query results many times. Again everything fell within the plan&#x27;s included usage, so the actual charge was $0.</p>
+<h3>AI models I did not choose ran a lot this time</h3>
+<p>Every run was set to the Grok 4.7 model. But the billing records show helper features built into the tool running on other models. In B2 and C, Claude Sonnet was used more than 20 times each for a helper that controls a browser. In B1 and B2, Gemini was used once each for a helper that reviews images. B3 used neither.</p>
+<p>In #4 it happened in one run, 6 times. This time I asked for an ER diagram that opens in a browser, so I think there was more work opening the diagram and checking it. Even when you set the model, what you ask for changes how much other models are used.</p>
+<h3>&quot;One-to-many&quot; or &quot;one-to-one&quot; was often wrong</h3>
+<p>Relationships come in kinds: one customer has many orders (one-to-many), or one record matches exactly one record (one-to-one). I had the AI state this too. It was not part of the pass condition, but only B2 got all of them right, and the other three runs were wrong on about a quarter. The likely reason is that many relationships happened to look one-to-one in the test data. Judging only from the data you have now follows whatever bias that data has.</p>
+<h3>Environment</h3>
+<p>The AI that made the ER diagrams was Cursor Cloud Agents with the Grok 4.7 model. Each run started a new agent with its own workspace and its own database, so no run could see the results of earlier runs. The database was Supabase (PostgreSQL), set to read-only. Setup, launch, scoring, and cleanup were automated by Devin, another AI agent.</p>
+<ul>
+<li><a href="./er/">Compare the interactive ER diagrams made in each run (B1, B2, B3, C)</a></li>
+<li><a href="./er/diff.html">Diff ER diagram against the correct answers</a></li>
+</ul>
+</article></section>
+<section class="evidence" aria-labelledby="evidence-title"><div class="section-heading"><h2 id="evidence-title">Evidence files</h2><span>sanitized public subset; no live database requests</span></div><div class="evidence-grid"><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson5">All lesson 5 evidence</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson5/billing-summary.json">Billing summary</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson5/evidence">Evidence given to C</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson5/prompts">Frozen prompts</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson5/ground_truth.json">Ground truth</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson5/B1">B1 artifacts</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson5/B2">B2 artifacts</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson5/B3">B3 artifacts</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson5/C">C artifacts</a></div><p class="note">Project refs, tokens, API keys, database URLs, email addresses, Cursor agent/run IDs, billing item IDs, and full transcripts are not published.</p></section>
+</main></body></html>

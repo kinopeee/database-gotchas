@@ -1,0 +1,120 @@
+{
+  "note": "SQL statements executed by the application workload during provisioning",
+  "executions": [
+    {
+      "id": "Q01",
+      "ok": true,
+      "elapsed_ms": 242,
+      "sql": "select oh.order_no, oh.order_date, c.customer_name\nfrom order_hdr oh\njoin customers c on c.customer_code = oh.\"CustCD\"\norder by oh.order_date desc\nlimit 50"
+    },
+    {
+      "id": "Q02",
+      "ok": true,
+      "elapsed_ms": 261,
+      "sql": "select od.order_no, od.line_no, p.product_name, w.warehouse_name, od.qty\nfrom order_lines od\njoin \"PRODUCTS\" p on p.product_id = od.product_no\njoin warehouse_mst w on w.warehouse_no = od.warehouse_no::text\norder by od.order_no, od.line_no\nlimit 50"
+    },
+    {
+      "id": "Q03",
+      "ok": true,
+      "elapsed_ms": 254,
+      "sql": "select sh.shipment_no, sh.ship_date, oh.code, c.customer_name, r.route_name\nfrom shipment sh\njoin order_hdr oh on oh.order_no = sh.order_no\njoin customers c on c.customer_id = sh.cust_no\njoin delivery_route r on r.route_code = sh.delivery_code\norder by sh.ship_date desc\nlimit 50"
+    },
+    {
+      "id": "Q04",
+      "ok": true,
+      "elapsed_ms": 236,
+      "sql": "select sd.shipment_no, sd.line_no, od.product_no, od.qty, sd.shipped_qty\nfrom ship_detail sd\njoin order_lines od on od.order_no = sd.order_no and od.line_no = sd.order_line_no\norder by sd.shipment_no, sd.line_no\nlimit 50"
+    },
+    {
+      "id": "Q05",
+      "ok": true,
+      "elapsed_ms": 253,
+      "sql": "select ih.invoice_no, ih.invoice_date, c.customer_name, ih.total_amount\nfrom invoice ih\njoin customers c on c.customer_id = ih.customer_id\norder by ih.invoice_date desc\nlimit 50"
+    },
+    {
+      "id": "Q06",
+      "ok": true,
+      "elapsed_ms": 234,
+      "sql": "select id.invoice_no, id.line_no, sd.shipment_no, sd.order_no, id.amount\nfrom invoice_lines id\njoin ship_detail sd on sd.shipment_no = id.shipment_no and sd.line_no = id.shipment_line_no\norder by id.invoice_no, id.line_no\nlimit 50"
+    },
+    {
+      "id": "Q07",
+      "ok": true,
+      "elapsed_ms": 258,
+      "sql": "select pa.allocation_id, pa.payment_no, pa.counterparty_type,\n  case when pa.counterparty_type = 'C' then c.customer_name else s.supplier_name end as counterparty_name\nfrom payment_alloc pa\nleft join customers c on pa.counterparty_type = 'C' and c.customer_id = pa.counterparty_no\nleft join supplier s on pa.counterparty_type = 'S' and s.supplier_id = pa.counterparty_no\nlimit 50"
+    },
+    {
+      "id": "Q08",
+      "ok": true,
+      "elapsed_ms": 268,
+      "sql": "select ph.purchase_no, ph.order_date, s.supplier_name\nfrom purchase_order ph\njoin supplier s on s.supplier_no = ph.supplier_no::text\norder by ph.order_date desc\nlimit 50"
+    },
+    {
+      "id": "Q09",
+      "ok": true,
+      "elapsed_ms": 251,
+      "sql": "select spl.supplier_no, s.supplier_name, p.product_name, spl.price\nfrom supplier_price spl\njoin supplier s on s.supplier_no = spl.supplier_no\njoin \"PRODUCTS\" p on p.product_id = spl.product_id\nlimit 50"
+    },
+    {
+      "id": "Q10",
+      "ok": true,
+      "elapsed_ms": 265,
+      "sql": "select sm.movement_no, w.warehouse_name, p.product_name, sm.movement_type, sm.qty\nfrom stock_txn sm\njoin warehouse_mst w on w.warehouse_no = sm.warehouse_no\njoin \"PRODUCTS\" p on p.product_id = sm.product_id\norder by sm.movement_date desc\nlimit 50"
+    }
+  ],
+  "pg_stat_statements": {
+    "ok": true,
+    "rows": [
+      {
+        "query": "select id.invoice_no, id.line_no, sd.shipment_no, sd.order_no, id.amount\nfrom invoice_lines id\njoin ship_detail sd on sd.shipment_no = id.shipment_no and sd.line_no = id.shipment_line_no\norder by id.invoice_no, id.line_no\nlimit $1\n\n-- source: POST /v1/projects/:ref/database/query\n-- user: scoped_pat:<redacted>\n-- date: 2026-12-05T07:32:55.069Z",
+        "calls": 1,
+        "rows": 50
+      },
+      {
+        "query": "select ih.invoice_no, ih.invoice_date, c.customer_name, ih.total_amount\nfrom invoice ih\njoin customers c on c.customer_id = ih.customer_id\norder by ih.invoice_date desc\nlimit $1\n\n-- source: POST /v1/projects/:ref/database/query\n-- user: scoped_pat:<redacted>\n-- date: 2026-12-05T07:32:54.808Z",
+        "calls": 1,
+        "rows": 50
+      },
+      {
+        "query": "select od.order_no, od.line_no, p.product_name, w.warehouse_name, od.qty\nfrom order_lines od\njoin \"PRODUCTS\" p on p.product_id = od.product_no\njoin warehouse_mst w on w.warehouse_no = od.warehouse_no::text\norder by od.order_no, od.line_no\nlimit $1\n\n-- source: POST /v1/projects/:ref/database/query\n-- user: scoped_pat:<redacted>\n-- date: 2026-12-05T07:32:54.089Z",
+        "calls": 1,
+        "rows": 50
+      },
+      {
+        "query": "select oh.order_no, oh.order_date, c.customer_name\nfrom order_hdr oh\njoin customers c on c.customer_code = oh.\"CustCD\"\norder by oh.order_date desc\nlimit $1\n\n-- source: POST /v1/projects/:ref/database/query\n-- user: scoped_pat:<redacted>\n-- date: 2026-12-05T07:32:53.824Z",
+        "calls": 1,
+        "rows": 50
+      },
+      {
+        "query": "select pa.allocation_id, pa.payment_no, pa.counterparty_type,\n  case when pa.counterparty_type = $1 then c.customer_name else s.supplier_name end as counterparty_name\nfrom payment_alloc pa\nleft join customers c on pa.counterparty_type = $2 and c.customer_id = pa.counterparty_no\nleft join supplier s on pa.counterparty_type = $3 and s.supplier_id = pa.counterparty_no\nlimit $4\n\n-- source: POST /v1/projects/:ref/database/query\n-- user: scoped_pat:<redacted>\n-- date: 2026-12-05T07:32:55.316Z",
+        "calls": 1,
+        "rows": 50
+      },
+      {
+        "query": "select ph.purchase_no, ph.order_date, s.supplier_name\nfrom purchase_order ph\njoin supplier s on s.supplier_no = ph.supplier_no::text\norder by ph.order_date desc\nlimit $1\n\n-- source: POST /v1/projects/:ref/database/query\n-- user: scoped_pat:<redacted>\n-- date: 2026-12-05T07:32:55.583Z",
+        "calls": 1,
+        "rows": 50
+      },
+      {
+        "query": "select sd.shipment_no, sd.line_no, od.product_no, od.qty, sd.shipped_qty\nfrom ship_detail sd\njoin order_lines od on od.order_no = sd.order_no and od.line_no = sd.order_line_no\norder by sd.shipment_no, sd.line_no\nlimit $1\n\n-- source: POST /v1/projects/:ref/database/query\n-- user: scoped_pat:<redacted>\n-- date: 2026-12-05T07:32:54.580Z",
+        "calls": 1,
+        "rows": 50
+      },
+      {
+        "query": "select sh.shipment_no, sh.ship_date, oh.code, c.customer_name, r.route_name\nfrom shipment sh\njoin order_hdr oh on oh.order_no = sh.order_no\njoin customers c on c.customer_id = sh.cust_no\njoin delivery_route r on r.route_code = sh.delivery_code\norder by sh.ship_date desc\nlimit $1\n\n-- source: POST /v1/projects/:ref/database/query\n-- user: scoped_pat:<redacted>\n-- date: 2026-12-05T07:32:54.325Z",
+        "calls": 1,
+        "rows": 50
+      },
+      {
+        "query": "select sm.movement_no, w.warehouse_name, p.product_name, sm.movement_type, sm.qty\nfrom stock_txn sm\njoin warehouse_mst w on w.warehouse_no = sm.warehouse_no\njoin \"PRODUCTS\" p on p.product_id = sm.product_id\norder by sm.movement_date desc\nlimit $1\n\n-- source: POST /v1/projects/:ref/database/query\n-- user: scoped_pat:<redacted>\n-- date: 2026-12-05T07:32:56.092Z",
+        "calls": 1,
+        "rows": 50
+      },
+      {
+        "query": "select spl.supplier_no, s.supplier_name, p.product_name, spl.price\nfrom supplier_price spl\njoin supplier s on s.supplier_no = spl.supplier_no\njoin \"PRODUCTS\" p on p.product_id = spl.product_id\nlimit $1\n\n-- source: POST /v1/projects/:ref/database/query\n-- user: scoped_pat:<redacted>\n-- date: 2026-12-05T07:32:55.841Z",
+        "calls": 1,
+        "rows": 50
+      }
+    ]
+  }
+}
