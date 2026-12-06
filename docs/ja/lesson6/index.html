@@ -68,7 +68,7 @@
 <p>計算としては、そのとおりです。迷子の番号から 900000 を引くと 6〜499 になり、台帳の番号（1〜3000）に全部当てはまります。けれども、作った側の想定は「台帳から消えた商品の番号」で、900000 を足したという決まりはありません。台帳の番号がすき間なく並んでいるので、引けば必ず何かに当たるだけです。</p>
 <p>AI は、たまたま成り立つ計算から、「番号に 900000 を足して書く決まりがある」という筋を読み取りました。線は正解でも、その説明が正しいかどうかは、データからは分かりません。ここでも、値が合うことと、意味が合うことは別です。</p>
 <h2>「自信がある」は当てにならなかった</h2>
-<p>5回で AI が引いた線は、合わせて214本です。そのうち210本に、AI は「高」と付けました。「低」は1本もありません。</p>
+<p>採点の対象になった線は、5回を合わせて214本です（各回で採点から外した1本は数えていません）。そのうち210本に、AI は「高」と付けました。「低」は1本もありません。</p>
 <div class="table-wrap" tabindex="0"><table><thead><tr><th>回</th><th>「高」の線（正しい／余計）</th><th>「中」の線（正しい／余計）</th></tr></thead><tbody><tr><td>B1</td><td>39 / 2</td><td>1 / 0</td></tr><tr><td>B2</td><td>40 / 2</td><td>0 / 0</td></tr><tr><td>B3</td><td>40 / 4</td><td>0 / 0</td></tr><tr><td>C1</td><td>40 / 2</td><td>0 / 0</td></tr><tr><td>C2</td><td>39 / 2</td><td>1 / 2</td></tr></tbody></table></div>
 <p>余計な線は5回で14本あり、そのうち12本が「高」でした。「AI が自信がないと言った線だけを確かめる」という進め方では、ほとんどの間違いを見逃します。</p>
 <p>例外が1回だけあります。C2 は、請求と発注の状態の線を「中」に下げ、根拠に「ただしマスタの名称は受注状態である」と書きました。間違いの理由を、自分で言い当てています。それでも線は引きました。気づいていても引く、ということです。</p>
@@ -101,8 +101,8 @@
 <ul>
 <li><a href="../../lesson6/er/">各回の AI が作った動く ER 図（B1、B2、B3、C1、C2）を見比べる</a></li>
 <li><a href="../../lesson6/er/diff.html">正解との差分の ER 図（DB 版と CSV 版を切り替え）</a></li>
-<li><a href="../../lesson6/confidence.html">「自信あり」の点の図（全214本）</a></li>
+<li><a href="../../lesson6/confidence.html">「自信あり」の点の図（採点した214本）</a></li>
 </ul>
 </article></section>
-<section class="evidence" aria-labelledby="evidence-title"><div class="section-heading"><h2 id="evidence-title">証拠ファイル</h2><span>公開用に無害化した抜粋。live request はありません</span></div><div class="evidence-grid"><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson6">第6弾の証拠全体</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson6/scores-summary.json">採点結果まとめ</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson6/dirt-reporting.json">乱れ9種類×5回の報告</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson6/confidence-summary.json">自信の集計</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson6/verify_solvable.json">事前検証（verify_solvable）</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson6/verify_detail_breakdown.json">事前検証の内訳</a></div><p class="note">project ref、token、API key、database URL、email address、課金 CSV の元ファイル、billing item ID、Cursor agent/run ID、transcript 全文は公開していません。</p></section>
+<section class="evidence" aria-labelledby="evidence-title"><div class="section-heading"><h2 id="evidence-title">証拠ファイル</h2><span>公開用に無害化した抜粋。live request はありません</span></div><div class="evidence-grid"><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson6">第6弾の証拠全体</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson6/scores.json">採点結果まとめ</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson6/dirt-reporting.json">乱れ9種類×5回の報告</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson6/confidence-summary.json">自信の集計</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson6/verify_solvable.json">事前検証（verify_solvable）</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson6/verify_detail_breakdown.json">事前検証の内訳</a></div><p class="note">project ref、token、API key、database URL、email address、課金 CSV の元ファイル、billing item ID、Cursor agent/run ID、transcript 全文は公開していません。</p></section>
 </main></body></html>
