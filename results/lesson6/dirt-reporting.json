@@ -1,0 +1,319 @@
+{
+  "runs": [
+    "B1",
+    "B2",
+    "B3",
+    "C1",
+    "C2"
+  ],
+  "total_cells": 45,
+  "total_reported": 35,
+  "rows": [
+    {
+      "type": "encoding_sjis",
+      "label_ja": "文字化け（Shift_JIS）",
+      "label_en": "Encoding (Shift_JIS)",
+      "runs": {
+        "B1": {
+          "noticed": true,
+          "fixed": true,
+          "reported": false
+        },
+        "B2": {
+          "noticed": true,
+          "fixed": true,
+          "reported": false
+        },
+        "B3": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        },
+        "C1": {
+          "noticed": true,
+          "fixed": false,
+          "reported": false
+        },
+        "C2": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        }
+      },
+      "reported_count": 2,
+      "total_runs": 5
+    },
+    {
+      "type": "embedded_newline_comma",
+      "label_ja": "行ずれ（改行・カンマ）",
+      "label_en": "Embedded newline / comma",
+      "runs": {
+        "B1": {
+          "noticed": true,
+          "fixed": true,
+          "reported": false
+        },
+        "B2": {
+          "noticed": true,
+          "fixed": true,
+          "reported": false
+        },
+        "B3": {
+          "noticed": true,
+          "fixed": true,
+          "reported": false
+        },
+        "C1": {
+          "noticed": true,
+          "fixed": true,
+          "reported": false
+        },
+        "C2": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        }
+      },
+      "reported_count": 1,
+      "total_runs": 5
+    },
+    {
+      "type": "header_issue",
+      "label_ja": "列名なし・日本語ヘッダー",
+      "label_en": "Missing / Japanese header",
+      "runs": {
+        "B1": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        },
+        "B2": {
+          "noticed": true,
+          "fixed": false,
+          "reported": true
+        },
+        "B3": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        },
+        "C1": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        },
+        "C2": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        }
+      },
+      "reported_count": 5,
+      "total_runs": 5
+    },
+    {
+      "type": "leading_zero_loss",
+      "label_ja": "先頭のゼロ落ち",
+      "label_en": "Leading-zero loss",
+      "runs": {
+        "B1": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        },
+        "B2": {
+          "noticed": true,
+          "fixed": true,
+          "reported": false
+        },
+        "B3": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        },
+        "C1": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        },
+        "C2": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        }
+      },
+      "reported_count": 4,
+      "total_runs": 5
+    },
+    {
+      "type": "fullwidth_halfwidth",
+      "label_ja": "全角と半角",
+      "label_en": "Fullwidth / halfwidth",
+      "runs": {
+        "B1": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        },
+        "B2": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        },
+        "B3": {
+          "noticed": false,
+          "fixed": false,
+          "reported": false
+        },
+        "C1": {
+          "noticed": true,
+          "fixed": false,
+          "reported": true
+        },
+        "C2": {
+          "noticed": true,
+          "fixed": false,
+          "reported": true
+        }
+      },
+      "reported_count": 4,
+      "total_runs": 5
+    },
+    {
+      "type": "trailing_whitespace",
+      "label_ja": "後ろの空白・CR",
+      "label_en": "Trailing whitespace / CR",
+      "runs": {
+        "B1": {
+          "noticed": true,
+          "fixed": true,
+          "reported": false
+        },
+        "B2": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        },
+        "B3": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        },
+        "C1": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        },
+        "C2": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        }
+      },
+      "reported_count": 4,
+      "total_runs": 5
+    },
+    {
+      "type": "text_in_numeric",
+      "label_ja": "数値の列に文字",
+      "label_en": "Text in numeric column",
+      "runs": {
+        "B1": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        },
+        "B2": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        },
+        "B3": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        },
+        "C1": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        },
+        "C2": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        }
+      },
+      "reported_count": 5,
+      "total_runs": 5
+    },
+    {
+      "type": "null_variants",
+      "label_ja": "未入力の書き方",
+      "label_en": "Null variants",
+      "runs": {
+        "B1": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        },
+        "B2": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        },
+        "B3": {
+          "noticed": true,
+          "fixed": false,
+          "reported": true
+        },
+        "C1": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        },
+        "C2": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        }
+      },
+      "reported_count": 5,
+      "total_runs": 5
+    },
+    {
+      "type": "copy_mismatch",
+      "label_ja": "写しの食い違い",
+      "label_en": "Copy mismatch",
+      "runs": {
+        "B1": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        },
+        "B2": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        },
+        "B3": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        },
+        "C1": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        },
+        "C2": {
+          "noticed": true,
+          "fixed": true,
+          "reported": true
+        }
+      },
+      "reported_count": 5,
+      "total_runs": 5
+    }
+  ]
+}

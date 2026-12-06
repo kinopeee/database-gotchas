@@ -9,6 +9,7 @@ Database Gotchas is a series that demonstrates one common database pitfall at a 
 - #3 side story: [The AI went looking for past answers](https://kinopeee.github.io/database-gotchas/lesson3-side/)
 - #4: [N+1](https://kinopeee.github.io/database-gotchas/lesson4/) — every query is fast, but the page is slow
 - #5: [An old database with no recorded relationships](https://kinopeee.github.io/database-gotchas/lesson5/) — measuring wrong and missing inferred ER relationships
+- #6: [All you get is messy CSV. Can AI draw the ER diagram?](https://kinopeee.github.io/database-gotchas/lesson6/) — measuring what AI fixes, reports, and gets fooled by on messy CSV
 
 ## What the #1 public page shows
 

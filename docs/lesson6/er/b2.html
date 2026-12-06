@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ER図 — 販売・購買・在庫</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --paper: #e7e0d2;
+    --ink: #1c1915;
+    --muted: #5e584e;
+    --line: #cfc6b6;
+    --card: #fffcf6;
+    --hot: #c2410c;
+    --cond: #6d28d9;
+    --edge: #3e4c59;
+    --side: #f6f1e7;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; color: var(--ink); }
+  body {
+    font-family: "WenQuanYi Micro Hei", "Droid Sans Fallback", "Noto Sans CJK JP", "Hiragino Sans", sans-serif;
+    background: var(--side);
+  }
+  button, input { font-family: inherit; }
+  #app { height: 100%; display: flex; flex-direction: column; }
+  #bar {
+    height: 54px; flex: none; display: flex; align-items: center; gap: 16px;
+    padding: 0 14px; border-bottom: 1px solid var(--line); background: #fbf7ef;
+  }
+  .brand { display: flex; flex-direction: column; min-width: 180px; }
+  .brand strong { font-size: 15px; letter-spacing: 0.02em; }
+  .brand span { font-size: 11px; color: var(--muted); }
+  .tools { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+  .tools button, .ghost {
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    border-radius: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer;
+  }
+  .tools button[aria-pressed="true"] { background: #1c1915; color: #fff; border-color: #1c1915; }
+  .tools button:hover, .ghost:hover { border-color: #8a8172; }
+  #zoomLabel { min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; font-size: 12px; color: var(--muted); }
+  #main { flex: 1; min-height: 0; display: flex; }
+  #side {
+    width: 292px; flex: none; border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; min-height: 0; background: var(--side);
+  }
+  #search {
+    margin: 10px 12px 8px; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--line); background: #fff; font-size: 13px;
+  }
+  #chips { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 12px 8px; }
+  #chips button {
+    border: 1px solid var(--line); background: #fff; border-radius: 999px;
+    padding: 3px 8px; font-size: 11px; cursor: pointer; color: var(--muted);
+  }
+  #chips button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  #lists { overflow: auto; padding: 0 8px 16px; min-height: 0; }
+  .sec { font-size: 10px; letter-spacing: 0.08em; color: var(--muted); padding: 8px 6px 4px; }
+  .tbtn, .rbtn {
+    width: 100%; text-align: left; border: 0; background: transparent;
+    border-radius: 8px; padding: 6px 8px; cursor: pointer; display: flex; gap: 8px; align-items: baseline;
+  }
+  .tbtn:hover, .rbtn:hover { background: rgba(255,255,255,0.7); }
+  .tbtn.on, .rbtn.on { background: #fff; outline: 1px solid var(--line); }
+  .tbtn .jp { font-size: 13px; }
+  .tbtn .en, .rbtn .meta { font-size: 11px; color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; transform: translateY(1px); }
+  .rbtn { flex-direction: column; align-items: stretch; gap: 1px; }
+  .rbtn .pair { font-size: 12px; }
+  .hide { display: none !important; }
+  #view {
+    flex: 1; position: relative; overflow: hidden; cursor: grab;
+    background-color: var(--paper);
+    background-image: radial-gradient(#d4ccbc 1.1px, transparent 1.1px);
+    background-size: 22px 22px;
+  }
+  #view.panning { cursor: grabbing; }
+  #world { position: absolute; left: 0; top: 0; width: 4200px; height: 3200px; transform-origin: 0 0; }
+  #edges { position: absolute; inset: 0; width: 4200px; height: 3200px; overflow: visible; }
+  .card {
+    position: absolute; width: 250px; background: var(--card);
+    border: 1px solid #ddd4c4; border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(40, 32, 18, 0.06);
+    user-select: none;
+  }
+  .card.dim { opacity: 0.16; }
+  .card.on { outline: 2px solid var(--hot); box-shadow: 0 10px 24px rgba(194, 65, 12, 0.16); z-index: 3; }
+  .card header {
+    padding: 8px 10px 7px; border-radius: 9px 9px 0 0; color: #fff; cursor: grab;
+  }
+  .card header:active { cursor: grabbing; }
+  .card .jp { font-size: 13px; font-weight: 700; }
+  .card .en { display: flex; justify-content: space-between; font-size: 11px; opacity: 0.88; margin-top: 1px; }
+  .cols { padding: 4px 0 6px; }
+  .col {
+    display: flex; align-items: center; gap: 6px; padding: 2px 8px 2px 10px;
+    font-size: 12px; line-height: 1.35;
+  }
+  .col .marks { display: flex; gap: 3px; flex: none; }
+  .badge {
+    font-size: 9px; font-weight: 700; letter-spacing: 0.03em;
+    border-radius: 4px; padding: 1px 4px; line-height: 1.4;
+  }
+  .badge.pk { background: #f5e6b8; color: #7a4e00; }
+  .badge.fk { background: #dbeafe; color: #1e3a8a; }
+  .badge.uk { background: #e7e5e4; color: #44403c; }
+  .cname { font-family: "Noto Sans Mono", ui-monospace, monospace; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cnote { margin-left: auto; color: var(--muted); font-size: 10px; flex: none; }
+  .col.pk { box-shadow: inset 3px 0 0 #d4a017; }
+  .col.fk:not(.pk) { box-shadow: inset 3px 0 0 #60a5fa; }
+  .col.hot { background: #ffedd5; }
+  body.compact .col:not(.pk):not(.fk) { display: none; }
+  .edge { fill: none; stroke: var(--edge); stroke-width: 1.5; }
+  .edge.cond { stroke: var(--cond); stroke-dasharray: 5 4; }
+  .edge.hot { stroke: var(--hot); stroke-width: 2.5; }
+  .edge.hot.cond { stroke-dasharray: 5 4; }
+  .edge.dim { stroke: #c9c1b2; stroke-width: 1.2; }
+  .hit { fill: none; stroke: transparent; stroke-width: 12; pointer-events: stroke; cursor: pointer; }
+  .lab text { font-size: 10px; fill: var(--ink); font-family: ui-monospace, monospace; }
+  .lab rect { fill: #fffdf8; stroke: #e4dccb; }
+  .lab.hot text { fill: var(--hot); font-weight: 700; }
+  .lab.hot rect { stroke: #fdba74; }
+  .lab.cond text { fill: var(--cond); }
+  #detail {
+    position: absolute; top: 12px; right: 12px; width: 320px; max-height: calc(100% - 24px);
+    overflow: auto; background: #fffcf6; border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: 0 16px 40px rgba(40,32,18,0.12); padding: 12px 14px 16px; z-index: 5;
+  }
+  #detail h2 { margin: 0; font-size: 16px; }
+  #detail .sub { color: var(--muted); font-size: 12px; margin: 2px 0 8px; }
+  #detail h3 { margin: 12px 0 4px; font-size: 11px; letter-spacing: 0.06em; color: var(--muted); }
+  #detail ul { margin: 0; padding: 0; list-style: none; }
+  #detail li { font-size: 12px; padding: 4px 0; border-top: 1px solid #f0eadf; }
+  #detail .why { color: var(--muted); display: block; margin-top: 2px; }
+  #detail .x {
+    position: absolute; top: 8px; right: 8px; border: 0; background: transparent;
+    font-size: 18px; cursor: pointer; color: var(--muted);
+  }
+  #tip {
+    position: fixed; z-index: 20; max-width: 320px; background: #1c1915; color: #fff;
+    border-radius: 8px; padding: 8px 10px; font-size: 12px; pointer-events: none;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  }
+  #tip b { display: block; margin-bottom: 4px; }
+  #tip.hidden { display: none; }
+  dialog {
+    border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; max-width: 520px;
+    background: #fffcf6; color: var(--ink);
+  }
+  dialog h2 { margin: 0 0 8px; font-size: 16px; }
+  dialog p, dialog li { font-size: 13px; line-height: 1.55; }
+  dialog::backdrop { background: rgba(28,25,21,0.35); }
+  .legend-line { display: flex; align-items: center; gap: 8px; font-size: 12px; margin: 4px 0; }
+  .swatch { width: 28px; height: 0; border-top: 2px solid var(--edge); }
+  .swatch.hot { border-color: var(--hot); }
+  .swatch.cond { border-color: var(--cond); border-top-style: dashed; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="bar">
+    <div class="brand">
+      <strong>ER図</strong>
+      <span id="stats">販売・購買・在庫</span>
+    </div>
+    <div class="tools">
+      <button type="button" id="zoomOut" title="縮小">−</button>
+      <span id="zoomLabel">100%</span>
+      <button type="button" id="zoomIn" title="拡大">+</button>
+      <button type="button" id="fit">全体</button>
+      <button type="button" id="reset">配置を戻す</button>
+      <button type="button" id="compact" aria-pressed="false">キーのみ</button>
+      <button type="button" id="helpBtn">凡例</button>
+    </div>
+  </header>
+  <div id="main">
+    <aside id="side">
+      <input id="search" type="search" placeholder="テーブル・列を検索" autocomplete="off">
+      <div id="chips"></div>
+      <div id="lists"></div>
+    </aside>
+    <div id="view">
+      <div id="world">
+        <svg id="edges" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <aside id="detail" hidden></aside>
+    </div>
+  </div>
+</div>
+<div id="tip" class="hidden"></div>
+<dialog id="help">
+  <h2>この図の見方</h2>
+  <p>矢印の先が親テーブルです。子テーブルの列が、親の主キー（または業務キー）を参照しています。</p>
+  <div class="legend-line"><span class="swatch"></span><span>N:1 多対一　1:1 一対一　0..N:1 空欄や無効値を含む多対一</span></div>
+  <div class="legend-line"><span class="swatch cond"></span><span>破線は条件つき。入出金消込は取引先種別が C のとき得意先、S のとき仕入先です。</span></div>
+  <div class="legend-line"><span class="swatch hot"></span><span>選択中のテーブルと、そこから出る・入る関係</span></div>
+  <ul>
+    <li>PK は主キー、FK は外部キー、UK は別の一意な業務キーです。</li>
+    <li>前ゼロ、全角数字、末尾の空白は同じキーとして結んでいます。</li>
+    <li>旧得意先（customer_master）と採番（inv_seq）は、他表への外部キーが見つかりませんでした。</li>
+  </ul>
+  <h2>操作</h2>
+  <ul>
+    <li>背景をドラッグして移動、ホイールで拡大縮小します。</li>
+    <li>見出しをドラッグするとテーブルを動かせます。</li>
+    <li>テーブルか線をクリックすると、関係と根拠を表示します。</li>
+    <li>キーのみ、で主キーと外部キー以外の列を隠せます。</li>
+  </ul>
+  <form method="dialog"><button class="ghost" type="submit">閉じる</button></form>
+</dialog>
+<script id="model" type="application/json">{"tables":[{"name":"PRODUCTS","label":"商品","group":"master","rows":3001,"headerless":false,"columns":[{"name":"product_id","pk":true,"fk":false,"uk":false,"note":""},{"name":"code","pk":false,"fk":false,"uk":true,"note":""},{"name":"product_name","pk":false,"fk":false,"uk":false,"note":""},{"name":"unit","pk":false,"fk":false,"uk":false,"note":""},{"name":"list_price","pk":false,"fk":false,"uk":false,"note":""},{"name":"category_code","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"QuotationHeader","label":"見積ヘッダ","group":"sales","rows":5000,"headerless":false,"columns":[{"name":"quotation_no","pk":true,"fk":false,"uk":false,"note":""},{"name":"cust_no","pk":false,"fk":true,"uk":false,"note":""},{"name":"quotation_date","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"credit_note","label":"貸方伝票","group":"sales","rows":3000,"headerless":false,"columns":[{"name":"貸方伝票番号","pk":true,"fk":false,"uk":false,"note":""},{"name":"得意先コード","pk":false,"fk":true,"uk":false,"note":""},{"name":"貸方日付","pk":false,"fk":false,"uk":false,"note":""},{"name":"金額","pk":false,"fk":false,"uk":false,"note":""},{"name":"理由","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"customer_master","label":"旧得意先","group":"master","rows":3000,"headerless":false,"columns":[{"name":"CustCD","pk":true,"fk":false,"uk":false,"note":""},{"name":"CustName","pk":false,"fk":false,"uk":false,"note":""},{"name":"address","pk":false,"fk":false,"uk":false,"note":""},{"name":"phone","pk":false,"fk":false,"uk":false,"note":""},{"name":"legacy_note","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"customers","label":"得意先","group":"master","rows":5000,"headerless":false,"columns":[{"name":"customer_id","pk":true,"fk":false,"uk":false,"note":""},{"name":"customer_code","pk":false,"fk":false,"uk":true,"note":""},{"name":"customer_name","pk":false,"fk":false,"uk":false,"note":""},{"name":"address","pk":false,"fk":false,"uk":false,"note":""},{"name":"credit_limit","pk":false,"fk":false,"uk":false,"note":""},{"name":"active_flag","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"delivery_route","label":"配送ルート","group":"master","rows":1200,"headerless":false,"columns":[{"name":"route_code","pk":true,"fk":false,"uk":false,"note":""},{"name":"route_name","pk":false,"fk":false,"uk":false,"note":""},{"name":"region_name","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"departments","label":"部門","group":"master","rows":1000,"headerless":false,"columns":[{"name":"dept_code","pk":true,"fk":false,"uk":false,"note":""},{"name":"dept_name","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"employee","label":"社員","group":"master","rows":2000,"headerless":false,"columns":[{"name":"employee_no","pk":true,"fk":false,"uk":false,"note":""},{"name":"manager_no","pk":false,"fk":true,"uk":false,"note":""},{"name":"employee_name","pk":false,"fk":false,"uk":false,"note":""},{"name":"dept_code","pk":false,"fk":true,"uk":false,"note":""}]},{"name":"inv_seq","label":"採番","group":"inventory","rows":1000,"headerless":false,"columns":[{"name":"sequence_year","pk":true,"fk":false,"uk":false,"note":""},{"name":"sequence_month","pk":true,"fk":false,"uk":false,"note":""},{"name":"series_key","pk":true,"fk":false,"uk":false,"note":""},{"name":"next_no","pk":false,"fk":false,"uk":false,"note":""},{"name":"note","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"invoice","label":"請求ヘッダ","group":"sales","rows":5000,"headerless":false,"columns":[{"name":"invoice_no","pk":true,"fk":false,"uk":false,"note":""},{"name":"customer_id","pk":false,"fk":true,"uk":false,"note":""},{"name":"invoice_date","pk":false,"fk":false,"uk":false,"note":""},{"name":"due_date","pk":false,"fk":false,"uk":false,"note":""},{"name":"total_amount","pk":false,"fk":false,"uk":false,"note":""},{"name":"status","pk":false,"fk":true,"uk":false,"note":""},{"name":"customer_name","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"invoice_lines","label":"請求明細","group":"sales","rows":9000,"headerless":false,"columns":[{"name":"invoice_no","pk":true,"fk":true,"uk":false,"note":""},{"name":"line_no","pk":true,"fk":false,"uk":false,"note":""},{"name":"shipment_no","pk":false,"fk":true,"uk":false,"note":""},{"name":"shipment_line_no","pk":false,"fk":true,"uk":false,"note":""},{"name":"amount","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"lot_master","label":"ロット","group":"inventory","rows":4000,"headerless":false,"columns":[{"name":"lot_no","pk":true,"fk":false,"uk":false,"note":""},{"name":"product_id","pk":false,"fk":true,"uk":false,"note":""},{"name":"expiry_date","pk":false,"fk":false,"uk":false,"note":""},{"name":"lot_note","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"ord_status_hist","label":"受注状態履歴","group":"sales","rows":9000,"headerless":true,"columns":[{"name":"#1","pk":true,"fk":false,"uk":false,"note":"履歴ID"},{"name":"#2","pk":false,"fk":true,"uk":false,"note":"受注番号"},{"name":"#3","pk":false,"fk":true,"uk":false,"note":"状態"},{"name":"#4","pk":false,"fk":false,"uk":false,"note":"日時"}]},{"name":"order_hdr","label":"受注ヘッダ","group":"sales","rows":8000,"headerless":false,"columns":[{"name":"order_no","pk":true,"fk":false,"uk":false,"note":""},{"name":"CustCD","pk":false,"fk":true,"uk":false,"note":""},{"name":"code","pk":false,"fk":false,"uk":true,"note":""},{"name":"order_date","pk":false,"fk":false,"uk":false,"note":""},{"name":"employee_no","pk":false,"fk":true,"uk":false,"note":""},{"name":"current_state","pk":false,"fk":true,"uk":false,"note":""},{"name":"customer_name","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"order_lines","label":"受注明細","group":"sales","rows":12000,"headerless":false,"columns":[{"name":"order_no","pk":true,"fk":true,"uk":false,"note":""},{"name":"line_no","pk":true,"fk":false,"uk":false,"note":""},{"name":"product_no","pk":false,"fk":true,"uk":false,"note":""},{"name":"qty","pk":false,"fk":false,"uk":false,"note":""},{"name":"unit_price","pk":false,"fk":false,"uk":false,"note":""},{"name":"warehouse_no","pk":false,"fk":true,"uk":false,"note":""}]},{"name":"order_status","label":"状態コード","group":"master","rows":1000,"headerless":false,"columns":[{"name":"status","pk":true,"fk":false,"uk":false,"note":""},{"name":"label","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"payment","label":"入出金","group":"finance","rows":4000,"headerless":false,"columns":[{"name":"入出金番号","pk":true,"fk":false,"uk":false,"note":""},{"name":"決済日","pk":false,"fk":false,"uk":false,"note":""},{"name":"決済金額","pk":false,"fk":false,"uk":false,"note":""},{"name":"決済方法","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"payment_alloc","label":"入出金消込","group":"finance","rows":6000,"headerless":false,"columns":[{"name":"allocation_id","pk":true,"fk":false,"uk":false,"note":""},{"name":"payment_no","pk":false,"fk":true,"uk":false,"note":""},{"name":"invoice_no","pk":false,"fk":true,"uk":false,"note":""},{"name":"counterparty_type","pk":false,"fk":false,"uk":false,"note":""},{"name":"counterparty_no","pk":false,"fk":true,"uk":false,"note":""},{"name":"amount","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"po_detail","label":"発注明細","group":"purchase","rows":9000,"headerless":false,"columns":[{"name":"purchase_no","pk":true,"fk":true,"uk":false,"note":""},{"name":"line_no","pk":true,"fk":false,"uk":false,"note":""},{"name":"product_no","pk":false,"fk":true,"uk":false,"note":""},{"name":"qty","pk":false,"fk":false,"uk":false,"note":""},{"name":"unit_price","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"purchase_order","label":"発注ヘッダ","group":"purchase","rows":5000,"headerless":false,"columns":[{"name":"purchase_no","pk":true,"fk":false,"uk":false,"note":""},{"name":"supplier_no","pk":false,"fk":true,"uk":false,"note":""},{"name":"order_date","pk":false,"fk":false,"uk":false,"note":""},{"name":"po_state","pk":false,"fk":true,"uk":false,"note":""}]},{"name":"quote_line","label":"見積明細","group":"sales","rows":8000,"headerless":false,"columns":[{"name":"quotation_no","pk":true,"fk":true,"uk":false,"note":""},{"name":"line_no","pk":true,"fk":false,"uk":false,"note":""},{"name":"product_id","pk":false,"fk":true,"uk":false,"note":""},{"name":"qty","pk":false,"fk":false,"uk":false,"note":""},{"name":"quoted_price","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"receipt","label":"入庫ヘッダ","group":"purchase","rows":4000,"headerless":false,"columns":[{"name":"receipt_no","pk":true,"fk":false,"uk":false,"note":""},{"name":"purchase_no","pk":false,"fk":true,"uk":false,"note":""},{"name":"receipt_date","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"receipt_line","label":"入庫明細","group":"purchase","rows":6000,"headerless":false,"columns":[{"name":"receipt_no","pk":true,"fk":true,"uk":false,"note":""},{"name":"line_no","pk":true,"fk":false,"uk":false,"note":""},{"name":"product_no","pk":false,"fk":true,"uk":false,"note":""},{"name":"qty","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"ship_detail","label":"出荷明細","group":"sales","rows":9000,"headerless":false,"columns":[{"name":"shipment_no","pk":true,"fk":true,"uk":false,"note":""},{"name":"line_no","pk":true,"fk":false,"uk":false,"note":""},{"name":"order_no","pk":false,"fk":true,"uk":false,"note":""},{"name":"order_line_no","pk":false,"fk":true,"uk":false,"note":""},{"name":"shipped_qty","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"shipment","label":"出荷ヘッダ","group":"sales","rows":6000,"headerless":false,"columns":[{"name":"shipment_no","pk":true,"fk":false,"uk":false,"note":""},{"name":"order_no","pk":false,"fk":true,"uk":false,"note":""},{"name":"cust_no","pk":false,"fk":true,"uk":false,"note":""},{"name":"ship_date","pk":false,"fk":false,"uk":false,"note":""},{"name":"delivery_code","pk":false,"fk":true,"uk":false,"note":""}]},{"name":"shipment_notes","label":"出荷メモ","group":"sales","rows":4000,"headerless":false,"columns":[{"name":"note_id","pk":true,"fk":false,"uk":false,"note":""},{"name":"shipment_no","pk":false,"fk":true,"uk":false,"note":""},{"name":"note_type","pk":false,"fk":false,"uk":false,"note":""},{"name":"note_text","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"stock_adj","label":"在庫調整","group":"inventory","rows":3000,"headerless":false,"columns":[{"name":"adjustment_no","pk":true,"fk":false,"uk":false,"note":""},{"name":"product_id","pk":false,"fk":true,"uk":false,"note":""},{"name":"qty_diff","pk":false,"fk":false,"uk":false,"note":""},{"name":"reason","pk":false,"fk":false,"uk":false,"note":""},{"name":"adjustment_date","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"stock_balance","label":"在庫残高","group":"inventory","rows":5000,"headerless":false,"columns":[{"name":"warehouse_no","pk":true,"fk":true,"uk":false,"note":""},{"name":"product_id","pk":true,"fk":true,"uk":false,"note":""},{"name":"qty_on_hand","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"stock_txn","label":"在庫移動","group":"inventory","rows":10000,"headerless":false,"columns":[{"name":"movement_no","pk":true,"fk":false,"uk":false,"note":""},{"name":"warehouse_no","pk":false,"fk":true,"uk":false,"note":""},{"name":"product_id","pk":false,"fk":true,"uk":false,"note":""},{"name":"movement_type","pk":false,"fk":false,"uk":false,"note":""},{"name":"qty","pk":false,"fk":false,"uk":false,"note":""},{"name":"movement_date","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"supplier","label":"仕入先","group":"master","rows":2000,"headerless":false,"columns":[{"name":"supplier_id","pk":true,"fk":false,"uk":false,"note":""},{"name":"supplier_no","pk":false,"fk":false,"uk":true,"note":""},{"name":"supplier_name","pk":false,"fk":false,"uk":false,"note":""},{"name":"phone","pk":false,"fk":false,"uk":false,"note":""},{"name":"active_flag","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"supplier_price","label":"仕入単価","group":"purchase","rows":4000,"headerless":false,"columns":[{"name":"supplier_no","pk":true,"fk":true,"uk":false,"note":""},{"name":"product_id","pk":true,"fk":true,"uk":false,"note":""},{"name":"price","pk":false,"fk":false,"uk":false,"note":""},{"name":"valid_from","pk":false,"fk":false,"uk":false,"note":""}]},{"name":"warehouse_mst","label":"倉庫","group":"master","rows":1200,"headerless":false,"columns":[{"name":"warehouse_id","pk":true,"fk":false,"uk":false,"note":""},{"name":"warehouse_no","pk":false,"fk":false,"uk":true,"note":""},{"name":"warehouse_name","pk":false,"fk":false,"uk":false,"note":""},{"name":"location","pk":false,"fk":false,"uk":false,"note":""}]}],"relations":[{"child_table":"QuotationHeader","child_columns":["cust_no"],"parent_table":"customers","parent_columns":["customer_id"],"multiplicity":"1:1","condition":null,"confidence":"high","rationale":"見積の得意先番号は customers.customer_id と一対一で一致する。"},{"child_table":"credit_note","child_columns":["得意先コード"],"parent_table":"customers","parent_columns":["customer_code"],"multiplicity":"1:1","condition":null,"confidence":"high","rationale":"3000行すべてが customers.customer_code と一致し、コードは重複しない。"},{"child_table":"employee","child_columns":["dept_code"],"parent_table":"departments","parent_columns":["dept_code"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"全部署コードが departments.dept_code と一致する。"},{"child_table":"employee","child_columns":["manager_no"],"parent_table":"employee","parent_columns":["employee_no"],"multiplicity":"1:1","condition":null,"confidence":"high","rationale":"空でない1960件はすべて社員番号と一致し、上司番号は重複しない。"},{"child_table":"invoice","child_columns":["customer_id"],"parent_table":"customers","parent_columns":["customer_id"],"multiplicity":"1:1","condition":null,"confidence":"high","rationale":"全請求の customer_id が得意先に存在し、得意先名も同一か表記ゆれである。"},{"child_table":"invoice","child_columns":["status"],"parent_table":"order_status","parent_columns":["status"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"請求ステータスはすべて order_status.status に存在する。"},{"child_table":"invoice_lines","child_columns":["invoice_no"],"parent_table":"invoice","parent_columns":["invoice_no"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"明細の請求番号はすべて請求ヘッダに存在する。"},{"child_table":"invoice_lines","child_columns":["shipment_no","shipment_line_no"],"parent_table":"ship_detail","parent_columns":["shipment_no","line_no"],"multiplicity":"1:1","condition":null,"confidence":"high","rationale":"出荷番号と出荷行番号の組が ship_detail と過不足なく一対一で一致する。"},{"child_table":"lot_master","child_columns":["product_id"],"parent_table":"PRODUCTS","parent_columns":["product_id"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"ロットの商品IDはすべて PRODUCTS.product_id に存在する。"},{"child_table":"ord_status_hist","child_columns":["#2"],"parent_table":"order_hdr","parent_columns":["order_no"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"ヘッダのない2列目は受注番号1から8000を過不足なく指している。"},{"child_table":"ord_status_hist","child_columns":["#3"],"parent_table":"order_status","parent_columns":["status"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"3列目の値はすべて order_status.status と一致する。"},{"child_table":"order_hdr","child_columns":["CustCD"],"parent_table":"customers","parent_columns":["customer_code"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"列名は CustCD だが値は得意先コードで、名称の表記ゆれを含めて customers と対応する。"},{"child_table":"order_hdr","child_columns":["current_state"],"parent_table":"order_status","parent_columns":["status"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"受注の現在状態はすべて order_status.status に存在する。"},{"child_table":"order_hdr","child_columns":["employee_no"],"parent_table":"employee","parent_columns":["employee_no"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"全角数字を半角にすると、全行が employee.employee_no に一致する。"},{"child_table":"order_lines","child_columns":["order_no"],"parent_table":"order_hdr","parent_columns":["order_no"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"明細の受注番号はすべて受注ヘッダに存在する。"},{"child_table":"order_lines","child_columns":["product_no"],"parent_table":"PRODUCTS","parent_columns":["product_id"],"multiplicity":"0..N:1","condition":null,"confidence":"high","rationale":"900000番台の123行を除き、商品番号は PRODUCTS.product_id と一致する。"},{"child_table":"order_lines","child_columns":["warehouse_no"],"parent_table":"warehouse_mst","parent_columns":["warehouse_no"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"前ゼロを除いた数値が倉庫番号と全行一致し、1201以上は warehouse_id には無い。"},{"child_table":"payment_alloc","child_columns":["counterparty_no"],"parent_table":"customers","parent_columns":["customer_id"],"multiplicity":"N:1","condition":"counterparty_type = 'C'","confidence":"high","rationale":"取引先種別が C の番号はすべて得意先IDと一致し、仕入先IDの範囲には収まらない。"},{"child_table":"payment_alloc","child_columns":["counterparty_no"],"parent_table":"supplier","parent_columns":["supplier_id"],"multiplicity":"N:1","condition":"counterparty_type = 'S'","confidence":"high","rationale":"種別 S の取引先番号は supplier.supplier_id と全行一致し、supplier_no には約半数しか一致しない。"},{"child_table":"payment_alloc","child_columns":["invoice_no"],"parent_table":"invoice","parent_columns":["invoice_no"],"multiplicity":"0..N:1","condition":null,"confidence":"high","rationale":"空、NULL、0、99999 を除く請求番号はすべて invoice.invoice_no に一致する。"},{"child_table":"payment_alloc","child_columns":["payment_no"],"parent_table":"payment","parent_columns":["入出金番号"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"消込の入出金番号はすべて入出金ヘッダに存在する。"},{"child_table":"po_detail","child_columns":["product_no"],"parent_table":"PRODUCTS","parent_columns":["product_id"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"全角数字を半角にすると、発注明細の商品番号はすべて商品IDと一致する。"},{"child_table":"po_detail","child_columns":["purchase_no"],"parent_table":"purchase_order","parent_columns":["purchase_no"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"発注明細の発注番号はすべて発注ヘッダに存在する。"},{"child_table":"purchase_order","child_columns":["po_state"],"parent_table":"order_status","parent_columns":["status"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"発注状態はすべて order_status.status に存在する。"},{"child_table":"purchase_order","child_columns":["supplier_no"],"parent_table":"supplier","parent_columns":["supplier_no"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"前ゼロを除くと仕入先番号は supplier.supplier_no と全行一致し、supplier_id では6割である。"},{"child_table":"quote_line","child_columns":["product_id"],"parent_table":"PRODUCTS","parent_columns":["product_id"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"全角数字を半角にすると、見積明細の商品IDはすべて PRODUCTS.product_id と一致する。"},{"child_table":"quote_line","child_columns":["quotation_no"],"parent_table":"QuotationHeader","parent_columns":["quotation_no"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"前ゼロを除くと見積明細の見積番号はすべて見積ヘッダと一致する。"},{"child_table":"receipt","child_columns":["purchase_no"],"parent_table":"purchase_order","parent_columns":["purchase_no"],"multiplicity":"1:1","condition":null,"confidence":"high","rationale":"空、NULL、0、99999 を除く入庫の発注番号はすべて発注ヘッダに存在し、重複しない。"},{"child_table":"receipt_line","child_columns":["product_no"],"parent_table":"PRODUCTS","parent_columns":["product_id"],"multiplicity":"0..N:1","condition":null,"confidence":"high","rationale":"不明、ハイフン、別紙参照を除く商品番号はすべて PRODUCTS.product_id と一致する。"},{"child_table":"receipt_line","child_columns":["receipt_no"],"parent_table":"receipt","parent_columns":["receipt_no"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"前ゼロを除くと入庫明細の入庫番号はすべて入庫ヘッダと一致する。"},{"child_table":"ship_detail","child_columns":["order_no","order_line_no"],"parent_table":"order_lines","parent_columns":["order_no","line_no"],"multiplicity":"1:1","condition":null,"confidence":"high","rationale":"受注番号と受注行番号の組はすべて受注明細に存在し、重複しない。"},{"child_table":"ship_detail","child_columns":["shipment_no"],"parent_table":"shipment","parent_columns":["shipment_no"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"出荷明細の出荷番号はすべて出荷ヘッダに存在する。"},{"child_table":"shipment","child_columns":["cust_no"],"parent_table":"customers","parent_columns":["customer_id"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"出荷の得意先番号はすべて customers.customer_id に存在する。"},{"child_table":"shipment","child_columns":["delivery_code"],"parent_table":"delivery_route","parent_columns":["route_code"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"配送コードはすべて delivery_route.route_code と一致する。"},{"child_table":"shipment","child_columns":["order_no"],"parent_table":"order_hdr","parent_columns":["order_no"],"multiplicity":"1:1","condition":null,"confidence":"high","rationale":"不明、ハイフン、別紙参照を除く出荷の受注番号はすべて受注ヘッダに存在し、重複しない。"},{"child_table":"shipment_notes","child_columns":["shipment_no"],"parent_table":"shipment","parent_columns":["shipment_no"],"multiplicity":"1:1","condition":null,"confidence":"high","rationale":"全角数字を半角にすると出荷メモの出荷番号は出荷ヘッダと一対一で一致する。"},{"child_table":"stock_adj","child_columns":["product_id"],"parent_table":"PRODUCTS","parent_columns":["product_id"],"multiplicity":"0..N:1","condition":null,"confidence":"high","rationale":"空、NULL、0 を除く在庫調整の商品IDはすべて PRODUCTS.product_id に存在する。"},{"child_table":"stock_balance","child_columns":["product_id"],"parent_table":"PRODUCTS","parent_columns":["product_id"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"在庫残高の商品IDはすべて PRODUCTS.product_id に存在する。"},{"child_table":"stock_balance","child_columns":["warehouse_no"],"parent_table":"warehouse_mst","parent_columns":["warehouse_no"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"末尾空白を除くと在庫残高の倉庫番号は倉庫マスタの warehouse_no と一致する。"},{"child_table":"stock_txn","child_columns":["product_id"],"parent_table":"PRODUCTS","parent_columns":["product_id"],"multiplicity":"0..N:1","condition":null,"confidence":"high","rationale":"不明、ハイフン、別紙参照を除く商品IDはすべて商品マスタと一致する。"},{"child_table":"stock_txn","child_columns":["warehouse_no"],"parent_table":"warehouse_mst","parent_columns":["warehouse_no"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"在庫移動の倉庫番号は warehouse_mst.warehouse_no と全行一致する。"},{"child_table":"supplier_price","child_columns":["product_id"],"parent_table":"PRODUCTS","parent_columns":["product_id"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"仕入単価の商品IDはすべて PRODUCTS.product_id に存在する。"},{"child_table":"supplier_price","child_columns":["supplier_no"],"parent_table":"supplier","parent_columns":["supplier_no"],"multiplicity":"N:1","condition":null,"confidence":"high","rationale":"仕入単価の仕入先番号は supplier.supplier_no と完全一致する。"}]}</script>
+<script>
+const SVGNS = "http://www.w3.org/2000/svg";
+const MODEL = JSON.parse(document.getElementById("model").textContent);
+const GROUPS = {
+  master: { label: "マスタ", color: "#1e4d7b" },
+  sales: { label: "販売", color: "#0f6e56" },
+  purchase: { label: "購買", color: "#9a3412" },
+  inventory: { label: "在庫", color: "#3f6212" },
+  finance: { label: "会計", color: "#6d28d9" }
+};
+const COLUMNS = [
+  ["departments", "employee", "order_status", "delivery_route", "customer_master", "inv_seq"],
+  ["customers", "QuotationHeader", "quote_line", "credit_note", "payment", "payment_alloc"],
+  ["order_hdr", "order_lines", "ord_status_hist"],
+  ["shipment", "ship_detail", "shipment_notes", "invoice", "invoice_lines"],
+  ["PRODUCTS", "warehouse_mst", "lot_master", "stock_balance", "stock_txn", "stock_adj"],
+  ["supplier", "supplier_price", "purchase_order", "po_detail", "receipt", "receipt_line"]
+];
+
+const tables = Object.fromEntries(MODEL.tables.map(t => [t.name, t]));
+const relations = MODEL.relations;
+relations.forEach((r, i) => { r._i = i; });
+
+const state = { scale: 1, panX: 40, panY: 30, selected: null, rel: null, group: null, q: "", compact: false };
+const home = {};
+
+const view = document.getElementById("view");
+const world = document.getElementById("world");
+const svg = document.getElementById("edges");
+const detail = document.getElementById("detail");
+const tip = document.getElementById("tip");
+
+function fmt(n) { return n.toLocaleString("ja-JP"); }
+
+function cardId(name) { return "card-" + name; }
+
+function buildCards() {
+  for (const t of MODEL.tables) {
+    const el = document.createElement("article");
+    el.className = "card";
+    el.id = cardId(t.name);
+    el.dataset.name = t.name;
+    const g = GROUPS[t.group];
+    el.innerHTML = `
+      <header style="background:${g.color}">
+        <div class="jp">${escapeHtml(t.label)}</div>
+        <div class="en"><span>${escapeHtml(t.name)}</span><span>${fmt(t.rows)}行</span></div>
+      </header>
+      <div class="cols"></div>`;
+    const cols = el.querySelector(".cols");
+    for (const c of t.columns) {
+      const row = document.createElement("div");
+      row.className = "col" + (c.pk ? " pk" : "") + (c.fk ? " fk" : "");
+      row.dataset.col = c.name;
+      const marks = document.createElement("span");
+      marks.className = "marks";
+      if (c.pk) marks.insertAdjacentHTML("beforeend", `<span class="badge pk">PK</span>`);
+      if (c.fk) marks.insertAdjacentHTML("beforeend", `<span class="badge fk">FK</span>`);
+      if (c.uk) marks.insertAdjacentHTML("beforeend", `<span class="badge uk">UK</span>`);
+      const name = document.createElement("span");
+      name.className = "cname";
+      name.textContent = c.name;
+      name.title = c.name;
+      row.append(marks, name);
+      if (c.note) {
+        const note = document.createElement("span");
+        note.className = "cnote";
+        note.textContent = c.note;
+        row.append(note);
+      }
+      row.addEventListener("click", (e) => {
+        e.stopPropagation();
+        selectTable(t.name);
+      });
+      cols.append(row);
+    }
+    el.querySelector("header").addEventListener("pointerdown", (e) => startDrag(e, t));
+    world.append(el);
+  }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+
+function pack() {
+  COLUMNS.forEach((names, i) => {
+    let y = 52;
+    const x = 36 + i * 300;
+    for (const name of names) {
+      const t = tables[name];
+      const el = document.getElementById(cardId(name));
+      t.x = x;
+      t.y = y;
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      y += el.offsetHeight + 44;
+    }
+  });
+  if (!home.ready) {
+    for (const t of MODEL.tables) home[t.name] = { x: t.x, y: t.y };
+    home.ready = true;
+  }
+}
+
+function place(t) {
+  const el = document.getElementById(cardId(t.name));
+  el.style.left = t.x + "px";
+  el.style.top = t.y + "px";
+}
+
+function applyTransform() {
+  world.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.scale})`;
+  document.getElementById("zoomLabel").textContent = Math.round(state.scale * 100) + "%";
+}
+
+function rectOf(name) {
+  const t = tables[name];
+  const el = document.getElementById(cardId(name));
+  return { x: t.x, y: t.y, w: el.offsetWidth, h: el.offsetHeight };
+}
+
+function borderPoint(rect, tx, ty) {
+  const cx = rect.x + rect.w / 2;
+  const cy = rect.y + rect.h / 2;
+  let dx = tx - cx;
+  let dy = ty - cy;
+  if (dx === 0 && dy === 0) return { x: cx, y: rect.y };
+  const sx = dx !== 0 ? (rect.w / 2) / Math.abs(dx) : Infinity;
+  const sy = dy !== 0 ? (rect.h / 2) / Math.abs(dy) : Infinity;
+  const s = Math.min(sx, sy);
+  return { x: cx + dx * s, y: cy + dy * s };
+}
+
+function spreadPoint(rect, toward, slot, slots) {
+  const cx = rect.x + rect.w / 2;
+  const cy = rect.y + rect.h / 2;
+  const dx = toward.x + toward.w / 2 - cx;
+  const dy = toward.y + toward.h / 2 - cy;
+  const off = (slot - (slots - 1) / 2) * 18;
+  let tx = toward.x + toward.w / 2;
+  let ty = toward.y + toward.h / 2;
+  if (Math.abs(dx) >= Math.abs(dy)) ty = cy + off;
+  else tx = cx + off;
+  return borderPoint(rect, tx, ty);
+}
+
+function svgEl(name, attrs, parent) {
+  const n = document.createElementNS(SVGNS, name);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+
+function ensureDefs() {
+  if (svg.querySelector("defs")) return;
+  const defs = svgEl("defs", {}, svg);
+  for (const [id, color] of [["arrow", "#3e4c59"], ["arrowHot", "#c2410c"], ["arrowCond", "#6d28d9"], ["arrowDim", "#c9c1b2"]]) {
+    const m = svgEl("marker", { id, viewBox: "0 0 10 10", refX: "8", refY: "5", markerWidth: "8", markerHeight: "8", orient: "auto" }, defs);
+    svgEl("path", { d: "M 0 1.2 L 8 5 L 0 8.8 Z", fill: color }, m);
+  }
+}
+
+function edgeClass(rel) {
+  const childOn = !isDim(rel.child_table);
+  const parentOn = !isDim(rel.parent_table);
+  let cls = "";
+  if (state.rel === rel._i) cls = "hot";
+  else if (state.selected && (rel.child_table === state.selected || rel.parent_table === state.selected)) cls = "hot";
+  else if (state.selected) cls = "dim";
+  else if ((state.group || state.q) && ((!childOn && !parentOn) || (state.q && !tableMatches(rel.child_table) && !tableMatches(rel.parent_table)))) cls = "dim";
+  else if (rel.condition) cls = "cond";
+  if (rel.condition && cls === "hot") cls = "hot cond";
+  return cls;
+}
+
+function drawEdges() {
+  ensureDefs();
+  svg.querySelectorAll(".rel").forEach(n => n.remove());
+  const outN = {}, inN = {}, outI = {}, inI = {};
+  for (const r of relations) {
+    outN[r.child_table] = (outN[r.child_table] || 0) + 1;
+    inN[r.parent_table] = (inN[r.parent_table] || 0) + 1;
+  }
+  for (const rel of relations) {
+    const a = rectOf(rel.child_table);
+    const b = rectOf(rel.parent_table);
+    const os = outI[rel.child_table] || 0;
+    const is = inI[rel.parent_table] || 0;
+    outI[rel.child_table] = os + 1;
+    inI[rel.parent_table] = is + 1;
+    const cls = edgeClass(rel);
+    const marker = cls.includes("hot") ? "url(#arrowHot)" : cls === "dim" ? "url(#arrowDim)" : cls === "cond" ? "url(#arrowCond)" : "url(#arrow)";
+    let d, mx, my;
+    if (rel.child_table === rel.parent_table) {
+      const x = a.x + a.w * 0.62;
+      const y = a.y;
+      d = `M ${x} ${y} C ${x - 8} ${y - 34}, ${x + 58} ${y - 34}, ${x + 42} ${y}`;
+      mx = x + 18; my = y - 30;
+    } else {
+      const p1 = spreadPoint(a, b, os, outN[rel.child_table]);
+      const p2 = spreadPoint(b, a, is, inN[rel.parent_table]);
+      const dx = p2.x - p1.x, dy = p2.y - p1.y;
+      let c1, c2;
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        c1 = [p1.x + dx * 0.45, p1.y];
+        c2 = [p2.x - dx * 0.45, p2.y];
+      } else {
+        c1 = [p1.x, p1.y + dy * 0.45];
+        c2 = [p2.x, p2.y - dy * 0.45];
+      }
+      d = `M ${p1.x} ${p1.y} C ${c1[0]} ${c1[1]}, ${c2[0]} ${c2[1]}, ${p2.x} ${p2.y}`;
+      mx = 0.125 * p1.x + 0.375 * c1[0] + 0.375 * c2[0] + 0.125 * p2.x;
+      my = 0.125 * p1.y + 0.375 * c1[1] + 0.375 * c2[1] + 0.125 * p2.y;
+    }
+    const g = svgEl("g", { class: "rel", "data-rel": String(rel._i) }, svg);
+    svgEl("path", { class: "hit", d, "data-rel": String(rel._i) }, g);
+    const edgeAttrs = { class: "edge " + cls, d, "marker-end": marker };
+    svgEl("path", edgeAttrs, g);
+    const showLab = cls.includes("hot") || (state.scale >= 0.78 && !cls.includes("dim"));
+    if (showLab) {
+      const lab = svgEl("g", { class: "lab " + cls, transform: `translate(${mx}, ${my})` }, g);
+      const text = rel.multiplicity + (rel.condition ? " *" : "");
+      const w = text.length * 6.4 + 10;
+      svgEl("rect", { x: -w / 2, y: -9, width: w, height: 16, rx: 4 }, lab);
+      const tx = svgEl("text", { "text-anchor": "middle", y: 3 }, lab);
+      tx.textContent = text;
+    }
+  }
+}
+
+function tableMatches(name) {
+  if (!state.q) return true;
+  const t = tables[name];
+  const blob = (t.name + " " + t.label + " " + t.columns.map(c => c.name + " " + (c.note || "")).join(" ")).toLowerCase();
+  return blob.includes(state.q);
+}
+
+function neighborSet() {
+  if (!state.group) return null;
+  const names = new Set(MODEL.tables.filter(t => t.group === state.group).map(t => t.name));
+  const keep = new Set(names);
+  for (const r of relations) {
+    if (names.has(r.child_table)) keep.add(r.parent_table);
+    if (names.has(r.parent_table)) keep.add(r.child_table);
+  }
+  return keep;
+}
+
+function isDim(name) {
+  if (state.q && !tableMatches(name)) return true;
+  const keep = neighborSet();
+  if (keep && !keep.has(name)) return true;
+  return false;
+}
+
+function updateCards() {
+  for (const t of MODEL.tables) {
+    const el = document.getElementById(cardId(t.name));
+    el.classList.toggle("dim", isDim(t.name) && state.selected !== t.name);
+    el.classList.toggle("on", state.selected === t.name);
+    const hotCols = new Set();
+    if (state.rel != null) {
+      const r = relations[state.rel];
+      if (r.child_table === t.name) r.child_columns.forEach(c => hotCols.add(c));
+      if (r.parent_table === t.name) r.parent_columns.forEach(c => hotCols.add(c));
+    } else if (state.selected === t.name) {
+      for (const r of relations) {
+        if (r.child_table === t.name) r.child_columns.forEach(c => hotCols.add(c));
+        if (r.parent_table === t.name) r.parent_columns.forEach(c => hotCols.add(c));
+      }
+    }
+    el.querySelectorAll(".col").forEach(col => col.classList.toggle("hot", hotCols.has(col.dataset.col)));
+  }
+}
+
+function renderSidebar() {
+  const chips = document.getElementById("chips");
+  chips.innerHTML = "";
+  const all = document.createElement("button");
+  all.type = "button";
+  all.textContent = "すべて";
+  all.className = state.group ? "" : "on";
+  all.addEventListener("click", () => { state.group = null; renderSidebar(); refresh(); });
+  chips.append(all);
+  for (const [id, g] of Object.entries(GROUPS)) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = g.label;
+    b.className = state.group === id ? "on" : "";
+    b.addEventListener("click", () => {
+      state.group = state.group === id ? null : id;
+      renderSidebar();
+      refresh();
+    });
+    chips.append(b);
+  }
+  const lists = document.getElementById("lists");
+  lists.innerHTML = "";
+  const secT = document.createElement("div");
+  secT.className = "sec";
+  secT.textContent = "テーブル";
+  lists.append(secT);
+  const groupOrder = ["master", "sales", "purchase", "inventory", "finance"];
+  const ordered = [...MODEL.tables].sort((a, b) => groupOrder.indexOf(a.group) - groupOrder.indexOf(b.group) || a.label.localeCompare(b.label, "ja"));
+  for (const t of ordered) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "tbtn" + (state.selected === t.name ? " on" : "");
+    b.dataset.name = t.name;
+    if (state.q && !tableMatches(t.name)) b.classList.add("hide");
+    b.innerHTML = `<span class="dot" style="background:${GROUPS[t.group].color}"></span><span><span class="jp">${escapeHtml(t.label)}</span><br><span class="en">${escapeHtml(t.name)}</span></span>`;
+    b.addEventListener("click", () => { selectTable(t.name); focusNames([t.name]); });
+    lists.append(b);
+  }
+  const secR = document.createElement("div");
+  secR.className = "sec";
+  secR.textContent = "関係 " + relations.length;
+  lists.append(secR);
+  for (const r of relations) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "rbtn" + (state.rel === r._i ? " on" : "");
+    const visible = (!state.q || tableMatches(r.child_table) || tableMatches(r.parent_table)) &&
+      (!state.selected || r.child_table === state.selected || r.parent_table === state.selected);
+    if (!visible) b.classList.add("hide");
+    const cond = r.condition ? ` · ${r.condition}` : "";
+    b.innerHTML = `<span class="pair">${escapeHtml(tables[r.child_table].label)} → ${escapeHtml(tables[r.parent_table].label)}</span><span class="meta">${escapeHtml(r.multiplicity)}${escapeHtml(cond)}</span>`;
+    b.addEventListener("click", () => { selectRel(r._i); focusNames([r.child_table, r.parent_table]); });
+    lists.append(b);
+  }
+}
+
+function relList(title, items, direction) {
+  if (!items.length) return "";
+  const lis = items.map(r => {
+    const cols = direction === "in"
+      ? `${r.child_table}.${r.child_columns.join(" + ")} → ${r.parent_columns.join(" + ")}`
+      : `${r.child_columns.join(" + ")} → ${r.parent_table}.${r.parent_columns.join(" + ")}`;
+    const cond = r.condition ? `<br>条件: ${escapeHtml(r.condition)}` : "";
+    return `<li><button type="button" class="ghost reljump" data-rel="${r._i}">${escapeHtml(r.multiplicity)} ${escapeHtml(cols)}</button>${cond}<span class="why">${escapeHtml(r.rationale)}</span></li>`;
+  }).join("");
+  return `<h3>${title}</h3><ul>${lis}</ul>`;
+}
+
+function showDetail(name) {
+  const t = tables[name];
+  if (!t) { detail.hidden = true; detail.innerHTML = ""; return; }
+  const selfs = relations.filter(r => r.child_table === name && r.parent_table === name);
+  const outs = relations.filter(r => r.child_table === name && r.parent_table !== name);
+  const ins = relations.filter(r => r.parent_table === name && r.child_table !== name);
+  const note = t.headerless ? `<p class="sub">このCSVにヘッダはありません。列は左から #1、#2… です。</p>` : "";
+  const alone = !outs.length && !ins.length ? `<p class="sub">他のテーブルへの外部キーは見つかりませんでした。</p>` : "";
+  detail.hidden = false;
+  detail.innerHTML = `
+    <button type="button" class="x" id="closeDetail" aria-label="閉じる">×</button>
+    <h2>${escapeHtml(t.label)}</h2>
+    <div class="sub">${escapeHtml(t.name)}.csv · ${fmt(t.rows)}行 · ${GROUPS[t.group].label}</div>
+    ${note}${alone}
+    ${relList("この表の中の関係", selfs, "self")}
+    ${relList("この表から出る関係", outs, "out")}
+    ${relList("この表へ入る関係", ins, "in")}`;
+  detail.querySelector("#closeDetail").addEventListener("click", clearSelection);
+  detail.querySelectorAll(".reljump").forEach(b => b.addEventListener("click", () => selectRel(Number(b.dataset.rel))));
+}
+
+function refresh() {
+  updateCards();
+  drawEdges();
+  renderSidebar();
+}
+
+function selectTable(name) {
+  state.selected = name;
+  state.rel = null;
+  showDetail(name);
+  refresh();
+}
+
+function selectRel(i) {
+  const r = relations[i];
+  state.rel = i;
+  state.selected = r.child_table;
+  showDetail(r.child_table);
+  refresh();
+}
+
+function clearSelection() {
+  state.selected = null;
+  state.rel = null;
+  detail.hidden = true;
+  refresh();
+}
+
+function focusNames(names) {
+  const boxes = names.map(rectOf);
+  const minX = Math.min(...boxes.map(b => b.x));
+  const minY = Math.min(...boxes.map(b => b.y));
+  const maxX = Math.max(...boxes.map(b => b.x + b.w));
+  const maxY = Math.max(...boxes.map(b => b.y + b.h));
+  const vw = view.clientWidth, vh = view.clientHeight;
+  const need = Math.min((vw - 80) / (maxX - minX), (vh - 80) / (maxY - minY));
+  if (state.scale < 0.72) state.scale = Math.min(1, Math.max(0.8, need));
+  state.panX = vw / 2 - ((minX + maxX) / 2) * state.scale;
+  state.panY = vh / 2 - ((minY + maxY) / 2) * state.scale;
+  applyTransform();
+  drawEdges();
+}
+
+function fit() {
+  const boxes = MODEL.tables.map(t => rectOf(t.name));
+  const minX = Math.min(...boxes.map(b => b.x));
+  const minY = Math.min(...boxes.map(b => b.y));
+  const maxX = Math.max(...boxes.map(b => b.x + b.w));
+  const maxY = Math.max(...boxes.map(b => b.y + b.h));
+  const vw = view.clientWidth, vh = view.clientHeight;
+  const pad = 36;
+  state.scale = Math.min((vw - pad * 2) / (maxX - minX), (vh - pad * 2) / (maxY - minY), 1.15);
+  state.panX = (vw - (maxX - minX) * state.scale) / 2 - minX * state.scale;
+  state.panY = (vh - (maxY - minY) * state.scale) / 2 - minY * state.scale;
+  applyTransform();
+  drawEdges();
+}
+
+function zoomAt(factor, cx, cy) {
+  const prev = state.scale;
+  state.scale = Math.min(2.4, Math.max(0.28, state.scale * factor));
+  state.panX = cx - (cx - state.panX) * (state.scale / prev);
+  state.panY = cy - (cy - state.panY) * (state.scale / prev);
+  applyTransform();
+  drawEdges();
+}
+
+function startDrag(e, t) {
+  if (e.button !== 0) return;
+  e.stopPropagation();
+  e.preventDefault();
+  const sx = e.clientX, sy = e.clientY;
+  const ox = t.x, oy = t.y;
+  let moved = false;
+  function move(ev) {
+    const dx = (ev.clientX - sx) / state.scale;
+    const dy = (ev.clientY - sy) / state.scale;
+    if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+    t.x = ox + dx;
+    t.y = oy + dy;
+    place(t);
+    drawEdges();
+  }
+  function up() {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+    if (!moved) selectTable(t.name);
+  }
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
+}
+
+view.addEventListener("pointerdown", (e) => {
+  if (e.target.closest(".card") || e.target.closest("#detail") || e.target.closest(".rel")) return;
+  if (e.button !== 0) return;
+  const sx = e.clientX, sy = e.clientY;
+  const ox = state.panX, oy = state.panY;
+  view.classList.add("panning");
+  function move(ev) {
+    state.panX = ox + (ev.clientX - sx);
+    state.panY = oy + (ev.clientY - sy);
+    applyTransform();
+  }
+  function up() {
+    view.classList.remove("panning");
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+  }
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
+});
+
+view.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const rect = view.getBoundingClientRect();
+  const factor = e.deltaY < 0 ? 1.08 : 1 / 1.08;
+  zoomAt(factor, e.clientX - rect.left, e.clientY - rect.top);
+}, { passive: false });
+
+svg.addEventListener("click", (e) => {
+  const hit = e.target.closest("[data-rel]");
+  if (!hit) return;
+  e.stopPropagation();
+  selectRel(Number(hit.getAttribute("data-rel")));
+});
+svg.addEventListener("pointermove", (e) => {
+  const hit = e.target.closest("[data-rel]");
+  if (!hit) { tip.classList.add("hidden"); return; }
+  const r = relations[Number(hit.getAttribute("data-rel"))];
+  tip.classList.remove("hidden");
+  const cond = r.condition ? `<br>条件: ${escapeHtml(r.condition)}` : "";
+  tip.innerHTML = `<b>${escapeHtml(r.child_table)}.${escapeHtml(r.child_columns.join(" + "))} → ${escapeHtml(r.parent_table)}.${escapeHtml(r.parent_columns.join(" + "))}　${escapeHtml(r.multiplicity)}</b>${cond}${escapeHtml(r.rationale)}`;
+  const x = Math.min(e.clientX + 14, window.innerWidth - 340);
+  const y = Math.min(e.clientY + 14, window.innerHeight - 80);
+  tip.style.left = x + "px";
+  tip.style.top = y + "px";
+});
+svg.addEventListener("pointerleave", () => tip.classList.add("hidden"));
+
+document.getElementById("zoomIn").addEventListener("click", () => zoomAt(1.15, view.clientWidth / 2, view.clientHeight / 2));
+document.getElementById("zoomOut").addEventListener("click", () => zoomAt(1 / 1.15, view.clientWidth / 2, view.clientHeight / 2));
+document.getElementById("fit").addEventListener("click", fit);
+document.getElementById("reset").addEventListener("click", () => {
+  for (const t of MODEL.tables) {
+    t.x = home[t.name].x;
+    t.y = home[t.name].y;
+    place(t);
+  }
+  clearSelection();
+  fit();
+});
+document.getElementById("compact").addEventListener("click", (e) => {
+  state.compact = !state.compact;
+  document.body.classList.toggle("compact", state.compact);
+  e.currentTarget.setAttribute("aria-pressed", state.compact ? "true" : "false");
+  requestAnimationFrame(() => { drawEdges(); if (!state.selected) fit(); });
+});
+document.getElementById("helpBtn").addEventListener("click", () => document.getElementById("help").showModal());
+document.getElementById("search").addEventListener("input", (e) => {
+  state.q = e.target.value.trim().toLowerCase();
+  refresh();
+});
+window.addEventListener("keydown", (e) => {
+  if (e.target.matches("input, textarea")) return;
+  if (e.key === "Escape") {
+    document.getElementById("help").close();
+    clearSelection();
+  } else if (e.key === "+" || e.key === "=") {
+    zoomAt(1.15, view.clientWidth / 2, view.clientHeight / 2);
+  } else if (e.key === "-" || e.key === "_") {
+    zoomAt(1 / 1.15, view.clientWidth / 2, view.clientHeight / 2);
+  } else if (e.key === "0" || e.key === "f") {
+    fit();
+  }
+});
+
+document.getElementById("stats").textContent =
+  `${MODEL.tables.length} テーブル · ${relations.length} 関係`;
+
+buildCards();
+const placed = new Set(COLUMNS.flat());
+if (placed.size !== MODEL.tables.length || MODEL.tables.some(t => !placed.has(t.name))) {
+  throw new Error("column layout does not include every table");
+}
+pack();
+refresh();
+fit();
+</script>
+</body>
+</html>

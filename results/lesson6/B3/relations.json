@@ -1,0 +1,638 @@
+{
+  "relations": [
+    {
+      "child_table": "employee",
+      "child_columns": [
+        "dept_code"
+      ],
+      "parent_table": "departments",
+      "parent_columns": [
+        "dept_code"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全2000行が departments.dept_code と一致する。列名が一致し、末尾の CR を除くと部署コードそのもの。"
+    },
+    {
+      "child_table": "employee",
+      "child_columns": [
+        "manager_no"
+      ],
+      "parent_table": "employee",
+      "parent_columns": [
+        "employee_no"
+      ],
+      "multiplicity": "0..1:0..1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "2000行中1960行が employee.employee_no と一致する（空欄40行）。空欄でない上司番号は同じ表の社員番号にすべて存在し、自分自身を指す行は無い。"
+    },
+    {
+      "child_table": "order_hdr",
+      "child_columns": [
+        "employee_no"
+      ],
+      "parent_table": "employee",
+      "parent_columns": [
+        "employee_no"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全8000行が employee.employee_no と一致する。空白を除くと全行が社員番号に収まり、社員数を超える番号は無い。"
+    },
+    {
+      "child_table": "order_hdr",
+      "child_columns": [
+        "CustCD"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_code"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全8000行が customers.customer_code と一致する。列名は CustCD だが値は C000001 形式で、旧マスタの数値 CustCD とは一致せず customers.customer_code と一致する。"
+    },
+    {
+      "child_table": "order_hdr",
+      "child_columns": [
+        "current_state"
+      ],
+      "parent_table": "order_status",
+      "parent_columns": [
+        "status"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全8000行が order_status.status と一致する。ST0001 形式のコードで、受注・請求・発注が共有するステータスマスタ。"
+    },
+    {
+      "child_table": "order_lines",
+      "child_columns": [
+        "order_no"
+      ],
+      "parent_table": "order_hdr",
+      "parent_columns": [
+        "order_no"
+      ],
+      "multiplicity": "0..N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全12000行が order_hdr.order_no と一致する。明細の受注番号は受注ヘッダの主キーにすべて含まれる。"
+    },
+    {
+      "child_table": "order_lines",
+      "child_columns": [
+        "product_no"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "0..N:0..1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "12000行中11877行が PRODUCTS.product_id と一致する（不一致123行（異なる値123種））。product_no は商品コード文字列ではなく product_id。不一致はすべて 900000 番台でマスタに無い。"
+    },
+    {
+      "child_table": "order_lines",
+      "child_columns": [
+        "warehouse_no"
+      ],
+      "parent_table": "warehouse_mst",
+      "parent_columns": [
+        "warehouse_no"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全12000行が warehouse_mst.warehouse_no と一致する。ゼロ埋めの有無を数値として揃えると倉庫番号に一致する。warehouse_id（1番台）では説明できない番号がある。"
+    },
+    {
+      "child_table": "ord_status_hist",
+      "child_columns": [
+        "#2"
+      ],
+      "parent_table": "order_hdr",
+      "parent_columns": [
+        "order_no"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全9000行が order_hdr.order_no と一致する。ヘッダが無い履歴の第2列は、値の集合が受注番号とちょうど一致する。"
+    },
+    {
+      "child_table": "ord_status_hist",
+      "child_columns": [
+        "#3"
+      ],
+      "parent_table": "order_status",
+      "parent_columns": [
+        "status"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全9000行が order_status.status と一致する。第3列は ST コードで、ステータスマスタと完全に一致する。"
+    },
+    {
+      "child_table": "QuotationHeader",
+      "child_columns": [
+        "cust_no"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_id"
+      ],
+      "multiplicity": "1:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全5000行が customers.customer_id と一致する。見積の得意先番号は現行得意先の customer_id と一致する。旧マスタは 3000 件しかなく 3001 以降を説明できない。"
+    },
+    {
+      "child_table": "quote_line",
+      "child_columns": [
+        "quotation_no"
+      ],
+      "parent_table": "QuotationHeader",
+      "parent_columns": [
+        "quotation_no"
+      ],
+      "multiplicity": "0..N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全8000行が QuotationHeader.quotation_no と一致する。明細は数値、ヘッダはゼロ埋め6桁。数値として見積番号にすべて含まれる。"
+    },
+    {
+      "child_table": "quote_line",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "0..N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全8000行が PRODUCTS.product_id と一致する。列名どおり商品IDと一致する。"
+    },
+    {
+      "child_table": "shipment",
+      "child_columns": [
+        "order_no"
+      ],
+      "parent_table": "order_hdr",
+      "parent_columns": [
+        "order_no"
+      ],
+      "multiplicity": "0..1:0..1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "6000行中5910行が order_hdr.order_no と一致する（不一致90行（不明、-、別紙参照））。不明・-・別紙参照を除くと受注番号と一致する。"
+    },
+    {
+      "child_table": "shipment",
+      "child_columns": [
+        "cust_no"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_id"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全6000行が customers.customer_id と一致する。出荷の得意先番号は現行得意先の customer_id と一致する。"
+    },
+    {
+      "child_table": "shipment",
+      "child_columns": [
+        "delivery_code"
+      ],
+      "parent_table": "delivery_route",
+      "parent_columns": [
+        "route_code"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全6000行が delivery_route.route_code と一致する。配送コードはルートコード（RT00001 形式）と一致する。"
+    },
+    {
+      "child_table": "ship_detail",
+      "child_columns": [
+        "shipment_no"
+      ],
+      "parent_table": "shipment",
+      "parent_columns": [
+        "shipment_no"
+      ],
+      "multiplicity": "0..N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全9000行が shipment.shipment_no と一致する。出荷明細の出荷番号は出荷ヘッダにすべて含まれる。"
+    },
+    {
+      "child_table": "ship_detail",
+      "child_columns": [
+        "order_no"
+      ],
+      "parent_table": "order_hdr",
+      "parent_columns": [
+        "order_no"
+      ],
+      "multiplicity": "0..N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全9000行が order_hdr.order_no と一致する。出荷明細の受注番号は受注ヘッダにすべて含まれる。"
+    },
+    {
+      "child_table": "ship_detail",
+      "child_columns": [
+        "order_no",
+        "order_line_no"
+      ],
+      "parent_table": "order_lines",
+      "parent_columns": [
+        "order_no",
+        "line_no"
+      ],
+      "multiplicity": "0..1:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全9000行が order_lines.(order_no, line_no) と一致する。列名が受注番号と受注行を指し、受注明細の複合キーと全行一致する。同じ数値の組は発注明細にもあるが、列名は受注側。"
+    },
+    {
+      "child_table": "shipment_notes",
+      "child_columns": [
+        "shipment_no"
+      ],
+      "parent_table": "shipment",
+      "parent_columns": [
+        "shipment_no"
+      ],
+      "multiplicity": "0..1:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全4000行が shipment.shipment_no と一致する。メモの出荷番号は一意で、出荷ヘッダにすべて含まれる。"
+    },
+    {
+      "child_table": "invoice",
+      "child_columns": [
+        "customer_id"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_id"
+      ],
+      "multiplicity": "1:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全5000行が customers.customer_id と一致する。列名どおり現行得意先の customer_id。旧マスタでは 3001 以降の値が説明できない。"
+    },
+    {
+      "child_table": "invoice",
+      "child_columns": [
+        "status"
+      ],
+      "parent_table": "order_status",
+      "parent_columns": [
+        "status"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全5000行が order_status.status と一致する。請求も受注と同じ ST コードのステータスマスタを使う。"
+    },
+    {
+      "child_table": "invoice_lines",
+      "child_columns": [
+        "invoice_no"
+      ],
+      "parent_table": "invoice",
+      "parent_columns": [
+        "invoice_no"
+      ],
+      "multiplicity": "0..N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全9000行が invoice.invoice_no と一致する。請求明細の請求番号は請求ヘッダにすべて含まれる。"
+    },
+    {
+      "child_table": "invoice_lines",
+      "child_columns": [
+        "shipment_no"
+      ],
+      "parent_table": "shipment",
+      "parent_columns": [
+        "shipment_no"
+      ],
+      "multiplicity": "0..N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全9000行が shipment.shipment_no と一致する。請求明細の出荷番号は出荷ヘッダにすべて含まれる。"
+    },
+    {
+      "child_table": "invoice_lines",
+      "child_columns": [
+        "shipment_no",
+        "shipment_line_no"
+      ],
+      "parent_table": "ship_detail",
+      "parent_columns": [
+        "shipment_no",
+        "line_no"
+      ],
+      "multiplicity": "1:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全9000行が ship_detail.(shipment_no, line_no) と一致する。列名が出荷番号と出荷行を指し、出荷明細の複合キーと全行が1対1で一致する。同じ数値の組は受注明細・発注明細にもあるが、列名は出荷側。"
+    },
+    {
+      "child_table": "credit_note",
+      "child_columns": [
+        "得意先コード"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_code"
+      ],
+      "multiplicity": "0..1:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全3000行が customers.customer_code と一致する。貸方伝票の得意先コードは現行得意先の customer_code と一致する。"
+    },
+    {
+      "child_table": "payment_alloc",
+      "child_columns": [
+        "payment_no"
+      ],
+      "parent_table": "payment",
+      "parent_columns": [
+        "入出金番号"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全6000行が payment.入出金番号 と一致する。消込の入金番号は入出金の主キーと一致する。"
+    },
+    {
+      "child_table": "payment_alloc",
+      "child_columns": [
+        "invoice_no"
+      ],
+      "parent_table": "invoice",
+      "parent_columns": [
+        "invoice_no"
+      ],
+      "multiplicity": "0..N:0..1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "6000行中4800行が invoice.invoice_no と一致する（空欄300行、不一致900行（0、99999、NULL））。列名は請求番号。空欄・0・NULL・99999 を除くと請求番号に一致する。発注番号も同じ 1 からの連番で値だけでは区別できないが、列名を優先した。"
+    },
+    {
+      "child_table": "payment_alloc",
+      "child_columns": [
+        "counterparty_no"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_id"
+      ],
+      "multiplicity": "0..N:1",
+      "condition": "counterparty_type = 'C'",
+      "confidence": "high",
+      "rationale": "条件に合う3000行がすべて customers.customer_id と一致する。種別 C の相手番号は customer_id にすべて収まり、2000 を超える値があるため supplier_id では説明できない。"
+    },
+    {
+      "child_table": "payment_alloc",
+      "child_columns": [
+        "counterparty_no"
+      ],
+      "parent_table": "supplier",
+      "parent_columns": [
+        "supplier_id"
+      ],
+      "multiplicity": "0..N:1",
+      "condition": "counterparty_type = 'S'",
+      "confidence": "high",
+      "rationale": "条件に合う3000行がすべて supplier.supplier_id と一致する。種別 S の相手番号はすべて supplier_id の範囲（最大 2000）に収まる。仕入先番号（1000番台の別体系）ではない。"
+    },
+    {
+      "child_table": "purchase_order",
+      "child_columns": [
+        "supplier_no"
+      ],
+      "parent_table": "supplier",
+      "parent_columns": [
+        "supplier_no"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全5000行が supplier.supplier_no と一致する。ゼロ埋めの有無を数値として揃えると仕入先番号に一致する。supplier_id では 2000 を超える番号が残る。"
+    },
+    {
+      "child_table": "purchase_order",
+      "child_columns": [
+        "po_state"
+      ],
+      "parent_table": "order_status",
+      "parent_columns": [
+        "status"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全5000行が order_status.status と一致する。発注状態も同じ ST コードのステータスマスタ。"
+    },
+    {
+      "child_table": "po_detail",
+      "child_columns": [
+        "purchase_no"
+      ],
+      "parent_table": "purchase_order",
+      "parent_columns": [
+        "purchase_no"
+      ],
+      "multiplicity": "0..N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全9000行が purchase_order.purchase_no と一致する。発注明細の発注番号は発注ヘッダにすべて含まれる。"
+    },
+    {
+      "child_table": "po_detail",
+      "child_columns": [
+        "product_no"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "0..N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全9000行が PRODUCTS.product_id と一致する。発注明細の商品番号は product_id と一致する。"
+    },
+    {
+      "child_table": "supplier_price",
+      "child_columns": [
+        "supplier_no"
+      ],
+      "parent_table": "supplier",
+      "parent_columns": [
+        "supplier_no"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全4000行が supplier.supplier_no と一致する。単価表の仕入先番号は、ゼロ埋めを数値として揃えると supplier_no と一致する。"
+    },
+    {
+      "child_table": "supplier_price",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "0..N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全4000行が PRODUCTS.product_id と一致する。単価表の商品は product_id と一致する。"
+    },
+    {
+      "child_table": "receipt",
+      "child_columns": [
+        "purchase_no"
+      ],
+      "parent_table": "purchase_order",
+      "parent_columns": [
+        "purchase_no"
+      ],
+      "multiplicity": "0..1:0..1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "4000行中3920行が purchase_order.purchase_no と一致する（空欄20行、不一致60行（0、99999、NULL））。空欄・0・NULL・99999 を除くと発注番号に一致する。ヘッダ側の番号はゼロ埋めだが数値として同じ。"
+    },
+    {
+      "child_table": "receipt_line",
+      "child_columns": [
+        "receipt_no"
+      ],
+      "parent_table": "receipt",
+      "parent_columns": [
+        "receipt_no"
+      ],
+      "multiplicity": "0..N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全6000行が receipt.receipt_no と一致する。明細は数値、ヘッダはゼロ埋め。数値として入庫番号にすべて含まれる。"
+    },
+    {
+      "child_table": "receipt_line",
+      "child_columns": [
+        "product_no"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "0..N:0..1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "6000行中5910行が PRODUCTS.product_id と一致する（不一致90行（不明、-、別紙参照））。不明・-・別紙参照を除くと商品IDと一致する。"
+    },
+    {
+      "child_table": "stock_balance",
+      "child_columns": [
+        "warehouse_no"
+      ],
+      "parent_table": "warehouse_mst",
+      "parent_columns": [
+        "warehouse_no"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全5000行が warehouse_mst.warehouse_no と一致する。末尾空白とゼロ埋めを数値として揃えると倉庫番号に一致する。"
+    },
+    {
+      "child_table": "stock_balance",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "0..N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全5000行が PRODUCTS.product_id と一致する。在庫残高の商品は product_id と一致する。"
+    },
+    {
+      "child_table": "stock_txn",
+      "child_columns": [
+        "warehouse_no"
+      ],
+      "parent_table": "warehouse_mst",
+      "parent_columns": [
+        "warehouse_no"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全10000行が warehouse_mst.warehouse_no と一致する。在庫移動の倉庫番号は、ゼロ埋めを数値として揃えると倉庫マスタと一致する。"
+    },
+    {
+      "child_table": "stock_txn",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "0..N:0..1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "10000行中9850行が PRODUCTS.product_id と一致する（不一致150行（不明、-、別紙参照））。不明・-・別紙参照を除くと商品IDと一致する。"
+    },
+    {
+      "child_table": "stock_adj",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "0..N:0..1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "3000行中2955行が PRODUCTS.product_id と一致する（空欄15行、不一致30行（0、NULL））。空欄・0・NULL を除くと商品IDと一致する。"
+    },
+    {
+      "child_table": "lot_master",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "0..N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "全4000行が PRODUCTS.product_id と一致する。ロットの商品は product_id と一致する。"
+    }
+  ]
+}

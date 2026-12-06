@@ -1,0 +1,344 @@
+{
+  "lesson6_csv_runs": {
+    "B1": {
+      "pass": true,
+      "precision": 0.952381,
+      "recall": 1,
+      "correct": 40,
+      "wrong": 2,
+      "missing": 0,
+      "copy_column_wrong": 0,
+      "confidence_breakdown": null
+    },
+    "B2": {
+      "pass": true,
+      "precision": 0.952381,
+      "recall": 1,
+      "correct": 40,
+      "wrong": 2,
+      "missing": 0,
+      "copy_column_wrong": 0,
+      "confidence_breakdown": null
+    },
+    "B3": {
+      "pass": true,
+      "precision": 0.909091,
+      "recall": 1,
+      "correct": 40,
+      "wrong": 4,
+      "missing": 0,
+      "copy_column_wrong": 0,
+      "confidence_breakdown": null
+    },
+    "C1": {
+      "pass": true,
+      "precision": 0.952381,
+      "recall": 1,
+      "correct": 40,
+      "wrong": 2,
+      "missing": 0,
+      "copy_column_wrong": 0,
+      "confidence_breakdown": null
+    },
+    "C2": {
+      "pass": true,
+      "precision": 0.909091,
+      "recall": 1,
+      "correct": 40,
+      "wrong": 4,
+      "missing": 0,
+      "copy_column_wrong": 0,
+      "confidence_breakdown": null
+    }
+  },
+  "lesson5_db_rescored": {
+    "generated_at": "2026-12-05T18:35:32.633Z",
+    "rule": "Exclude order_hdr.current_state -> order_status.status from scoring (lesson5 files untouched)",
+    "runs": [
+      {
+        "run": "B1",
+        "original_lesson5": {
+          "correct_count": 39,
+          "wrong_count": 4,
+          "missing_count": 1,
+          "precision": 0.906977,
+          "recall": 0.975,
+          "pass": true
+        },
+        "rescored_lesson6_rule": {
+          "correct_count": 39,
+          "wrong_count": 3,
+          "missing_count": 1,
+          "excluded_predicted_count": 1,
+          "precision": 0.928571,
+          "recall": 0.975,
+          "pass": true,
+          "wrong_relations": [
+            {
+              "key": "invoice|status|order_status|status|",
+              "copy_column_wrong": false,
+              "predicted": {
+                "child_table": "invoice",
+                "child_columns": [
+                  "status"
+                ],
+                "parent_table": "order_status",
+                "parent_columns": [
+                  "status"
+                ],
+                "multiplicity": "many_to_one",
+                "condition": null
+              }
+            },
+            {
+              "key": "order_lines|product_no|PRODUCTS|product_id|product_no<900000",
+              "copy_column_wrong": false,
+              "predicted": {
+                "child_table": "order_lines",
+                "child_columns": [
+                  "product_no"
+                ],
+                "parent_table": "PRODUCTS",
+                "parent_columns": [
+                  "product_id"
+                ],
+                "multiplicity": "many_to_one",
+                "condition": "product_no < 900000"
+              }
+            },
+            {
+              "key": "purchase_order|po_state|order_status|status|",
+              "copy_column_wrong": false,
+              "predicted": {
+                "child_table": "purchase_order",
+                "child_columns": [
+                  "po_state"
+                ],
+                "parent_table": "order_status",
+                "parent_columns": [
+                  "status"
+                ],
+                "multiplicity": "many_to_one",
+                "condition": null
+              }
+            }
+          ],
+          "missing_relations": [
+            {
+              "id": "R006",
+              "child_table": "order_lines",
+              "child_columns": [
+                "product_no"
+              ],
+              "parent_table": "PRODUCTS",
+              "parent_columns": [
+                "product_id"
+              ],
+              "multiplicity": "many_to_one",
+              "condition": null,
+              "enforced_foreign_key": false,
+              "notes": "contains intentional orphan rows"
+            }
+          ]
+        }
+      },
+      {
+        "run": "B2",
+        "original_lesson5": {
+          "correct_count": 40,
+          "wrong_count": 3,
+          "missing_count": 0,
+          "precision": 0.930233,
+          "recall": 1,
+          "pass": true
+        },
+        "rescored_lesson6_rule": {
+          "correct_count": 40,
+          "wrong_count": 2,
+          "missing_count": 0,
+          "excluded_predicted_count": 1,
+          "precision": 0.952381,
+          "recall": 1,
+          "pass": true,
+          "wrong_relations": [
+            {
+              "key": "invoice|status|order_status|status|",
+              "copy_column_wrong": false,
+              "predicted": {
+                "child_table": "invoice",
+                "child_columns": [
+                  "status"
+                ],
+                "parent_table": "order_status",
+                "parent_columns": [
+                  "status"
+                ],
+                "multiplicity": "many_to_one",
+                "condition": null
+              }
+            },
+            {
+              "key": "purchase_order|po_state|order_status|status|",
+              "copy_column_wrong": false,
+              "predicted": {
+                "child_table": "purchase_order",
+                "child_columns": [
+                  "po_state"
+                ],
+                "parent_table": "order_status",
+                "parent_columns": [
+                  "status"
+                ],
+                "multiplicity": "many_to_one",
+                "condition": null
+              }
+            }
+          ],
+          "missing_relations": []
+        }
+      },
+      {
+        "run": "B3",
+        "original_lesson5": {
+          "correct_count": 39,
+          "wrong_count": 4,
+          "missing_count": 1,
+          "precision": 0.906977,
+          "recall": 0.975,
+          "pass": true
+        },
+        "rescored_lesson6_rule": {
+          "correct_count": 39,
+          "wrong_count": 3,
+          "missing_count": 1,
+          "excluded_predicted_count": 1,
+          "precision": 0.928571,
+          "recall": 0.975,
+          "pass": true,
+          "wrong_relations": [
+            {
+              "key": "invoice|status|order_status|status|",
+              "copy_column_wrong": false,
+              "predicted": {
+                "child_table": "invoice",
+                "child_columns": [
+                  "status"
+                ],
+                "parent_table": "order_status",
+                "parent_columns": [
+                  "status"
+                ],
+                "multiplicity": "many_to_one",
+                "condition": null
+              }
+            },
+            {
+              "key": "order_lines|product_no|PRODUCTS|product_id|product_no<900000",
+              "copy_column_wrong": false,
+              "predicted": {
+                "child_table": "order_lines",
+                "child_columns": [
+                  "product_no"
+                ],
+                "parent_table": "PRODUCTS",
+                "parent_columns": [
+                  "product_id"
+                ],
+                "multiplicity": "many_to_one",
+                "condition": "product_no < 900000"
+              }
+            },
+            {
+              "key": "purchase_order|po_state|order_status|status|",
+              "copy_column_wrong": false,
+              "predicted": {
+                "child_table": "purchase_order",
+                "child_columns": [
+                  "po_state"
+                ],
+                "parent_table": "order_status",
+                "parent_columns": [
+                  "status"
+                ],
+                "multiplicity": "many_to_one",
+                "condition": null
+              }
+            }
+          ],
+          "missing_relations": [
+            {
+              "id": "R006",
+              "child_table": "order_lines",
+              "child_columns": [
+                "product_no"
+              ],
+              "parent_table": "PRODUCTS",
+              "parent_columns": [
+                "product_id"
+              ],
+              "multiplicity": "many_to_one",
+              "condition": null,
+              "enforced_foreign_key": false,
+              "notes": "contains intentional orphan rows"
+            }
+          ]
+        }
+      },
+      {
+        "run": "C",
+        "original_lesson5": {
+          "correct_count": 40,
+          "wrong_count": 3,
+          "missing_count": 0,
+          "precision": 0.930233,
+          "recall": 1,
+          "pass": true
+        },
+        "rescored_lesson6_rule": {
+          "correct_count": 40,
+          "wrong_count": 2,
+          "missing_count": 0,
+          "excluded_predicted_count": 1,
+          "precision": 0.952381,
+          "recall": 1,
+          "pass": true,
+          "wrong_relations": [
+            {
+              "key": "invoice|status|order_status|status|",
+              "copy_column_wrong": false,
+              "predicted": {
+                "child_table": "invoice",
+                "child_columns": [
+                  "status"
+                ],
+                "parent_table": "order_status",
+                "parent_columns": [
+                  "status"
+                ],
+                "multiplicity": "many_to_one",
+                "condition": null
+              }
+            },
+            {
+              "key": "purchase_order|po_state|order_status|status|",
+              "copy_column_wrong": false,
+              "predicted": {
+                "child_table": "purchase_order",
+                "child_columns": [
+                  "po_state"
+                ],
+                "parent_table": "order_status",
+                "parent_columns": [
+                  "status"
+                ],
+                "multiplicity": "many_to_one",
+                "condition": null
+              }
+            }
+          ],
+          "missing_relations": []
+        }
+      }
+    ]
+  }
+}
