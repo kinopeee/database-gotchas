@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ER図 — 販売・購買・在庫</title>
+<style>
+  :root {
+    --bg: #f3f0e8;
+    --ink: #1c1917;
+    --muted: #78716c;
+    --line: #e7e5e4;
+    --card: #fffefb;
+    --hot: #1d4ed8;
+    --aside: 332px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  button, input { font-family: inherit; }
+  header.top {
+    height: 58px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 16px;
+    background: #1c1917;
+    color: #fafaf9;
+    flex: none;
+  }
+  header.top h1 { font-size: 16px; font-weight: 650; margin: 0; letter-spacing: .01em; }
+  header.top p { margin: 2px 0 0; font-size: 12px; color: #d6d3d1; }
+  header.top .spacer { flex: 1; }
+  header.top .toolbar { display: flex; gap: 6px; align-items: center; }
+  header.top button, .chips button {
+    background: #292524;
+    color: #fafaf9;
+    border: 1px solid #44403c;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  header.top button:hover, .chips button:hover { background: #44403c; }
+  header.top button[aria-pressed="true"] { background: #1d4ed8; border-color: #1d4ed8; }
+  #zoom-label { font-variant-numeric: tabular-nums; font-size: 12px; color: #d6d3d1; min-width: 42px; text-align: right; }
+  #layout { flex: 1; display: flex; min-height: 0; }
+  aside {
+    width: var(--aside);
+    background: #fff;
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .side-head { padding: 12px 14px 8px; border-bottom: 1px solid var(--line); }
+  .side-head input {
+    width: 100%;
+    border: 1px solid #d6d3d1;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chips button { background: #f5f5f4; color: #44403c; border-color: #e7e5e4; }
+  .chips button[aria-pressed="true"] { background: #1c1917; color: #fff; border-color: #1c1917; }
+  .intro { margin: 8px 0 0; font-size: 12px; line-height: 1.55; color: #57534e; }
+  #list { overflow: auto; padding: 8px; }
+  .rel-item, .table-item {
+    width: 100%;
+    text-align: left;
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 8px;
+    padding: 8px;
+    cursor: pointer;
+    margin-bottom: 4px;
+  }
+  .rel-item:hover, .table-item:hover { background: #f5f5f4; }
+  .rel-item.active, .table-item.active { background: #eff6ff; border-color: #bfdbfe; }
+  .rel-item .pair { font-size: 12.5px; font-weight: 650; }
+  .rel-item .meta, .table-item .meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .rel-item code, .table-item code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+  .section-label { font-size: 11px; font-weight: 700; color: #a8a29e; letter-spacing: .08em; padding: 8px 8px 4px; }
+  #detail {
+    border-top: 1px solid var(--line);
+    padding: 12px 14px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    background: #fffefb;
+    max-height: 34%;
+    overflow: auto;
+  }
+  #detail h2 { font-size: 13px; margin: 0 0 6px; }
+  #detail .empty { color: var(--muted); }
+  .pill { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; background: #e7e5e4; }
+  .pill.cond { background: #ede9fe; color: #5b21b6; }
+  #viewport {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: #efece4;
+    touch-action: none;
+    cursor: grab;
+  }
+  #viewport.panning { cursor: grabbing; }
+  #world { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+  #edges { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+  #edges path.edge { fill: none; stroke: #a8a29e; stroke-width: 1.5; pointer-events: stroke; cursor: pointer; }
+  #edges path.edge.cond { stroke-dasharray: 5 4; }
+  #edges path.edge.hot { stroke: var(--hot); stroke-width: 2.6; }
+  #edges path.edge.hot.cond { stroke: #6d28d9; }
+  #edges path.edge.dim { opacity: .12; }
+  #edges text.label { font-size: 11px; font-weight: 700; fill: #44403c; pointer-events: none; }
+  #edges text.label.hot { fill: #1e3a8a; }
+  #cards { position: absolute; inset: 0; pointer-events: none; }
+  .card {
+    position: absolute;
+    width: 248px;
+    background: var(--card);
+    border: 1px solid #e7e5e4;
+    border-radius: 12px;
+    box-shadow: 0 10px 24px rgba(28, 25, 23, .06);
+    pointer-events: auto;
+    overflow: hidden;
+  }
+  .card.dim { opacity: .28; }
+  .card.related { box-shadow: 0 0 0 2px #93c5fd, 0 10px 24px rgba(28, 25, 23, .08); }
+  .card.selected { box-shadow: 0 0 0 2px #1d4ed8, 0 12px 28px rgba(29, 78, 216, .18); }
+  .card > .hd {
+    color: white;
+    padding: 8px 10px 7px;
+    cursor: grab;
+    user-select: none;
+  }
+  .card > .hd .id { font-weight: 720; font-size: 13px; }
+  .card > .hd .ja { font-size: 11px; opacity: .92; }
+  .card > .hd .rows { float: right; font-size: 11px; opacity: .9; }
+  .card .note { font-size: 10.5px; color: #57534e; padding: 4px 8px 0; line-height: 1.4; }
+  .col {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .col .cname {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .col .cja { color: #78716c; font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .col.mark { background: #eff6ff; }
+  .col.pkrow { background: #fffbeb; }
+  .badge { flex: none; font-size: 9px; font-weight: 800; border-radius: 4px; padding: 1px 3px; letter-spacing: .02em; color: white; }
+  .badge.PK { background: #b45309; }
+  .badge.AK { background: #57534e; }
+  .badge.FK { background: #1d4ed8; }
+  .g-master > .hd { background: #0f766e; }
+  .g-sales > .hd { background: #1d4ed8; }
+  .g-ship > .hd { background: #0e7490; }
+  .g-bill > .hd { background: #047857; }
+  .g-purchase > .hd { background: #6d28d9; }
+  .g-stock > .hd { background: #c2410c; }
+  .g-legacy > .hd { background: #57534e; }
+  .band {
+    position: absolute;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    color: #a8a29e;
+    pointer-events: none;
+    user-select: none;
+  }
+  #legend {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    background: rgba(255, 254, 251, .94);
+    border: 1px solid #e7e5e4;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 11px;
+    color: #44403c;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    max-width: min(640px, calc(100% - 24px));
+    box-shadow: 0 8px 20px rgba(28,25,23,.06);
+  }
+  #legend b { font-weight: 800; }
+  .swatch { display: inline-block; width: 18px; height: 3px; background: #a8a29e; vertical-align: middle; margin-right: 4px; }
+  .swatch.dash { background: repeating-linear-gradient(90deg, #6d28d9 0 4px, transparent 4px 7px); height: 3px; }
+  @media (max-width: 860px) {
+    aside { position: absolute; z-index: 5; height: calc(100% - 58px); top: 58px; box-shadow: 8px 0 24px rgba(0,0,0,.12); }
+    aside.collapsed { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>販売・購買・在庫の ER 図</h1>
+    <p id="subtitle"></p>
+  </div>
+  <div class="spacer"></div>
+  <div class="toolbar">
+    <button type="button" id="btn-side" title="一覧の表示">一覧</button>
+    <button type="button" id="btn-out" title="縮小">−</button>
+    <span id="zoom-label">100%</span>
+    <button type="button" id="btn-in" title="拡大">+</button>
+    <button type="button" id="btn-fit" title="全体を表示">全体</button>
+    <button type="button" id="btn-reset" title="配置を戻す">配置を戻す</button>
+    <button type="button" id="btn-labels" aria-pressed="false" title="多重度ラベル">多重度</button>
+    <button type="button" id="btn-ja" aria-pressed="true" title="日本語名">日本語名</button>
+  </div>
+</header>
+<div id="layout">
+  <aside id="aside">
+    <div class="side-head">
+      <input id="search" type="search" placeholder="表・列・関係を検索" autocomplete="off">
+      <div class="chips" id="chips"></div>
+      <p class="intro">見積から受注、出荷、請求、入金へ進み、発注から入荷、在庫へつながります。表をクリックすると、その表の関係だけを強調します。破線は条件つきの関係です。</p>
+    </div>
+    <div id="list"></div>
+    <div id="detail"></div>
+  </aside>
+  <main id="viewport">
+    <div id="world">
+      <svg id="edges"></svg>
+      <div id="cards"></div>
+    </div>
+    <div id="legend">
+      <span><b class="badge PK">PK</b> 主キー</span>
+      <span><b class="badge AK">AK</b> 代替キー</span>
+      <span><b class="badge FK">FK</b> 外部キー</span>
+      <span><i class="swatch"></i>子 → 親</span>
+      <span><i class="swatch dash"></i>条件つき</span>
+      <span>N:1 多対一 / 1:1 一対一 / 0..N:1 任意</span>
+    </div>
+  </main>
+</div>
+<script>
+const MODEL = {"tables": [{"id": "departments", "ja": "部門マスタ", "group": "master", "rows": 1000, "x": 40, "y": 56, "note": "", "columns": [{"name": "dept_code", "ja": "部門コード", "key": "PK"}, {"name": "dept_name", "ja": "部門名", "key": null}]}, {"id": "employee", "ja": "社員マスタ", "group": "master", "rows": 2000, "x": 310, "y": 56, "note": "", "columns": [{"name": "employee_no", "ja": "社員番号", "key": "PK"}, {"name": "manager_no", "ja": "上長社員番号", "key": null}, {"name": "employee_name", "ja": "社員名", "key": null}, {"name": "dept_code", "ja": "部門コード", "key": null}]}, {"id": "customers", "ja": "得意先マスタ", "group": "master", "rows": 5000, "x": 580, "y": 56, "note": "", "columns": [{"name": "customer_id", "ja": "得意先ID", "key": "PK"}, {"name": "customer_code", "ja": "得意先コード", "key": "AK"}, {"name": "customer_name", "ja": "得意先名", "key": null}, {"name": "address", "ja": "住所", "key": null}, {"name": "credit_limit", "ja": "与信限度額", "key": null}, {"name": "active_flag", "ja": "有効フラグ", "key": null}]}, {"id": "customer_master", "ja": "旧顧客台帳", "group": "legacy", "rows": 3000, "x": 850, "y": 56, "note": "現行得意先とは名称・住所が一致せず、関係なし", "columns": [{"name": "CustCD", "ja": "旧顧客コード", "key": "PK"}, {"name": "CustName", "ja": "旧顧客名", "key": null}, {"name": "address", "ja": "住所", "key": null}, {"name": "phone", "ja": "電話番号", "key": null}, {"name": "legacy_note", "ja": "旧備考", "key": null}]}, {"id": "supplier", "ja": "仕入先マスタ", "group": "master", "rows": 2000, "x": 1120, "y": 56, "note": "", "columns": [{"name": "supplier_id", "ja": "仕入先ID", "key": "PK"}, {"name": "supplier_no", "ja": "仕入先番号", "key": "AK"}, {"name": "supplier_name", "ja": "仕入先名", "key": null}, {"name": "phone", "ja": "電話番号", "key": null}, {"name": "active_flag", "ja": "有効フラグ", "key": null}]}, {"id": "PRODUCTS", "ja": "商品マスタ", "group": "master", "rows": 3001, "x": 1390, "y": 56, "note": "", "columns": [{"name": "product_id", "ja": "商品ID", "key": "PK"}, {"name": "code", "ja": "商品コード", "key": "AK"}, {"name": "product_name", "ja": "商品名", "key": null}, {"name": "unit", "ja": "単位", "key": null}, {"name": "list_price", "ja": "定価", "key": null}, {"name": "category_code", "ja": "カテゴリコード", "key": null}]}, {"id": "warehouse_mst", "ja": "倉庫マスタ", "group": "master", "rows": 1200, "x": 1660, "y": 56, "note": "", "columns": [{"name": "warehouse_id", "ja": "倉庫ID", "key": "PK"}, {"name": "warehouse_no", "ja": "倉庫番号", "key": "AK"}, {"name": "warehouse_name", "ja": "倉庫名", "key": null}, {"name": "location", "ja": "所在地", "key": null}]}, {"id": "delivery_route", "ja": "配送ルートマスタ", "group": "master", "rows": 1200, "x": 1930, "y": 56, "note": "", "columns": [{"name": "route_code", "ja": "配送ルートコード", "key": "PK"}, {"name": "route_name", "ja": "ルート名", "key": null}, {"name": "region_name", "ja": "地域名", "key": null}]}, {"id": "order_status", "ja": "受注状態マスタ", "group": "master", "rows": 1000, "x": 2200, "y": 56, "note": "請求・発注の状態コードもこの表", "columns": [{"name": "status", "ja": "状態コード", "key": "PK"}, {"name": "label", "ja": "状態名称", "key": null}]}, {"id": "QuotationHeader", "ja": "見積ヘッダ", "group": "sales", "rows": 5000, "x": 40, "y": 340, "note": "", "columns": [{"name": "quotation_no", "ja": "見積番号", "key": "PK"}, {"name": "cust_no", "ja": "得意先ID", "key": null}, {"name": "quotation_date", "ja": "見積日", "key": null}]}, {"id": "quote_line", "ja": "見積明細", "group": "sales", "rows": 8000, "x": 310, "y": 340, "note": "", "columns": [{"name": "quotation_no", "ja": "見積番号", "key": "PK"}, {"name": "line_no", "ja": "明細行番号", "key": "PK"}, {"name": "product_id", "ja": "商品ID", "key": null}, {"name": "qty", "ja": "数量", "key": null}, {"name": "quoted_price", "ja": "見積単価", "key": null}]}, {"id": "order_hdr", "ja": "受注ヘッダ", "group": "sales", "rows": 8000, "x": 580, "y": 340, "note": "", "columns": [{"name": "order_no", "ja": "受注番号", "key": "PK"}, {"name": "CustCD", "ja": "得意先コード", "key": null}, {"name": "code", "ja": "受注管理コード", "key": "AK"}, {"name": "order_date", "ja": "受注日", "key": null}, {"name": "employee_no", "ja": "担当社員番号", "key": null}, {"name": "current_state", "ja": "現在状態コード", "key": null}, {"name": "customer_name", "ja": "得意先名", "key": null}]}, {"id": "order_lines", "ja": "受注明細", "group": "sales", "rows": 12000, "x": 850, "y": 340, "note": "", "columns": [{"name": "order_no", "ja": "受注番号", "key": "PK"}, {"name": "line_no", "ja": "明細行番号", "key": "PK"}, {"name": "product_no", "ja": "商品番号", "key": null}, {"name": "qty", "ja": "数量", "key": null}, {"name": "unit_price", "ja": "単価", "key": null}, {"name": "warehouse_no", "ja": "出荷倉庫番号", "key": null}]}, {"id": "ord_status_hist", "ja": "受注状態履歴", "group": "sales", "rows": 9000, "x": 1120, "y": 340, "note": "CSVに列名が無いため #1〜#4", "columns": [{"name": "#1", "ja": "履歴ID（推定）", "key": "PK"}, {"name": "#2", "ja": "受注番号（推定）", "key": null}, {"name": "#3", "ja": "状態コード（推定）", "key": null}, {"name": "#4", "ja": "変更日時（推定）", "key": null}]}, {"id": "shipment", "ja": "出荷ヘッダ", "group": "ship", "rows": 6000, "x": 1390, "y": 340, "note": "", "columns": [{"name": "shipment_no", "ja": "出荷番号", "key": "PK"}, {"name": "order_no", "ja": "受注番号", "key": null}, {"name": "cust_no", "ja": "得意先ID", "key": null}, {"name": "ship_date", "ja": "出荷日", "key": null}, {"name": "delivery_code", "ja": "配送ルートコード", "key": null}]}, {"id": "ship_detail", "ja": "出荷明細", "group": "ship", "rows": 9000, "x": 1660, "y": 340, "note": "", "columns": [{"name": "shipment_no", "ja": "出荷番号", "key": "PK"}, {"name": "line_no", "ja": "出荷明細行番号", "key": "PK"}, {"name": "order_no", "ja": "受注番号", "key": null}, {"name": "order_line_no", "ja": "受注明細行番号", "key": null}, {"name": "shipped_qty", "ja": "出荷数量", "key": null}]}, {"id": "shipment_notes", "ja": "出荷メモ", "group": "ship", "rows": 4000, "x": 1930, "y": 340, "note": "", "columns": [{"name": "note_id", "ja": "メモID", "key": "PK"}, {"name": "shipment_no", "ja": "出荷番号", "key": null}, {"name": "note_type", "ja": "メモ種別", "key": null}, {"name": "note_text", "ja": "メモ本文", "key": null}]}, {"id": "credit_note", "ja": "貸方伝票", "group": "bill", "rows": 3000, "x": 2200, "y": 340, "note": "", "columns": [{"name": "貸方伝票番号", "ja": "貸方伝票番号", "key": "PK"}, {"name": "得意先コード", "ja": "得意先コード", "key": null}, {"name": "貸方日付", "ja": "貸方日付", "key": null}, {"name": "金額", "ja": "金額", "key": null}, {"name": "理由", "ja": "理由", "key": null}]}, {"id": "invoice", "ja": "請求ヘッダ", "group": "bill", "rows": 5000, "x": 40, "y": 680, "note": "", "columns": [{"name": "invoice_no", "ja": "請求番号", "key": "PK"}, {"name": "customer_id", "ja": "得意先ID", "key": null}, {"name": "invoice_date", "ja": "請求日", "key": null}, {"name": "due_date", "ja": "支払期日", "key": null}, {"name": "total_amount", "ja": "請求合計金額", "key": null}, {"name": "status", "ja": "請求状態コード", "key": null}, {"name": "customer_name", "ja": "得意先名", "key": null}]}, {"id": "invoice_lines", "ja": "請求明細", "group": "bill", "rows": 9000, "x": 310, "y": 680, "note": "", "columns": [{"name": "invoice_no", "ja": "請求番号", "key": "PK"}, {"name": "line_no", "ja": "請求明細行番号", "key": "PK"}, {"name": "shipment_no", "ja": "出荷番号", "key": null}, {"name": "shipment_line_no", "ja": "出荷明細行番号", "key": null}, {"name": "amount", "ja": "明細金額", "key": null}]}, {"id": "payment", "ja": "入出金ヘッダ", "group": "bill", "rows": 4000, "x": 580, "y": 680, "note": "", "columns": [{"name": "入出金番号", "ja": "入出金番号", "key": "PK"}, {"name": "決済日", "ja": "決済日", "key": null}, {"name": "決済金額", "ja": "決済金額", "key": null}, {"name": "決済方法", "ja": "決済方法", "key": null}]}, {"id": "payment_alloc", "ja": "消込明細", "group": "bill", "rows": 6000, "x": 850, "y": 680, "note": "取引先は区分C/Sで参照先が分かれる", "columns": [{"name": "allocation_id", "ja": "消込ID", "key": "PK"}, {"name": "payment_no", "ja": "入出金番号", "key": null}, {"name": "invoice_no", "ja": "請求番号", "key": null}, {"name": "counterparty_type", "ja": "取引先区分", "key": null}, {"name": "counterparty_no", "ja": "取引先ID", "key": null}, {"name": "amount", "ja": "消込金額", "key": null}]}, {"id": "purchase_order", "ja": "発注ヘッダ", "group": "purchase", "rows": 5000, "x": 1120, "y": 680, "note": "", "columns": [{"name": "purchase_no", "ja": "発注番号", "key": "PK"}, {"name": "supplier_no", "ja": "仕入先番号", "key": null}, {"name": "order_date", "ja": "発注日", "key": null}, {"name": "po_state", "ja": "発注状態コード", "key": null}]}, {"id": "po_detail", "ja": "発注明細", "group": "purchase", "rows": 9000, "x": 1390, "y": 680, "note": "", "columns": [{"name": "purchase_no", "ja": "発注番号", "key": "PK"}, {"name": "line_no", "ja": "発注明細行番号", "key": "PK"}, {"name": "product_no", "ja": "商品番号", "key": null}, {"name": "qty", "ja": "発注数量", "key": null}, {"name": "unit_price", "ja": "発注単価", "key": null}]}, {"id": "receipt", "ja": "入荷ヘッダ", "group": "purchase", "rows": 4000, "x": 1660, "y": 680, "note": "", "columns": [{"name": "receipt_no", "ja": "入荷番号", "key": "PK"}, {"name": "purchase_no", "ja": "発注番号", "key": null}, {"name": "receipt_date", "ja": "入荷日", "key": null}]}, {"id": "receipt_line", "ja": "入荷明細", "group": "purchase", "rows": 6000, "x": 1930, "y": 680, "note": "", "columns": [{"name": "receipt_no", "ja": "入荷番号", "key": "PK"}, {"name": "line_no", "ja": "入荷明細行番号", "key": "PK"}, {"name": "product_no", "ja": "商品番号", "key": null}, {"name": "qty", "ja": "入荷数量", "key": null}]}, {"id": "supplier_price", "ja": "仕入単価マスタ", "group": "purchase", "rows": 4000, "x": 2200, "y": 680, "note": "", "columns": [{"name": "supplier_no", "ja": "仕入先番号", "key": "PK"}, {"name": "product_id", "ja": "商品ID", "key": "PK"}, {"name": "price", "ja": "仕入単価", "key": null}, {"name": "valid_from", "ja": "適用開始日", "key": null}]}, {"id": "stock_balance", "ja": "在庫残高", "group": "stock", "rows": 5000, "x": 40, "y": 1040, "note": "", "columns": [{"name": "warehouse_no", "ja": "倉庫番号", "key": "PK"}, {"name": "product_id", "ja": "商品ID", "key": "PK"}, {"name": "qty_on_hand", "ja": "現在庫数量", "key": null}]}, {"id": "stock_txn", "ja": "在庫受払履歴", "group": "stock", "rows": 10000, "x": 310, "y": 1040, "note": "", "columns": [{"name": "movement_no", "ja": "受払番号", "key": "PK"}, {"name": "warehouse_no", "ja": "倉庫番号", "key": null}, {"name": "product_id", "ja": "商品ID", "key": null}, {"name": "movement_type", "ja": "受払区分", "key": null}, {"name": "qty", "ja": "受払数量", "key": null}, {"name": "movement_date", "ja": "受払日", "key": null}]}, {"id": "stock_adj", "ja": "在庫調整", "group": "stock", "rows": 3000, "x": 580, "y": 1040, "note": "項目定義書に無い表。列名から推定", "columns": [{"name": "adjustment_no", "ja": "調整番号", "key": "PK"}, {"name": "product_id", "ja": "商品ID", "key": null}, {"name": "qty_diff", "ja": "数量差", "key": null}, {"name": "reason", "ja": "理由", "key": null}, {"name": "adjustment_date", "ja": "調整日", "key": null}]}, {"id": "lot_master", "ja": "ロットマスタ", "group": "stock", "rows": 4000, "x": 850, "y": 1040, "note": "項目定義書に無い表。列名から推定", "columns": [{"name": "lot_no", "ja": "ロット番号", "key": "PK"}, {"name": "product_id", "ja": "商品ID", "key": null}, {"name": "expiry_date", "ja": "有効期限", "key": null}, {"name": "lot_note", "ja": "ロット備考", "key": null}]}, {"id": "inv_seq", "ja": "採番管理", "group": "legacy", "rows": 1000, "x": 1120, "y": 1040, "note": "他表への参照なし", "columns": [{"name": "sequence_year", "ja": "対象年", "key": "PK"}, {"name": "sequence_month", "ja": "対象月", "key": "PK"}, {"name": "series_key", "ja": "採番系列キー", "key": "PK"}, {"name": "next_no", "ja": "次回番号", "key": null}, {"name": "note", "ja": "採番備考", "key": null}]}], "relations": [{"child_table": "employee", "child_columns": ["dept_code"], "parent_table": "departments", "parent_columns": ["dept_code"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "社員の部門コードはすべて departments.dept_code と一致し、値域も同一であるため。"}, {"child_table": "employee", "child_columns": ["manager_no"], "parent_table": "employee", "parent_columns": ["employee_no"], "multiplicity": "0..N:1", "condition": null, "confidence": "high", "rationale": "空欄40件を除く上長社員番号がすべて employee_no に存在し、空欄は上長なしを表すため。"}, {"child_table": "order_hdr", "child_columns": ["CustCD"], "parent_table": "customers", "parent_columns": ["customer_code"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "受注ヘッダの CustCD は得意先コード customer_code と全行・値域とも一致するため。"}, {"child_table": "order_hdr", "child_columns": ["employee_no"], "parent_table": "employee", "parent_columns": ["employee_no"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "全角数字を含む表記を整数化すると、担当社員番号はすべて employee_no に一致するため。"}, {"child_table": "order_hdr", "child_columns": ["current_state"], "parent_table": "order_status", "parent_columns": ["status"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "現在状態コードが受注状態マスタ status（ST0001〜ST1000）と完全一致するため。"}, {"child_table": "order_lines", "child_columns": ["order_no"], "parent_table": "order_hdr", "parent_columns": ["order_no"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "受注明細の受注番号はすべて受注ヘッダ order_no に存在するため。"}, {"child_table": "order_lines", "child_columns": ["product_no"], "parent_table": "PRODUCTS", "parent_columns": ["product_id"], "multiplicity": "0..N:1", "condition": null, "confidence": "high", "rationale": "12,000行中11,877行が商品IDに一致し、残り123行はマスタに無い900000番台の番号であるため。"}, {"child_table": "order_lines", "child_columns": ["warehouse_no"], "parent_table": "warehouse_mst", "parent_columns": ["warehouse_no"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "出荷倉庫番号の数値域100〜1299が倉庫番号と完全一致し、倉庫ID（1〜1200）には収まらないため。"}, {"child_table": "ord_status_hist", "child_columns": ["#2"], "parent_table": "order_hdr", "parent_columns": ["order_no"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "ヘッダの無い履歴の第2列が受注番号1〜8000のすべてと過不足なく一致するため。"}, {"child_table": "ord_status_hist", "child_columns": ["#3"], "parent_table": "order_status", "parent_columns": ["status"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "第3列の状態コードが order_status.status と完全一致するため。"}, {"child_table": "QuotationHeader", "child_columns": ["cust_no"], "parent_table": "customers", "parent_columns": ["customer_id"], "multiplicity": "1:1", "condition": null, "confidence": "high", "rationale": "見積ヘッダの得意先IDは一意で、customers.customer_id の全件と一対一に一致するため。"}, {"child_table": "quote_line", "child_columns": ["quotation_no"], "parent_table": "QuotationHeader", "parent_columns": ["quotation_no"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "明細の見積番号は整数、ヘッダはゼロ埋め文字列だが、数値として全行が一致するため。"}, {"child_table": "quote_line", "child_columns": ["product_id"], "parent_table": "PRODUCTS", "parent_columns": ["product_id"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "全角数字を整数化すると、見積明細の商品IDはすべて商品マスタに一致するため。"}, {"child_table": "shipment", "child_columns": ["order_no"], "parent_table": "order_hdr", "parent_columns": ["order_no"], "multiplicity": "0..N:1", "condition": null, "confidence": "high", "rationale": "「不明」「-」「別紙参照」の90行を除き、出荷の受注番号はすべて order_hdr.order_no に存在するため。"}, {"child_table": "shipment", "child_columns": ["cust_no"], "parent_table": "customers", "parent_columns": ["customer_id"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "出荷ヘッダの得意先IDは customers.customer_id の全件を参照し、1得意先に複数出荷があるため。"}, {"child_table": "shipment", "child_columns": ["delivery_code"], "parent_table": "delivery_route", "parent_columns": ["route_code"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "配送ルートコードが delivery_route.route_code（RT00001〜）と完全一致するため。"}, {"child_table": "ship_detail", "child_columns": ["shipment_no"], "parent_table": "shipment", "parent_columns": ["shipment_no"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "出荷明細の出荷番号はすべて出荷ヘッダ shipment_no に存在するため。"}, {"child_table": "ship_detail", "child_columns": ["order_no", "order_line_no"], "parent_table": "order_lines", "parent_columns": ["order_no", "line_no"], "multiplicity": "1:1", "condition": null, "confidence": "high", "rationale": "受注番号と受注明細行番号の組が受注明細の主キーと全行一致し、出荷明細側でも一意であるため。"}, {"child_table": "shipment_notes", "child_columns": ["shipment_no"], "parent_table": "shipment", "parent_columns": ["shipment_no"], "multiplicity": "1:1", "condition": null, "confidence": "high", "rationale": "全角数字を整数化しても出荷番号はすべて出荷ヘッダに一致し、メモ側の出荷番号は一意であるため。"}, {"child_table": "invoice", "child_columns": ["customer_id"], "parent_table": "customers", "parent_columns": ["customer_id"], "multiplicity": "1:1", "condition": null, "confidence": "high", "rationale": "請求ヘッダの得意先IDは一意で、customers.customer_id の全件と一対一に一致するため。"}, {"child_table": "invoice", "child_columns": ["status"], "parent_table": "order_status", "parent_columns": ["status"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "請求状態コードの値域が、唯一の状態マスタ order_status.status と完全一致するため。"}, {"child_table": "invoice_lines", "child_columns": ["invoice_no"], "parent_table": "invoice", "parent_columns": ["invoice_no"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "請求明細の請求番号はすべて請求ヘッダ invoice_no に存在するため。"}, {"child_table": "invoice_lines", "child_columns": ["shipment_no", "shipment_line_no"], "parent_table": "ship_detail", "parent_columns": ["shipment_no", "line_no"], "multiplicity": "1:1", "condition": null, "confidence": "high", "rationale": "出荷番号と出荷明細行番号の組が出荷明細の主キーと全行一対一で一致するため。"}, {"child_table": "payment_alloc", "child_columns": ["payment_no"], "parent_table": "payment", "parent_columns": ["入出金番号"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "消込の入出金番号はすべて入出金ヘッダの入出金番号に存在するため。"}, {"child_table": "payment_alloc", "child_columns": ["invoice_no"], "parent_table": "invoice", "parent_columns": ["invoice_no"], "multiplicity": "0..N:1", "condition": null, "confidence": "high", "rationale": "空欄・NULL・0・99999 の1,200行を除く4,800行が請求番号に一致し、これらは請求なしを表すため。"}, {"child_table": "payment_alloc", "child_columns": ["counterparty_no"], "parent_table": "customers", "parent_columns": ["customer_id"], "multiplicity": "N:1", "condition": "counterparty_type = 'C'", "confidence": "high", "rationale": "区分Cの取引先IDはすべて得意先IDに一致し、仕入先IDの上限2000を超える値を含むため。"}, {"child_table": "payment_alloc", "child_columns": ["counterparty_no"], "parent_table": "supplier", "parent_columns": ["supplier_id"], "multiplicity": "N:1", "condition": "counterparty_type = 'S'", "confidence": "high", "rationale": "区分Sの取引先IDは仕入先ID（最大2000）にすべて一致し、項目定義のS:仕入先とも合うため。"}, {"child_table": "credit_note", "child_columns": ["得意先コード"], "parent_table": "customers", "parent_columns": ["customer_code"], "multiplicity": "1:1", "condition": null, "confidence": "high", "rationale": "貸方伝票の得意先コードはすべて customer_code に一致し、伝票側のコードは一意であるため。"}, {"child_table": "purchase_order", "child_columns": ["supplier_no"], "parent_table": "supplier", "parent_columns": ["supplier_no"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "発注の仕入先番号は数値域1000〜2999が supplier_no と一致し、仕入先ID（1〜2000）には収まらないため。"}, {"child_table": "purchase_order", "child_columns": ["po_state"], "parent_table": "order_status", "parent_columns": ["status"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "発注状態コードの値域が、唯一の状態マスタ order_status.status と完全一致するため。"}, {"child_table": "po_detail", "child_columns": ["purchase_no"], "parent_table": "purchase_order", "parent_columns": ["purchase_no"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "発注明細の発注番号はすべて発注ヘッダ purchase_no に存在するため。"}, {"child_table": "po_detail", "child_columns": ["product_no"], "parent_table": "PRODUCTS", "parent_columns": ["product_id"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "全角数字を整数化すると、発注明細の商品番号はすべて商品IDに一致するため。"}, {"child_table": "receipt", "child_columns": ["purchase_no"], "parent_table": "purchase_order", "parent_columns": ["purchase_no"], "multiplicity": "0..N:1", "condition": null, "confidence": "high", "rationale": "空欄・NULL・0・99999 の80行を除き、入荷の発注番号はすべて発注ヘッダに存在するため。"}, {"child_table": "receipt_line", "child_columns": ["receipt_no"], "parent_table": "receipt", "parent_columns": ["receipt_no"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "入荷明細の入荷番号は整数、ヘッダはゼロ埋めだが、数値として全行が一致するため。"}, {"child_table": "receipt_line", "child_columns": ["product_no"], "parent_table": "PRODUCTS", "parent_columns": ["product_id"], "multiplicity": "0..N:1", "condition": null, "confidence": "high", "rationale": "「不明」「-」「別紙参照」の90行を除き、入荷明細の商品番号は商品IDに一致するため。"}, {"child_table": "supplier_price", "child_columns": ["supplier_no"], "parent_table": "supplier", "parent_columns": ["supplier_no"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "仕入単価の仕入先番号は、ゼロ埋めの supplier_no と文字列として全行一致するため。"}, {"child_table": "supplier_price", "child_columns": ["product_id"], "parent_table": "PRODUCTS", "parent_columns": ["product_id"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "仕入単価の商品IDはすべて商品マスタ product_id に存在するため。"}, {"child_table": "stock_balance", "child_columns": ["warehouse_no"], "parent_table": "warehouse_mst", "parent_columns": ["warehouse_no"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "末尾空白を除くと、在庫残高の倉庫番号は倉庫マスタの warehouse_no と全行一致するため。"}, {"child_table": "stock_balance", "child_columns": ["product_id"], "parent_table": "PRODUCTS", "parent_columns": ["product_id"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "在庫残高の商品IDはすべて商品マスタ product_id に存在するため。"}, {"child_table": "stock_txn", "child_columns": ["warehouse_no"], "parent_table": "warehouse_mst", "parent_columns": ["warehouse_no"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "在庫受払の倉庫番号は倉庫マスタの warehouse_no と全行一致するため。"}, {"child_table": "stock_txn", "child_columns": ["product_id"], "parent_table": "PRODUCTS", "parent_columns": ["product_id"], "multiplicity": "0..N:1", "condition": null, "confidence": "high", "rationale": "「不明」「-」「別紙参照」の150行を除き、受払の商品IDは商品マスタに一致するため。"}, {"child_table": "stock_adj", "child_columns": ["product_id"], "parent_table": "PRODUCTS", "parent_columns": ["product_id"], "multiplicity": "0..N:1", "condition": null, "confidence": "high", "rationale": "空欄・NULL・0 の45行を除く調整の商品IDは、99999を含む商品マスタに一致するため。"}, {"child_table": "lot_master", "child_columns": ["product_id"], "parent_table": "PRODUCTS", "parent_columns": ["product_id"], "multiplicity": "N:1", "condition": null, "confidence": "high", "rationale": "ロットの商品IDはすべて商品マスタ product_id に存在するため。"}]};
+const GROUPS = [
+  { id: "all", label: "すべて" },
+  { id: "master", label: "マスタ" },
+  { id: "sales", label: "受注" },
+  { id: "ship", label: "出荷" },
+  { id: "bill", label: "請求" },
+  { id: "purchase", label: "購買" },
+  { id: "stock", label: "在庫" },
+  { id: "legacy", label: "独立" }
+];
+const BANDS = [
+  { text: "マスタ", x: 40, y: 28 },
+  { text: "見積・受注・出荷", x: 40, y: 312 },
+  { text: "請求・入金・購買", x: 40, y: 652 },
+  { text: "在庫・採番", x: 40, y: 1012 }
+];
+
+const tables = MODEL.tables;
+const relations = MODEL.relations;
+const byId = Object.fromEntries(tables.map(t => [t.id, t]));
+tables.forEach(t => { t._x = t.x; t._y = t.y; });
+
+const fkCols = new Set();
+relations.forEach(r => r.child_columns.forEach(c => fkCols.add(r.child_table + "." + c)));
+
+const state = {
+  scale: 1, tx: 40, ty: 30,
+  selectedTable: null,
+  selectedRel: null,
+  showAllLabels: false,
+  showJa: true,
+  group: "all",
+  query: ""
+};
+
+const viewport = document.getElementById("viewport");
+const world = document.getElementById("world");
+const edgesSvg = document.getElementById("edges");
+const cards = document.getElementById("cards");
+const listEl = document.getElementById("list");
+const detailEl = document.getElementById("detail");
+const zoomLabel = document.getElementById("zoom-label");
+
+document.getElementById("subtitle").textContent =
+  tables.length + " 表 · " + relations.length + " 関係 · data/ の CSV から復元";
+
+function worldSize() {
+  let w = 800, h = 600;
+  tables.forEach(t => {
+    w = Math.max(w, t.x + 280);
+    h = Math.max(h, t.y + 280);
+  });
+  return { w, h };
+}
+
+function applyTransform() {
+  world.style.transform = "translate(" + state.tx + "px," + state.ty + "px) scale(" + state.scale + ")";
+  zoomLabel.textContent = Math.round(state.scale * 100) + "%";
+}
+
+function resizeWorld() {
+  const s = worldSize();
+  world.style.width = s.w + "px";
+  world.style.height = s.h + "px";
+  edgesSvg.setAttribute("width", s.w);
+  edgesSvg.setAttribute("height", s.h);
+  edgesSvg.style.width = s.w + "px";
+  edgesSvg.style.height = s.h + "px";
+}
+
+function renderBands() {
+  BANDS.forEach(b => {
+    const d = document.createElement("div");
+    d.className = "band";
+    d.style.left = b.x + "px";
+    d.style.top = b.y + "px";
+    d.textContent = b.text;
+    cards.appendChild(d);
+  });
+}
+
+function renderCards() {
+  cards.innerHTML = "";
+  renderBands();
+  tables.forEach(t => {
+    const card = document.createElement("article");
+    card.className = "card g-" + t.group;
+    card.id = "card-" + t.id;
+    card.style.left = t.x + "px";
+    card.style.top = t.y + "px";
+    const hd = document.createElement("div");
+    hd.className = "hd";
+    const rows = document.createElement("span");
+    rows.className = "rows";
+    rows.textContent = Number(t.rows).toLocaleString("ja-JP") + " 行";
+    const id = document.createElement("div");
+    id.className = "id";
+    id.textContent = t.id;
+    const ja = document.createElement("div");
+    ja.className = "ja";
+    ja.textContent = t.ja;
+    hd.appendChild(rows);
+    hd.appendChild(id);
+    hd.appendChild(ja);
+    card.appendChild(hd);
+    if (t.note) {
+      const note = document.createElement("div");
+      note.className = "note";
+      note.textContent = t.note;
+      card.appendChild(note);
+    }
+    t.columns.forEach(col => {
+      const row = document.createElement("div");
+      row.className = "col";
+      row.dataset.col = col.name;
+      const flags = [];
+      if (col.key) flags.push(col.key);
+      if (fkCols.has(t.id + "." + col.name)) flags.push("FK");
+      if (col.key === "PK") row.classList.add("pkrow");
+      flags.forEach(f => {
+        const b = document.createElement("span");
+        b.className = "badge " + f;
+        b.textContent = f;
+        row.appendChild(b);
+      });
+      const name = document.createElement("span");
+      name.className = "cname";
+      name.textContent = col.name;
+      row.appendChild(name);
+      const cja = document.createElement("span");
+      cja.className = "cja";
+      cja.textContent = col.ja && col.ja !== col.name ? col.ja : "";
+      cja.hidden = !state.showJa;
+      row.appendChild(cja);
+      row.title = col.ja || col.name;
+      card.appendChild(row);
+    });
+    hd.addEventListener("pointerdown", e => startCardDrag(e, t));
+    card.addEventListener("pointerdown", e => {
+      if (e.target.closest(".hd")) return;
+      e.stopPropagation();
+      selectTable(t.id);
+    });
+    card.addEventListener("dblclick", e => {
+      e.stopPropagation();
+      focusTable(t);
+    });
+    cards.appendChild(card);
+  });
+}
+
+function positionCard(t) {
+  const card = document.getElementById("card-" + t.id);
+  card.style.left = t.x + "px";
+  card.style.top = t.y + "px";
+}
+
+function anchor(tableId, colName, side) {
+  const t = byId[tableId];
+  const card = document.getElementById("card-" + tableId);
+  const row = card.querySelector('[data-col="' + CSS.escape(colName) + '"]');
+  const y = t.y + (row ? row.offsetTop + row.offsetHeight / 2 : card.offsetHeight / 2);
+  const x = side === "right" ? t.x + card.offsetWidth : t.x;
+  return { x, y };
+}
+
+function relKey(r) {
+  return r.child_table + "->" + r.parent_table + ":" + r.child_columns.join("+");
+}
+
+function drawEdges() {
+  const hot = new Set();
+  if (state.selectedRel !== null) hot.add(state.selectedRel);
+  else if (state.selectedTable) {
+    relations.forEach((r, i) => {
+      if (r.child_table === state.selectedTable || r.parent_table === state.selectedTable) hot.add(i);
+    });
+  }
+  const filtering = state.selectedTable || state.selectedRel !== null || state.group !== "all";
+  const ns = "http://www.w3.org/2000/svg";
+  edgesSvg.innerHTML = "";
+  const defs = document.createElementNS(ns, "defs");
+  [["arrow", "#a8a29e"], ["arrow-hot", "#1d4ed8"], ["arrow-cond", "#6d28d9"]].forEach(([id, fill]) => {
+    const m = document.createElementNS(ns, "marker");
+    m.setAttribute("id", id);
+    m.setAttribute("markerWidth", "8");
+    m.setAttribute("markerHeight", "8");
+    m.setAttribute("refX", "7");
+    m.setAttribute("refY", "3");
+    m.setAttribute("orient", "auto");
+    const p = document.createElementNS(ns, "path");
+    p.setAttribute("d", "M0,0 L8,3 L0,6 Z");
+    p.setAttribute("fill", fill);
+    m.appendChild(p);
+    defs.appendChild(m);
+  });
+  edgesSvg.appendChild(defs);
+
+  const pairCount = {};
+  const arriveCount = {};
+  relations.forEach(r => {
+    const k = r.child_table + ">" + r.parent_table;
+    pairCount[k] = (pairCount[k] || 0) + 1;
+    const ak = r.parent_table + "." + r.parent_columns[0];
+    arriveCount[ak] = (arriveCount[ak] || 0) + 1;
+  });
+  const pairSeen = {};
+  const arriveSeen = {};
+
+  relations.forEach((r, i) => {
+    const child = byId[r.child_table];
+    const parent = byId[r.parent_table];
+    const self = r.child_table === r.parent_table;
+    let d, mx, my;
+    if (self) {
+      const a = anchor(r.child_table, r.child_columns[0], "right");
+      const b = anchor(r.parent_table, r.parent_columns[0], "right");
+      d = "M " + a.x + " " + a.y + " C " + (a.x + 64) + " " + (a.y - 8) + ", " + (b.x + 64) + " " + (b.y + 8) + ", " + b.x + " " + b.y;
+      mx = a.x + 58; my = (a.y + b.y) / 2;
+    } else {
+      const ccx = child.x + 124;
+      const pcx = parent.x + 124;
+      const fromSide = pcx >= ccx ? "right" : "left";
+      const toSide = pcx >= ccx ? "left" : "right";
+      const k = r.child_table + ">" + r.parent_table;
+      const idx = pairSeen[k] || 0;
+      pairSeen[k] = idx + 1;
+      const ak = r.parent_table + "." + r.parent_columns[0];
+      const aidx = arriveSeen[ak] || 0;
+      arriveSeen[ak] = aidx + 1;
+      const spread = (idx - (pairCount[k] - 1) / 2) * 18;
+      const fan = (aidx - (arriveCount[ak] - 1) / 2) * 7;
+      const a = anchor(r.child_table, r.child_columns[0], fromSide);
+      const b = anchor(r.parent_table, r.parent_columns[0], toSide);
+      b.y += fan;
+      const dx = Math.max(48, Math.min(180, Math.abs(b.x - a.x) * 0.45));
+      const c1x = a.x + (fromSide === "right" ? dx : -dx);
+      const c2x = b.x + (toSide === "left" ? -dx : dx);
+      d = "M " + a.x + " " + (a.y + spread) + " C " + c1x + " " + (a.y + spread) + ", " + c2x + " " + (b.y + spread) + ", " + b.x + " " + (b.y + spread);
+      mx = (a.x + b.x) / 2;
+      my = (a.y + b.y) / 2 + spread;
+    }
+    const inGroup = state.group === "all" || child.group === state.group || parent.group === state.group;
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", d);
+    path.classList.add("edge");
+    if (r.condition) path.classList.add("cond");
+    const isHot = hot.has(i) && inGroup;
+    if (isHot) path.classList.add("hot");
+    else if (filtering || !inGroup) path.classList.add("dim");
+    let marker = "url(#arrow)";
+    if (isHot) marker = r.condition ? "url(#arrow-cond)" : "url(#arrow-hot)";
+    path.setAttribute("marker-end", marker);
+    path.addEventListener("pointerdown", e => {
+      e.stopPropagation();
+      e.preventDefault();
+      selectRel(i);
+    });
+    edgesSvg.appendChild(path);
+    if (state.showAllLabels || isHot) {
+      const text = document.createElementNS(ns, "text");
+      text.setAttribute("x", mx);
+      text.setAttribute("y", my - 6);
+      text.setAttribute("text-anchor", "middle");
+      text.classList.add("label");
+      if (isHot) text.classList.add("hot");
+      const cond = r.condition ? " " + r.condition.replace("counterparty_type = ", "") : "";
+      text.textContent = r.multiplicity + cond;
+      edgesSvg.appendChild(text);
+    }
+  });
+  paintSelection();
+}
+
+function activeRels() {
+  if (state.selectedRel !== null) return [relations[state.selectedRel]];
+  if (state.selectedTable) return relations.filter(r => r.child_table === state.selectedTable || r.parent_table === state.selectedTable);
+  return [];
+}
+function paintSelection() {
+  const hotTables = new Set();
+  if (state.selectedTable) hotTables.add(state.selectedTable);
+  activeRels().forEach(r => {
+    hotTables.add(r.child_table);
+    hotTables.add(r.parent_table);
+  });
+  const groupOn = state.group !== "all";
+  tables.forEach(t => {
+    const card = document.getElementById("card-" + t.id);
+    card.classList.toggle("selected", t.id === state.selectedTable);
+    card.classList.toggle("related", t.id !== state.selectedTable && hotTables.has(t.id));
+    const dim = (groupOn && t.group !== state.group && !hotTables.has(t.id)) || (hotTables.size > 0 && !hotTables.has(t.id) && (state.selectedTable || state.selectedRel !== null));
+    card.classList.toggle("dim", dim);
+    card.querySelectorAll(".col").forEach(row => row.classList.remove("mark"));
+  });
+  activeRels().forEach(r => {
+    markCols(r.child_table, r.child_columns);
+    markCols(r.parent_table, r.parent_columns);
+  });
+}
+
+function markCols(tableId, cols) {
+  const card = document.getElementById("card-" + tableId);
+  cols.forEach(name => {
+    const row = card.querySelector('[data-col="' + CSS.escape(name) + '"]');
+    if (row) row.classList.add("mark");
+  });
+}
+
+function relsOf(tableId) {
+  return relations.map((r, i) => ({ r, i })).filter(x => x.r.child_table === tableId || x.r.parent_table === tableId);
+}
+
+function formatCols(table, cols) {
+  return table + "(" + cols.join(", ") + ")";
+}
+
+function renderList() {
+  const q = state.query.trim().toLowerCase();
+  listEl.innerHTML = "";
+  const tableHits = tables.filter(t => {
+    if (state.group !== "all" && t.group !== state.group) return false;
+    if (!q) return true;
+    const blob = (t.id + " " + t.ja + " " + t.columns.map(c => c.name + " " + c.ja).join(" ")).toLowerCase();
+    return blob.includes(q);
+  });
+  const relHits = relations.map((r, i) => ({ r, i })).filter(({ r }) => {
+    if (state.group !== "all" && byId[r.child_table].group !== state.group && byId[r.parent_table].group !== state.group) return false;
+    if (!q) return true;
+    const blob = [r.child_table, r.parent_table, r.child_columns.join(" "), r.parent_columns.join(" "), r.multiplicity, r.condition || "", r.rationale, byId[r.child_table].ja, byId[r.parent_table].ja].join(" ").toLowerCase();
+    return blob.includes(q);
+  });
+
+  const h1 = document.createElement("div");
+  h1.className = "section-label";
+  h1.textContent = "表 " + tableHits.length;
+  listEl.appendChild(h1);
+  if (!tableHits.length) {
+    const empty = document.createElement("div");
+    empty.className = "section-label";
+    empty.textContent = "該当する表はありません";
+    listEl.appendChild(empty);
+  }
+  tableHits.forEach(t => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "table-item" + (state.selectedTable === t.id ? " active" : "");
+    const title = document.createElement("div");
+    title.className = "pair";
+    title.textContent = t.ja;
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.innerHTML = "<code>" + t.id + "</code> · 関係 " + relsOf(t.id).length;
+    b.appendChild(title);
+    b.appendChild(meta);
+    b.addEventListener("click", () => selectTable(t.id, true));
+    listEl.appendChild(b);
+  });
+
+  const h2 = document.createElement("div");
+  h2.className = "section-label";
+  h2.textContent = "関係 " + relHits.length;
+  listEl.appendChild(h2);
+  relHits.forEach(({ r, i }) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "rel-item" + (state.selectedRel === i ? " active" : "");
+    const pair = document.createElement("div");
+    pair.className = "pair";
+    pair.textContent = byId[r.child_table].ja + " → " + byId[r.parent_table].ja;
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent = r.child_columns.join(" + ") + " → " + r.parent_columns.join(" + ") + "  " + r.multiplicity + (r.condition ? "  ·  " + r.condition : "");
+    b.appendChild(pair);
+    b.appendChild(meta);
+    b.addEventListener("click", () => selectRel(i));
+    listEl.appendChild(b);
+  });
+}
+
+function renderDetail() {
+  detailEl.innerHTML = "";
+  if (state.selectedRel !== null) {
+    const r = relations[state.selectedRel];
+    const h = document.createElement("h2");
+    h.textContent = byId[r.child_table].ja + " → " + byId[r.parent_table].ja;
+    detailEl.appendChild(h);
+    const p = document.createElement("p");
+    const pill = document.createElement("span");
+    pill.className = "pill";
+    pill.textContent = r.multiplicity;
+    p.appendChild(pill);
+    p.appendChild(document.createTextNode(" "));
+    const code = document.createElement("code");
+    code.textContent = formatCols(r.child_table, r.child_columns) + " → " + formatCols(r.parent_table, r.parent_columns);
+    p.appendChild(code);
+    detailEl.appendChild(p);
+    if (r.condition) {
+      const c = document.createElement("p");
+      const pill2 = document.createElement("span");
+      pill2.className = "pill cond";
+      pill2.textContent = r.condition;
+      c.appendChild(pill2);
+      detailEl.appendChild(c);
+    }
+    const why = document.createElement("p");
+    why.textContent = r.rationale;
+    detailEl.appendChild(why);
+    return;
+  }
+  if (state.selectedTable) {
+    const t = byId[state.selectedTable];
+    const h = document.createElement("h2");
+    h.textContent = t.ja;
+    detailEl.appendChild(h);
+    const sub = document.createElement("p");
+    sub.innerHTML = "<code>" + t.id + ".csv</code> · " + Number(t.rows).toLocaleString("ja-JP") + " 行";
+    detailEl.appendChild(sub);
+    const rels = relsOf(t.id);
+    if (!rels.length) {
+      const p = document.createElement("p");
+      p.textContent = t.note || "他の表への関係はありません。";
+      detailEl.appendChild(p);
+      return;
+    }
+    rels.forEach(({ r, i }) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "rel-item";
+      const dir = r.child_table === t.id ? "参照先" : "参照元";
+      const other = r.child_table === t.id ? r.parent_table : r.child_table;
+      b.textContent = dir + " " + byId[other].ja + "（" + r.multiplicity + "）";
+      b.addEventListener("click", () => selectRel(i));
+      detailEl.appendChild(b);
+    });
+    return;
+  }
+  const p = document.createElement("p");
+  p.className = "empty";
+  p.textContent = "表か関係を選ぶと、列と根拠をここに表示します。背景をドラッグして移動、ホイールで拡大縮小、表の見出しをドラッグして配置できます。";
+  detailEl.appendChild(p);
+}
+
+function selectTable(id, toggle) {
+  if (toggle && state.selectedTable === id && state.selectedRel === null) state.selectedTable = null;
+  else {
+    state.selectedTable = id;
+    state.selectedRel = null;
+  }
+  drawEdges();
+  renderList();
+  renderDetail();
+}
+
+function selectRel(i) {
+  state.selectedRel = state.selectedRel === i ? null : i;
+  state.selectedTable = state.selectedRel === null ? null : relations[i].child_table;
+  drawEdges();
+  renderList();
+  renderDetail();
+  if (state.selectedRel !== null) {
+    const item = listEl.querySelectorAll(".rel-item")[0];
+  }
+}
+
+function focusTable(t) {
+  const vw = viewport.clientWidth;
+  const vh = viewport.clientHeight;
+  state.scale = 1.15;
+  state.tx = vw / 2 - (t.x + 124) * state.scale;
+  state.ty = vh / 2 - (t.y + 90) * state.scale;
+  applyTransform();
+}
+
+function fit() {
+  const s = worldSize();
+  const vw = viewport.clientWidth;
+  const vh = viewport.clientHeight;
+  const pad = 36;
+  state.scale = Math.min((vw - pad) / s.w, (vh - pad) / s.h, 1.15);
+  state.tx = (vw - s.w * state.scale) / 2;
+  state.ty = Math.max(12, (vh - s.h * state.scale) / 2);
+  applyTransform();
+}
+
+function zoomAt(next, cx, cy) {
+  const rect = viewport.getBoundingClientRect();
+  const mx = cx - rect.left;
+  const my = cy - rect.top;
+  const prev = state.scale;
+  next = Math.min(2.4, Math.max(0.18, next));
+  state.tx = mx - (mx - state.tx) * (next / prev);
+  state.ty = my - (my - state.ty) * (next / prev);
+  state.scale = next;
+  applyTransform();
+}
+
+let cardDrag = null;
+function startCardDrag(e, t) {
+  e.stopPropagation();
+  e.preventDefault();
+  cardDrag = { id: t.id, sx: e.clientX, sy: e.clientY, ox: t.x, oy: t.y, moved: false };
+  e.currentTarget.setPointerCapture(e.pointerId);
+}
+
+let pan = null;
+viewport.addEventListener("pointerdown", e => {
+  if (e.target.closest(".card") || e.target.closest(".edge") || e.target.closest("#legend")) return;
+  pan = { sx: e.clientX, sy: e.clientY, tx: state.tx, ty: state.ty, moved: false };
+  viewport.classList.add("panning");
+});
+window.addEventListener("pointermove", e => {
+  if (cardDrag) {
+    const dx = (e.clientX - cardDrag.sx) / state.scale;
+    const dy = (e.clientY - cardDrag.sy) / state.scale;
+    if (Math.hypot(e.clientX - cardDrag.sx, e.clientY - cardDrag.sy) > 4) cardDrag.moved = true;
+    const t = byId[cardDrag.id];
+    t.x = cardDrag.ox + dx;
+    t.y = cardDrag.oy + dy;
+    positionCard(t);
+    drawEdges();
+    return;
+  }
+  if (!pan) return;
+  if (Math.hypot(e.clientX - pan.sx, e.clientY - pan.sy) > 4) pan.moved = true;
+  state.tx = pan.tx + (e.clientX - pan.sx);
+  state.ty = pan.ty + (e.clientY - pan.sy);
+  applyTransform();
+});
+window.addEventListener("pointerup", () => {
+  if (cardDrag && !cardDrag.moved) selectTable(cardDrag.id);
+  else if (pan && !pan.moved) {
+    state.selectedTable = null;
+    state.selectedRel = null;
+    drawEdges();
+    renderList();
+    renderDetail();
+  }
+  cardDrag = null;
+  pan = null;
+  viewport.classList.remove("panning");
+});
+viewport.addEventListener("wheel", e => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.08 : 1 / 1.08;
+  zoomAt(state.scale * factor, e.clientX, e.clientY);
+}, { passive: false });
+
+document.getElementById("btn-in").addEventListener("click", () => zoomAt(state.scale * 1.15, viewport.getBoundingClientRect().left + viewport.clientWidth / 2, viewport.getBoundingClientRect().top + viewport.clientHeight / 2));
+document.getElementById("btn-out").addEventListener("click", () => zoomAt(state.scale / 1.15, viewport.getBoundingClientRect().left + viewport.clientWidth / 2, viewport.getBoundingClientRect().top + viewport.clientHeight / 2));
+document.getElementById("btn-fit").addEventListener("click", fit);
+document.getElementById("btn-reset").addEventListener("click", () => {
+  tables.forEach(t => { t.x = t._x; t.y = t._y; positionCard(t); });
+  drawEdges();
+  fit();
+});
+document.getElementById("btn-labels").addEventListener("click", e => {
+  state.showAllLabels = !state.showAllLabels;
+  e.currentTarget.setAttribute("aria-pressed", String(state.showAllLabels));
+  drawEdges();
+});
+document.getElementById("btn-ja").addEventListener("click", e => {
+  state.showJa = !state.showJa;
+  e.currentTarget.setAttribute("aria-pressed", String(state.showJa));
+  document.querySelectorAll(".cja").forEach(el => { el.hidden = !state.showJa; });
+});
+document.getElementById("btn-side").addEventListener("click", () => {
+  document.getElementById("aside").classList.toggle("collapsed");
+});
+document.getElementById("search").addEventListener("input", e => {
+  state.query = e.target.value;
+  renderList();
+});
+
+const chips = document.getElementById("chips");
+GROUPS.forEach(g => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = g.label;
+  b.setAttribute("aria-pressed", g.id === "all" ? "true" : "false");
+  b.addEventListener("click", () => {
+    state.group = g.id;
+    chips.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    drawEdges();
+    renderList();
+  });
+  chips.appendChild(b);
+});
+
+window.addEventListener("keydown", e => {
+  if (e.target.matches("input")) {
+    if (e.key === "Escape") e.target.blur();
+    return;
+  }
+  if (e.key === "Escape") {
+    state.selectedTable = null;
+    state.selectedRel = null;
+    drawEdges();
+    renderList();
+    renderDetail();
+  } else if (e.key === "+" || e.key === "=") {
+    zoomAt(state.scale * 1.15, viewport.getBoundingClientRect().left + viewport.clientWidth / 2, viewport.getBoundingClientRect().top + viewport.clientHeight / 2);
+  } else if (e.key === "-" || e.key === "_") {
+    zoomAt(state.scale / 1.15, viewport.getBoundingClientRect().left + viewport.clientWidth / 2, viewport.getBoundingClientRect().top + viewport.clientHeight / 2);
+  } else if (e.key === "0") {
+    fit();
+  }
+});
+
+window.addEventListener("resize", fit);
+renderCards();
+renderList();
+renderDetail();
+resizeWorld();
+requestAnimationFrame(() => {
+  fit();
+  drawEdges();
+});
+</script>
+</body>
+</html>
