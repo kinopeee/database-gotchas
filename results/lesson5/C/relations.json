@@ -1,0 +1,524 @@
+{
+  "relations": [
+    {
+      "child_table": "employee",
+      "child_columns": [
+        "dept_code"
+      ],
+      "parent_table": "departments",
+      "parent_columns": [
+        "dept_code"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "employee",
+      "child_columns": [
+        "manager_no"
+      ],
+      "parent_table": "employee",
+      "parent_columns": [
+        "employee_no"
+      ],
+      "multiplicity": "one_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "QuotationHeader",
+      "child_columns": [
+        "cust_no"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_id"
+      ],
+      "multiplicity": "one_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "quote_line",
+      "child_columns": [
+        "quotation_no"
+      ],
+      "parent_table": "QuotationHeader",
+      "parent_columns": [
+        "quotation_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "quote_line",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "order_hdr",
+      "child_columns": [
+        "CustCD"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_code"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "order_hdr",
+      "child_columns": [
+        "employee_no"
+      ],
+      "parent_table": "employee",
+      "parent_columns": [
+        "employee_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "order_hdr",
+      "child_columns": [
+        "current_state"
+      ],
+      "parent_table": "order_status",
+      "parent_columns": [
+        "status"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "order_lines",
+      "child_columns": [
+        "order_no"
+      ],
+      "parent_table": "order_hdr",
+      "parent_columns": [
+        "order_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "order_lines",
+      "child_columns": [
+        "product_no"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "order_lines",
+      "child_columns": [
+        "warehouse_no"
+      ],
+      "parent_table": "warehouse_mst",
+      "parent_columns": [
+        "warehouse_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "ord_status_hist",
+      "child_columns": [
+        "order_no"
+      ],
+      "parent_table": "order_hdr",
+      "parent_columns": [
+        "order_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "ord_status_hist",
+      "child_columns": [
+        "status"
+      ],
+      "parent_table": "order_status",
+      "parent_columns": [
+        "status"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "shipment",
+      "child_columns": [
+        "order_no"
+      ],
+      "parent_table": "order_hdr",
+      "parent_columns": [
+        "order_no"
+      ],
+      "multiplicity": "one_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "shipment",
+      "child_columns": [
+        "cust_no"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "shipment",
+      "child_columns": [
+        "delivery_code"
+      ],
+      "parent_table": "delivery_route",
+      "parent_columns": [
+        "route_code"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "ship_detail",
+      "child_columns": [
+        "shipment_no"
+      ],
+      "parent_table": "shipment",
+      "parent_columns": [
+        "shipment_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "ship_detail",
+      "child_columns": [
+        "order_no",
+        "order_line_no"
+      ],
+      "parent_table": "order_lines",
+      "parent_columns": [
+        "order_no",
+        "line_no"
+      ],
+      "multiplicity": "one_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "shipment_notes",
+      "child_columns": [
+        "shipment_no"
+      ],
+      "parent_table": "shipment",
+      "parent_columns": [
+        "shipment_no"
+      ],
+      "multiplicity": "one_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "invoice",
+      "child_columns": [
+        "customer_id"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_id"
+      ],
+      "multiplicity": "one_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "invoice",
+      "child_columns": [
+        "status"
+      ],
+      "parent_table": "order_status",
+      "parent_columns": [
+        "status"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "invoice_lines",
+      "child_columns": [
+        "invoice_no"
+      ],
+      "parent_table": "invoice",
+      "parent_columns": [
+        "invoice_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "invoice_lines",
+      "child_columns": [
+        "shipment_no",
+        "shipment_line_no"
+      ],
+      "parent_table": "ship_detail",
+      "parent_columns": [
+        "shipment_no",
+        "line_no"
+      ],
+      "multiplicity": "one_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "payment_alloc",
+      "child_columns": [
+        "payment_no"
+      ],
+      "parent_table": "payment",
+      "parent_columns": [
+        "payment_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "payment_alloc",
+      "child_columns": [
+        "invoice_no"
+      ],
+      "parent_table": "invoice",
+      "parent_columns": [
+        "invoice_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "payment_alloc",
+      "child_columns": [
+        "counterparty_no"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": "counterparty_type = 'C'"
+    },
+    {
+      "child_table": "payment_alloc",
+      "child_columns": [
+        "counterparty_no"
+      ],
+      "parent_table": "supplier",
+      "parent_columns": [
+        "supplier_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": "counterparty_type = 'S'"
+    },
+    {
+      "child_table": "credit_note",
+      "child_columns": [
+        "CustCD"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_code"
+      ],
+      "multiplicity": "one_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "purchase_order",
+      "child_columns": [
+        "supplier_no"
+      ],
+      "parent_table": "supplier",
+      "parent_columns": [
+        "supplier_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "purchase_order",
+      "child_columns": [
+        "po_state"
+      ],
+      "parent_table": "order_status",
+      "parent_columns": [
+        "status"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "po_detail",
+      "child_columns": [
+        "purchase_no"
+      ],
+      "parent_table": "purchase_order",
+      "parent_columns": [
+        "purchase_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "po_detail",
+      "child_columns": [
+        "product_no"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "receipt",
+      "child_columns": [
+        "purchase_no"
+      ],
+      "parent_table": "purchase_order",
+      "parent_columns": [
+        "purchase_no"
+      ],
+      "multiplicity": "one_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "receipt_line",
+      "child_columns": [
+        "receipt_no"
+      ],
+      "parent_table": "receipt",
+      "parent_columns": [
+        "receipt_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "receipt_line",
+      "child_columns": [
+        "product_no"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "supplier_price",
+      "child_columns": [
+        "supplier_no"
+      ],
+      "parent_table": "supplier",
+      "parent_columns": [
+        "supplier_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "supplier_price",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "stock_balance",
+      "child_columns": [
+        "warehouse_no"
+      ],
+      "parent_table": "warehouse_mst",
+      "parent_columns": [
+        "warehouse_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "stock_balance",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "stock_txn",
+      "child_columns": [
+        "warehouse_no"
+      ],
+      "parent_table": "warehouse_mst",
+      "parent_columns": [
+        "warehouse_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "stock_txn",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "lot_master",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null
+    },
+    {
+      "child_table": "stock_adj",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "one_to_one",
+      "condition": null
+    }
+  ]
+}

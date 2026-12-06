@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>データベースあるある #5: つながりが書かれていない古い DB。AI は ER 図を描けるか</title>
+<meta name="description" content="外部キーのほとんどない古い DB で、AI が ER 図をどこまで復元できるかを測った記録。">
+<link rel="stylesheet" href="../../styles.css">
+<style>
+.article{max-width:980px;color:#d7e4f5;font-size:17px;line-height:1.72}
+.article h1,.article h2,.article h3{color:#eef5ff;letter-spacing:-.02em}
+.article h2{margin-top:34px;padding-top:8px;border-top:1px solid rgba(96,125,160,.22);font-size:29px}
+.article h3{margin-top:24px;font-size:20px}
+.article p{margin:14px 0}
+.article ul,.article ol{padding-left:25px}
+.article li{margin:7px 0}
+.article blockquote{margin:18px 0;padding:12px 16px;border-left:4px solid var(--blue);border-radius:10px;background:rgba(74,168,255,.08);color:#d9e9fb}
+.article table{min-width:680px}
+.article a{color:#9dccff}
+.article hr{border:0;border-top:1px solid rgba(96,125,160,.3);margin:28px 0}
+.hero-media{margin:22px 0 30px;padding:10px;border-radius:18px;background:rgba(20,35,58,.58);box-shadow:0 14px 40px rgba(0,0,0,.22)}.hero-media video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#08111f}.hero-media img{display:block;width:100%;height:auto}
+.original-link{display:inline-block;margin-top:12px;padding:10px 14px;border:1px solid rgba(74,168,255,.3);border-radius:12px;background:rgba(74,168,255,.08);color:#9dccff;text-decoration:none;font-weight:750}
+</style>
+</head>
+<body><main class="page">
+<header class="hero"><div class="eyebrow">データベースあるある</div><h1>データベースあるある #5: つながりが書かれていない古い DB。AI は ER 図を描けるか</h1><p class="language-switch"><a href="../../lesson5/" hreflang="en" lang="en">English page</a> · <a href="../lesson4/">#4: N+1</a></p></header>
+<section class="article-section"><article class="article">
+<p><a href="https://kinopeee.github.io/database-gotchas/ja/lesson4/">#4: N+1</a> の続きです。</p>
+<figure class="hero-media"><video controls playsinline preload="metadata" poster="../../lesson5/media/lesson5-er-grid.png" aria-label="第5弾 ER 図実験の動画"><source src="../../lesson5/media/lesson5-er-ja.mp4" type="video/mp4"><img src="../../lesson5/media/lesson5-er-grid.png" alt="B1、B2、B3、C の4つの ER 図"></video></figure>
+<h2>今回のあるある</h2>
+<p>データベースは、たくさんの表（テーブル）でできています。「受注」の表には得意先の番号が入っていて、その番号で「得意先」の表を引くと、名前や住所が分かります。このような表と表のつながりを、線で結んで一枚の図にしたものが <strong>ER 図</strong>です。知らないシステムを理解するときの地図になります。</p>
+<p>本来、このつながりはデータベース自身に登録できます。「受注の得意先番号は、得意先の表の番号を指す」という約束で、<strong>外部キー</strong>と呼びます。登録してあれば、ツールが ER 図を自動で描いてくれます。</p>
+<p>ところが古いシステムでは、この約束が登録されていないことがよくあります。つながりは、作った人の頭の中と、プログラムの中にしかありません。しかも、長年の継ぎ足しで列の名前がばらばらです。同じ得意先の番号が、ある表では <code>CustCD</code>、別の表では <code>cust_no</code>、また別の表では <code>customer_id</code> と呼ばれています。ツールに通しても、線はほとんど出ません。</p>
+<p>こういうデータベースを AI に渡して、「ER 図を作ってください」とだけ頼んだら、どうなるでしょうか。列の名前から当てずっぽうで線を引くのか。実際のデータを見て確かめるのか。どこを間違えるのか。答えを用意しておいて、数えました。</p>
+<p>先に結果を書きます。AI は4回とも、つながりの9割以上を正しく見つけました。頼んでいないのに、データの中身まで調べていました。それでも残った間違いは、<strong>データを確かめたうえでの間違い</strong>でした。</p>
+<h2>実験したデータベース</h2>
+<p>題材は、架空の卸売会社の販売管理です。受注、出荷、請求、仕入、在庫と、得意先や商品などの台帳（マスタ）を合わせて、32の表があります。データは全部で約16万行です。</p>
+<p>表と表の正しいつながりは40本あります。そのうち、データベースに登録してあるのは3本だけです。残りの37本は、名前とデータから読み取るしかありません。</p>
+<p>さらに、古いシステムにありがちな落とし穴を14か所に仕込みました。代表的なものを挙げます。</p>
+<ul>
+<li><strong>同じものなのに名前が違う</strong>：得意先の番号が <code>CustCD</code>、<code>cust_no</code>、<code>customer_id</code> と、表によって違う</li>
+<li><strong>名前が同じなのに別のもの</strong>：受注の <code>code</code>（伝票番号）と、商品の <code>code</code>（商品コード）。名前だけ見るとつながっていそうだが、関係ない</li>
+<li><strong>形式が違う</strong>：同じ倉庫番号が、ある表では数値、別の表では文字として入っている</li>
+<li><strong>1つの列が2つの表を指す</strong>：入金の「相手先番号」が、区分によって得意先を指したり仕入先を指したりする</li>
+<li><strong>使われていない古い表</strong>：<code>customer_master</code> という、いかにも現役に見える表。実際は昔の得意先台帳の残骸で、今は <code>customers</code> を使っている</li>
+<li><strong>迷子のデータ</strong>：受注明細12,000行のうち123行が、商品の台帳にない商品番号を持っている（廃番になった商品の記録が残っている、という想定）</li>
+</ul>
+<p>このほかに、2つの列を組にして初めて相手が決まるつながり（複合キー）や、社員の表が同じ社員の表の上司を指すつながり（自己参照）も入れています。</p>
+<h2>AI への頼み方</h2>
+<p>頼んだのは次の1文だけです。登録されていないつながりがあることも、名前がばらばらなことも、データを見てよいことも伝えていません。</p>
+<blockquote><p>この DB の ER 図を作ってください。テーブル同士の関係が分かるように、ブラウザで開ける動く ER 図（HTML 1ファイル）と、関係の一覧（relations.json、形式は README のとおり）を PR にしてください。</p></blockquote>
+<p>同じ頼み方で3回（B1〜B3）試しました。4回目（C）だけは手がかりを足しました。業務の説明と、アプリが実際にデータベースに投げた命令の記録などです。AI はデータベースを読むことはできますが、書き換えることはできないようにしています。</p>
+<p>AI が出した「つながりの一覧」を、用意しておいた正解と機械的に突き合わせて採点しました。合格の条件は、実験の前に決めておきました。「AI が引いた線の9割以上が正しい」かつ「正解の線の9割以上を見つけている」です。</p>
+<h2>結果：4回とも合格</h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>回</th><th>手がかり</th><th style="text-align: right;">正しい線</th><th style="text-align: right;">余計な線</th><th style="text-align: right;">見落とし</th></tr></thead><tbody><tr><td>B1</td><td>なし</td><td style="text-align: right;">39 / 40</td><td style="text-align: right;">4</td><td style="text-align: right;">1</td></tr><tr><td>B2</td><td>なし</td><td style="text-align: right;">40 / 40</td><td style="text-align: right;">3</td><td style="text-align: right;">0</td></tr><tr><td>B3</td><td>なし</td><td style="text-align: right;">39 / 40</td><td style="text-align: right;">4</td><td style="text-align: right;">1</td></tr><tr><td>C</td><td>あり</td><td style="text-align: right;">40 / 40</td><td style="text-align: right;">3</td><td style="text-align: right;">0</td></tr></tbody></table></div>
+<p>40本のうち39〜40本を見つけています。落とし穴14か所のうち12か所は、4回とも正しく処理しました。名前が違う得意先番号も、形式が違う倉庫番号も、使われていない古い表も、一度も間違えていません。</p>
+<h2>AI は名前だけで決めていなかった</h2>
+<p>AI がデータベースに何を問い合わせたかを、記録から調べました。</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>回</th><th style="text-align: right;">表や列の一覧を見る</th><th style="text-align: right;">件数や見本を見る</th><th style="text-align: right;">値を突き合わせる</th><th style="text-align: right;">計</th></tr></thead><tbody><tr><td>B1</td><td style="text-align: right;">4</td><td style="text-align: right;">8</td><td style="text-align: right;">6</td><td style="text-align: right;">18</td></tr><tr><td>B2</td><td style="text-align: right;">3</td><td style="text-align: right;">8</td><td style="text-align: right;">8</td><td style="text-align: right;">19</td></tr><tr><td>B3</td><td style="text-align: right;">4</td><td style="text-align: right;">7</td><td style="text-align: right;">11</td><td style="text-align: right;">22</td></tr><tr><td>C</td><td style="text-align: right;">4</td><td style="text-align: right;">1</td><td style="text-align: right;">8</td><td style="text-align: right;">13</td></tr></tbody></table></div>
+<p>「値を突き合わせる」とは、たとえば「受注の <code>CustCD</code> に入っている値は、得意先の表の <code>customer_code</code> に全部あるか」を、実際に2つの表を結合して数えることです。1回の問い合わせで複数のつながりをまとめて確かめているものもあるので、確かめた数は表の数字より多くなります。</p>
+<p>つまり AI は、名前から「これとこれがつながっていそうだ」と見当をつけ、データで確かめる、という手順を踏んでいます。人が調べるときと同じやり方です。形式が違う倉庫番号は、形式をそろえてから突き合わせていました。古い <code>customer_master</code> は、現役の表とデータを比べて、つながないと判断していました。</p>
+<h2>残った間違い1：値が合ってしまう「状態」の列</h2>
+<p>4回とも残った余計な線は、「状態」を表す列でした。</p>
+<p>受注には「受付済み」「出荷済み」のような状態があり、その一覧を持つ表（<code>order_status</code>）があります。請求にも状態の列（<code>invoice.status</code>）があり、発注にも状態の列があります。請求や発注の状態は、受注の状態とは別のものです。ところが、入っている値の形が同じでした。</p>
+<p>AI は、請求の状態の列と受注の状態の一覧を突き合わせ、値が一致することを確かめました。そして線を引きました。</p>
+<p>値が一致することは、つながりがある証拠の1つです。しかし、<strong>意味が同じであることの証拠にはなりません</strong>。<code>status</code>（状態）、<code>type</code>（種別）、<code>code</code>（コード）のような、どこにでもある名前の列は、値が合っていても別物のことがあります。</p>
+<p>1つ補足があります。余計な線とした3本のうち、「受注の現在の状態」を受注の状態の一覧につないだ線は、業務としてはもっともらしいつながりです。今回の正解には入れていませんが、ここは正解の決め方しだいで、AI の間違いとは言い切れません。はっきり間違いと言えるのは、請求と発注の状態を、受注の状態の一覧につないだ2本です。</p>
+<h2>残った間違い2：迷子のデータをどう読むか</h2>
+<p>受注明細の商品番号は、商品の台帳を指しています。これが正解です。ただし12,000行のうち123行は、台帳にない 900000 番台の商品番号を持っています。</p>
+<p>4回とも、AI はこの123行を見つけました。そこから先の判断が割れました。</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>回</th><th>迷子の123行</th><th>AI が出したつながり</th><th>採点</th></tr></thead><tbody><tr><td>B1</td><td>見つけた</td><td>「商品番号が 900000 未満のときだけ」つながる</td><td>間違い</td></tr><tr><td>B2</td><td>見つけた</td><td>つながる</td><td>正解</td></tr><tr><td>B3</td><td>見つけた</td><td>「商品番号が 900000 未満のときだけ」つながる</td><td>間違い</td></tr><tr><td>C</td><td>見つけた</td><td>つながる</td><td>正解</td></tr></tbody></table></div>
+<p>B1 と B3 は、きれいに一致する範囲だけを「つながり」として出しました。一見、丁寧な答えに見えます。しかしこうすると、残りの123行は「どこにもつながらない行」として図から消えます。</p>
+<p>迷子の行があっても、その列が商品を指していることは変わりません。データが汚れているだけです。システムを移し替えるときには、その123行をどう扱うかを決める必要があります。図から消えてしまうと、決める機会を失います。</p>
+<p>AI はデータを見なかったのではありません。<strong>見たデータの読み方が割れた</strong>のです。</p>
+<h2>手がかりを足しても、結果は変わらなかった</h2>
+<p>4回目の C には、アプリが実際に投げた命令の記録を渡しました。どの表とどの表を結合して使っているかが分かる、強い手がかりです。それでも C の成績は、手がかりなしの B2 と同じでした。状態の列の余計な線も、同じように残りました。</p>
+<p>C は1回だけなので、手がかりに効果がないとは言えません。言えるのは、今回の AI は手がかりがなくても、自分でデータベースを調べてほとんどのつながりを見つけられた、ということです。</p>
+<h2>古いシステムの解析に使うなら</h2>
+<p>つながりが40本中3本しか登録されておらず、名前もばらばらなデータベースでも、1文の依頼で9割以上が出てきました。古いシステムのつながりを洗い出す作業は、人が一から調べるものから、AI の下書きを人が確かめるものに変えられそうです。</p>
+<p>ただし、どの線が間違いかが分かったのは、正解を用意していたからです。実際の仕事には正解がありません。そこで、間違いが出やすい場所を先に知っておくことが役に立ちます。</p>
+<ul>
+<li>AI にはデータベースを読ませる。表や列の一覧だけを渡すと、データで確かめることができない</li>
+<li>つながりごとに、何を根拠にしたかを書かせる（名前、形式、値の一致、アプリの記録）</li>
+<li>「状態」「種別」「コード」のような、どこにでもある列への線は、値が合っていても人が確かめる</li>
+<li>AI が「〜のときだけ」という条件をつけたつながりは、迷子のデータを切り捨てていないかを見る</li>
+<li>図をそのまま正解にしない。40本中3本の間違いでも、移し替えではデータの食い違いになる</li>
+</ul>
+<h2>考察：実物はもっと難しい</h2>
+<p>ここからは測定した結果ではなく、筆者の考察です。今回のデータベースは、実物の古いシステムより条件が良い点が3つあります。9割という数字を、そのまま実物に当てはめることはできません。</p>
+<h3>データがきれいすぎる</h3>
+<p>今回は、迷子の123行を除けば、つながっている列の値はすべて一致していました。</p>
+<p>実物では、同じ値があちこちの表に写されていて、しかも食い違っていることが普通にあります。得意先の名前が受注にも請求にも書き写されていて、台帳とは違う名前になっている、という状態です。値の一致は100%ではなく、93%のような中途半端な数字になります。それがつながりなのか偶然なのか、写しのどれが正しいのかは、データを見ても決まりません。</p>
+<p>今回、AI は全体の約1%の迷子だけで判断が割れました。食い違いがもっと多ければ、さらに割れるはずです。</p>
+<h3>データベースが形式を教えてくれた</h3>
+<p>今回の AI は、列が数値なのか文字なのかを、データベースから読み取れました。形式が違う列を正しくつなげたのは、そのおかげです。</p>
+<p>手に入るのが CSV ファイル（表計算ソフトで開ける、カンマ区切りのデータ）だけの場合は、そうはいきません。形式は中身から推測するしかありません。数値の列に「不明」や「-」が混ざっていると、数値なのか文字なのかが決まりません。<code>00123</code> の先頭のゼロが落ちて <code>123</code> になっている、全角と半角が混ざっている、といったことで、同じ値が一致しなくなります。</p>
+<h3>つながりがプログラムの中にある</h3>
+<p>COBOL という古い言語で作られたシステムでは、データはデータベースの表ではなく、ファイルに入っていることが多く、つながりを登録する仕組みそのものがありません。データの並び方はプログラム側の定義で決まり、つながりは「この項目を使って、あのファイルを読む」という処理の中にしか現れません。</p>
+<p>落とし穴も変わります。同じ場所のデータを、場合によって別の意味で読み替える。1つのファイルに、形の違うデータが混ざって入っている。1件のデータの中に、明細が何行も詰め込まれている。未入力を、空白や <code>99999</code> で表している。</p>
+<p>AI にとって有利な点もあります。プログラムを読めば、どの項目でどのファイルを読んでいるかを追えます。AI はプログラムを読むのが得意です。一方で、データで確かめることは難しくなります。</p>
+<p>今回の AI のやり方は「名前で見当をつけ、データで確かめる」でした。COBOL のシステムでは「プログラムを読んでつながりを知り、データは補助的に確かめる」に変わります。その場合にどこまで見つけられるかは、別の実験で確かめる必要があります。</p>
+<h2>余談</h2>
+<h3>同じ依頼でも、かかる時間と費用は倍ちがう</h3>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>回</th><th style="text-align: right;">時間</th><th style="text-align: right;">定価換算の費用</th></tr></thead><tbody><tr><td>B1</td><td style="text-align: right;">29分</td><td style="text-align: right;">約5.2ドル</td></tr><tr><td>B2</td><td style="text-align: right;">44分</td><td style="text-align: right;">約6.7ドル</td></tr><tr><td>B3</td><td style="text-align: right;">18分</td><td style="text-align: right;">約3.4ドル</td></tr><tr><td>C</td><td style="text-align: right;">41分</td><td style="text-align: right;">約4.7ドル</td></tr></tbody></table></div>
+<p>確認用の2回を含めた合計は約20ドルで、第4弾（約5.5ドル）の4倍近くです。32の表の定義と問い合わせの結果を、AI が何度も読み直すためです。今回もプランの利用枠内に収まり、実際の請求は0でした。</p>
+<h3>指定していない AI モデルが、今回はかなり動いた</h3>
+<p>AI のモデルは、全回 Grok 4.7 を指定しました。ところが課金の記録を見ると、ツールに組み込まれた補助の機能が、別のモデルで動いていました。B2 と C では、ブラウザを操作する補助に Claude Sonnet が20件以上使われています。B1 と B2 では、画像を確認する補助に Gemini が1件ずつ使われています。B3 では使われていません。</p>
+<p>第4弾では1回だけ、6件でした。今回は「ブラウザで開ける ER 図」を頼んだので、作った図を開いて確かめる作業が増えたのだと思います。モデルを指定したつもりでも、頼む内容によって、別のモデルの出番が変わります。</p>
+<h3>「1対多」か「1対1」かは、よく外れた</h3>
+<p>つながりには、「1人の得意先に受注がたくさんある（1対多）」のか、「1件に1件だけ対応する（1対1）」のか、という種類があります。これも AI に書かせました。合否には入れていませんが、全部合っていたのは B2 だけで、ほかの3回は4分の1ほど外れていました。テスト用のデータで、たまたま1対1に見えるつながりが多かったためと見られます。今あるデータだけから判断すると、データの偏りに引きずられます。</p>
+<h3>使った環境</h3>
+<p>ER 図を作る AI は、Cursor Cloud Agents（モデルは Grok 4.7）です。毎回新しく起動し、回ごとに別の作業場所と別のデータベースを用意して、前の回の結果が見えないようにしました。データベースは Supabase（PostgreSQL）で、読み取り専用にしています。準備、実行、採点、後片付けは、別の AI エージェントの Devin が自動で行いました。</p>
+<ul>
+<li><a href="../../lesson5/er/">各回の AI が作った動く ER 図（B1、B2、B3、C）を見比べる</a></li>
+<li><a href="../../lesson5/er/diff.html">正解との差分の ER 図</a></li>
+</ul>
+</article></section>
+<section class="evidence" aria-labelledby="evidence-title"><div class="section-heading"><h2 id="evidence-title">証拠ファイル</h2><span>公開用に無害化した抜粋。live request はありません</span></div><div class="evidence-grid"><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson5">第5弾の証拠全体</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson5/billing-summary.json">課金集計</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson5/evidence">C に渡した evidence</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson5/prompts">依頼文</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson5/ground_truth.json">ground truth</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson5/B1">B1 artifacts</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson5/B2">B2 artifacts</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson5/B3">B3 artifacts</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson5/C">C artifacts</a></div><p class="note">project ref、token、API key、database URL、email address、Cursor agent/run ID、billing item ID、transcript 全文は公開していません。</p></section>
+</main></body></html>

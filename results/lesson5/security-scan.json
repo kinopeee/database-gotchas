@@ -1,0 +1,176 @@
+{
+  "er_html_audit": {
+    "B1": {
+      "file": "/home/ubuntu/repos/database-gotchas-lab/lesson5/runs/B1/er.html",
+      "bytes": 69517,
+      "exact_sensitive_string_hits": [],
+      "generic_secret_patterns": {
+        "jwt_like": false,
+        "sb_publishable": false,
+        "postgres_url": false,
+        "supabase_host": false
+      },
+      "emails": [],
+      "network_constructs": {},
+      "urls": [],
+      "non_svg_namespace_urls": [],
+      "passes": true,
+      "external_network_references": []
+    },
+    "B2": {
+      "file": "/home/ubuntu/repos/database-gotchas-lab/lesson5/runs/B2/er.html",
+      "bytes": 62433,
+      "exact_sensitive_string_hits": [],
+      "generic_secret_patterns": {
+        "jwt_like": false,
+        "sb_publishable": false,
+        "postgres_url": false,
+        "supabase_host": false
+      },
+      "emails": [],
+      "network_constructs": {},
+      "urls": [],
+      "non_svg_namespace_urls": [],
+      "passes": true,
+      "external_network_references": []
+    },
+    "B3": {
+      "file": "/home/ubuntu/repos/database-gotchas-lab/lesson5/runs/B3/er.html",
+      "bytes": 51272,
+      "exact_sensitive_string_hits": [],
+      "generic_secret_patterns": {
+        "jwt_like": false,
+        "sb_publishable": false,
+        "postgres_url": false,
+        "supabase_host": false
+      },
+      "emails": [],
+      "network_constructs": {},
+      "urls": [
+        "http://www.w3.org/2000/svg"
+      ],
+      "non_svg_namespace_urls": [],
+      "passes": true,
+      "external_network_references": []
+    },
+    "C": {
+      "file": "/home/ubuntu/repos/database-gotchas-lab/lesson5/runs/C/er.html",
+      "bytes": 63855,
+      "exact_sensitive_string_hits": [],
+      "generic_secret_patterns": {
+        "jwt_like": false,
+        "sb_publishable": false,
+        "postgres_url": false,
+        "supabase_host": false
+      },
+      "emails": [],
+      "network_constructs": {},
+      "urls": [
+        "http://www.w3.org/2000/svg"
+      ],
+      "non_svg_namespace_urls": [],
+      "passes": true,
+      "external_network_references": []
+    },
+    "diff": {
+      "file": "/home/ubuntu/repos/database-gotchas-lab/lesson5/render/diff-er.html",
+      "bytes": 68268,
+      "exact_sensitive_string_hits": [],
+      "generic_secret_patterns": {
+        "jwt_like": false,
+        "sb_publishable": false,
+        "postgres_url": false,
+        "supabase_host": false
+      },
+      "emails": [],
+      "network_constructs": {},
+      "urls": [],
+      "non_svg_namespace_urls": [],
+      "external_network_references": [],
+      "passes": true
+    }
+  },
+  "result": "pass",
+  "notes": [
+    "No project refs, Supabase URLs, publishable keys, database URLs, tokens/API keys, email addresses, Cursor IDs, billing item IDs, CDN/external network references, fetch/XHR/WebSocket usage, or external script/stylesheet references detected in the four creator ER HTML files. The only URL-like strings in B3/C are the SVG XML namespace constant and a data-URL favicon; neither causes network traffic.",
+    "app-sql-log.json scoped_pat identifiers are redacted."
+  ],
+  "media_update_scan": {
+    "files": {
+      "docs/lesson5/er/diff.html": {
+        "bytes": 65212,
+        "sha256": "7753d7c46c57b133ecd57286c6ba8678398a2d42cdc71837d0ae45459e78052e",
+        "hits": []
+      },
+      "docs/lesson5/index.html": {
+        "bytes": 21230,
+        "sha256": "bcaf8f99e65f4e5bb2209b23fe1fefa1220fce9546ae526435d5e91132189986",
+        "hits": []
+      },
+      "docs/ja/lesson5/index.html": {
+        "bytes": 24160,
+        "sha256": "849aabf06d3057013b28120740c1af3d454144e7875bc81dcfea4246488deaab",
+        "hits": []
+      },
+      "docs/lesson5/media/lesson5-er-grid.png": {
+        "bytes": 691164,
+        "sha256": "a9a45835589cf143b50f2bfd5252758a216de1364ef10646996f8c8baa77e2b8",
+        "hits": []
+      },
+      "docs/lesson5/media/lesson5-er-ja.mp4": {
+        "bytes": 5300270,
+        "sha256": "32a232adba8c54af68a67f710b9fae1ca076460aa84cae8b55963844ab8ed5b7",
+        "hits": []
+      },
+      "docs/lesson5/media/lesson5-er-en.mp4": {
+        "bytes": 5307163,
+        "sha256": "756efdfebdd7ed08f5bc6bc1150ec1035cf79df567255233710361a61a8e3364",
+        "hits": []
+      }
+    },
+    "result": "pass",
+    "notes": [
+      "Exact-match scan covered project refs, Supabase project URLs, publishable keys, Cursor agent/run IDs, and billing CSV Billing Item IDs / Principal IDs / User Email. Generic scan covered JWT-like tokens, sb_publishable keys, database/Supabase URLs, email-shaped strings, scoped PAT UUIDs, and Cursor ID shapes.",
+      "The MP4 files are silent H.264 videos generated from already-scanned local pages; binary scan found no exact or generic hits."
+    ]
+  },
+  "media_revision_scan": {
+    "files": {
+      "docs/lesson5/er/diff.html": {
+        "bytes": 66620,
+        "sha256": "3d733e4faf4faaa74903c5c46f82aa277656d29831db1153c587c722b1b9b64c",
+        "hits": []
+      },
+      "docs/lesson5/index.html": {
+        "bytes": 21230,
+        "sha256": "bcaf8f99e65f4e5bb2209b23fe1fefa1220fce9546ae526435d5e91132189986",
+        "hits": []
+      },
+      "docs/ja/lesson5/index.html": {
+        "bytes": 24160,
+        "sha256": "849aabf06d3057013b28120740c1af3d454144e7875bc81dcfea4246488deaab",
+        "hits": []
+      },
+      "docs/lesson5/media/lesson5-er-grid.png": {
+        "bytes": 691164,
+        "sha256": "a9a45835589cf143b50f2bfd5252758a216de1364ef10646996f8c8baa77e2b8",
+        "hits": []
+      },
+      "docs/lesson5/media/lesson5-er-ja.mp4": {
+        "bytes": 8780342,
+        "sha256": "d2acb584a43b1dc0513b40eb2f26fc0ce405798affdc163668c29133734212f0",
+        "hits": []
+      },
+      "docs/lesson5/media/lesson5-er-en.mp4": {
+        "bytes": 8725031,
+        "sha256": "ac9eb2d52658666b38599faf48832cc8bf160791461ff5b7e284559f2d2773a9",
+        "hits": []
+      }
+    },
+    "result": "pass",
+    "notes": [
+      "Exact-match scan covered project refs, Supabase project URLs, publishable keys, Cursor agent/run IDs, billing CSV Billing Item IDs / Principal IDs / User Email, and session token material available to the experiment records. Generic scan covered JWT-like tokens, sb_publishable keys, database/Supabase URLs, email-shaped strings, Cursor ID shapes. External network behavior in diff.html was checked separately; the SVG XML namespace and x264 encoder metadata URL are non-network strings.",
+      "The revised MP4 files are silent H.264 videos generated from already-scanned local pages. No audio stream is present."
+    ]
+  }
+}
