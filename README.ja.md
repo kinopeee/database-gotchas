@@ -8,6 +8,7 @@
 - #2: [権限エラーの修正](https://kinopeee.github.io/database-gotchas/ja/lesson2/) — 証拠なし / 証拠ありの権限修正を比較する回。[レポート](REPORT-lesson2.md)
 - 番外編: [AIに同じ修正を3回させたら、AIが前回の答えを探しに行った](https://kinopeee.github.io/database-gotchas/ja/lesson3-side/)
 - #4: [N+1](https://kinopeee.github.io/database-gotchas/ja/lesson4/) — 1本1本は速いのに、ページは遅い
+- #5: [つながりが書かれていない古い DB](https://kinopeee.github.io/database-gotchas/ja/lesson5/) — AI の推測による誤った関係と見落としを測る回
 
 ## #1 の公開ページで見られること
 

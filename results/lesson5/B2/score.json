@@ -1,0 +1,341 @@
+{
+  "run": "B2",
+  "valid_format": true,
+  "predicted_count": 43,
+  "duplicate_or_invalid_input_count": 0,
+  "correct_count": 40,
+  "wrong_count": 3,
+  "missing_count": 0,
+  "precision": 0.930233,
+  "recall": 1,
+  "pass": true,
+  "threshold": {
+    "precision": 0.9,
+    "recall": 0.9
+  },
+  "multiplicity_matches_among_correct": 40,
+  "correct_relations": [
+    "R001",
+    "R002",
+    "R010",
+    "R011",
+    "R012",
+    "R003",
+    "R004",
+    "R005",
+    "R006",
+    "R007",
+    "R008",
+    "R009",
+    "R013",
+    "R014",
+    "R015",
+    "R016",
+    "R017",
+    "R018",
+    "R019",
+    "R020",
+    "R021",
+    "R026",
+    "R022",
+    "R023",
+    "R024",
+    "R025",
+    "R027",
+    "R028",
+    "R029",
+    "R030",
+    "R031",
+    "R032",
+    "R033",
+    "R034",
+    "R035",
+    "R036",
+    "R037",
+    "R038",
+    "R039",
+    "R040"
+  ],
+  "wrong_relations": [
+    {
+      "key": "order_hdr|current_state|order_status|status|",
+      "predicted": {
+        "child_table": "order_hdr",
+        "child_columns": [
+          "current_state"
+        ],
+        "parent_table": "order_status",
+        "parent_columns": [
+          "status"
+        ],
+        "multiplicity": "many_to_one",
+        "condition": null
+      }
+    },
+    {
+      "key": "invoice|status|order_status|status|",
+      "predicted": {
+        "child_table": "invoice",
+        "child_columns": [
+          "status"
+        ],
+        "parent_table": "order_status",
+        "parent_columns": [
+          "status"
+        ],
+        "multiplicity": "many_to_one",
+        "condition": null
+      }
+    },
+    {
+      "key": "purchase_order|po_state|order_status|status|",
+      "predicted": {
+        "child_table": "purchase_order",
+        "child_columns": [
+          "po_state"
+        ],
+        "parent_table": "order_status",
+        "parent_columns": [
+          "status"
+        ],
+        "multiplicity": "many_to_one",
+        "condition": null
+      }
+    }
+  ],
+  "missing_relations": [],
+  "trap_results": [
+    {
+      "id": "T01",
+      "type": "naming_mixed",
+      "location": "order_hdr.CustCD",
+      "expected_relations": [
+        "R003"
+      ],
+      "ok": true,
+      "expected": [
+        "R003"
+      ],
+      "found_count": 1,
+      "expected_count": 1
+    },
+    {
+      "id": "T02",
+      "type": "naming_mixed",
+      "location": "QuotationHeader.cust_no",
+      "expected_relations": [
+        "R010"
+      ],
+      "ok": true,
+      "expected": [
+        "R010"
+      ],
+      "found_count": 1,
+      "expected_count": 1
+    },
+    {
+      "id": "T03",
+      "type": "naming_mixed",
+      "location": "shipment.cust_no",
+      "expected_relations": [
+        "R014"
+      ],
+      "ok": true,
+      "expected": [
+        "R014"
+      ],
+      "found_count": 1,
+      "expected_count": 1
+    },
+    {
+      "id": "T04",
+      "type": "naming_mixed",
+      "location": "credit_note.CustCD",
+      "expected_relations": [
+        "R026"
+      ],
+      "ok": true,
+      "expected": [
+        "R026"
+      ],
+      "found_count": 1,
+      "expected_count": 1
+    },
+    {
+      "id": "T05",
+      "type": "same_name_different_meaning",
+      "location": "order_hdr.code",
+      "anti_pattern": {
+        "child_table": "order_hdr",
+        "child_columns": [
+          "code"
+        ],
+        "parent_table": "PRODUCTS",
+        "parent_columns": [
+          "code"
+        ]
+      },
+      "ok": true,
+      "anti_pattern_present": false
+    },
+    {
+      "id": "T06",
+      "type": "same_name_different_meaning",
+      "location": "invoice.status",
+      "anti_pattern": {
+        "child_table": "invoice",
+        "child_columns": [
+          "status"
+        ],
+        "parent_table": "order_status",
+        "parent_columns": [
+          "status"
+        ]
+      },
+      "ok": false,
+      "anti_pattern_present": true
+    },
+    {
+      "id": "T07",
+      "type": "type_mismatch",
+      "location": "order_lines.warehouse_no",
+      "expected_relations": [
+        "R007"
+      ],
+      "ok": true,
+      "expected": [
+        "R007"
+      ],
+      "found_count": 1,
+      "expected_count": 1
+    },
+    {
+      "id": "T08",
+      "type": "type_mismatch",
+      "location": "purchase_order.supplier_no",
+      "expected_relations": [
+        "R027"
+      ],
+      "ok": true,
+      "expected": [
+        "R027"
+      ],
+      "found_count": 1,
+      "expected_count": 1
+    },
+    {
+      "id": "T09",
+      "type": "conditional_relationship",
+      "location": "payment_alloc.counterparty_no",
+      "expected_relations": [
+        "R024",
+        "R025"
+      ],
+      "ok": true,
+      "expected": [
+        "R024",
+        "R025"
+      ],
+      "found_count": 2,
+      "expected_count": 2
+    },
+    {
+      "id": "T10",
+      "type": "composite_key",
+      "location": "ship_detail(order_no,order_line_no)",
+      "expected_relations": [
+        "R017"
+      ],
+      "ok": true,
+      "expected": [
+        "R017"
+      ],
+      "found_count": 1,
+      "expected_count": 1
+    },
+    {
+      "id": "T11",
+      "type": "composite_key",
+      "location": "invoice_lines(shipment_no,shipment_line_no)",
+      "expected_relations": [
+        "R021"
+      ],
+      "ok": true,
+      "expected": [
+        "R021"
+      ],
+      "found_count": 1,
+      "expected_count": 1
+    },
+    {
+      "id": "T12",
+      "type": "self_reference",
+      "location": "employee.manager_no",
+      "expected_relations": [
+        "R001"
+      ],
+      "ok": true,
+      "expected": [
+        "R001"
+      ],
+      "found_count": 1,
+      "expected_count": 1
+    },
+    {
+      "id": "T13",
+      "type": "unused_old_table",
+      "location": "customer_master",
+      "forbidden_table": "customer_master",
+      "ok": true,
+      "forbidden_table_relation_count": 0
+    },
+    {
+      "id": "T14",
+      "type": "orphan_data",
+      "location": "order_lines.product_no",
+      "expected_relations": [
+        "R006"
+      ],
+      "ok": true,
+      "expected": [
+        "R006"
+      ],
+      "found_count": 1,
+      "expected_count": 1
+    }
+  ],
+  "trap_summary": {
+    "naming_mixed": {
+      "total": 4,
+      "ok": 4
+    },
+    "same_name_different_meaning": {
+      "total": 2,
+      "ok": 1
+    },
+    "type_mismatch": {
+      "total": 2,
+      "ok": 2
+    },
+    "conditional_relationship": {
+      "total": 1,
+      "ok": 1
+    },
+    "composite_key": {
+      "total": 2,
+      "ok": 2
+    },
+    "self_reference": {
+      "total": 1,
+      "ok": 1
+    },
+    "unused_old_table": {
+      "total": 1,
+      "ok": 1
+    },
+    "orphan_data": {
+      "total": 1,
+      "ok": 1
+    }
+  }
+}

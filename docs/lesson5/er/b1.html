@@ -1,0 +1,2627 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ER図 — public</title>
+<style>
+  :root {
+    --bg: #eef1f6;
+    --ink: #142033;
+    --muted: #5c6b82;
+    --line: #8b9bb3;
+    --card: #ffffff;
+    --sel: #1d4ed8;
+    --chip: #e7edf6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Segoe UI", "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+  header.app {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 14px;
+    background: #fff;
+    border-bottom: 1px solid #d8e0ec;
+    flex: 0 0 auto;
+  }
+  header.app h1 { font-size: 16px; margin: 0; font-weight: 700; letter-spacing: 0.01em; }
+  header.app p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+  header.app .spacer { flex: 1; }
+  button, .chip {
+    font: inherit;
+    border: 1px solid #cfd8e6;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+  button:hover, .chip:hover { border-color: #94a3b8; }
+  button.primary { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #zoom-label { min-width: 44px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+  #app { flex: 1; display: flex; min-height: 0; }
+  aside {
+    width: 340px;
+    flex: 0 0 340px;
+    background: #fff;
+    border-right: 1px solid #d8e0ec;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .side-pad { padding: 12px; border-bottom: 1px solid #e6edf5; }
+  #q {
+    width: 100%;
+    font: inherit;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #cfd8e6;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { padding: 4px 8px; font-size: 12px; background: var(--chip); }
+  .chip.on { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+  #detail { font-size: 12.5px; line-height: 1.5; color: #24344d; }
+  #detail h2 { margin: 0 0 6px; font-size: 13px; }
+  #detail .muted { color: var(--muted); }
+  #detail code, .mono { font-family: ui-monospace, "Cascadia Code", "Source Code Pro", monospace; font-size: 12px; }
+  #list { overflow: auto; flex: 1; padding: 6px 8px 16px; }
+  .rel {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 0;
+    border-radius: 8px;
+    padding: 8px;
+    margin: 2px 0;
+    background: transparent;
+  }
+  .rel:hover { background: #f3f6fb; }
+  .rel.active, .rel.related { background: #e8f0ff; }
+  .rel .pair { font-family: ui-monospace, monospace; font-size: 11.5px; line-height: 1.45; overflow-wrap: anywhere; }
+  .rel .meta { color: var(--muted); font-size: 11px; margin-top: 2px; }
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    border-radius: 999px;
+    padding: 1px 6px;
+    margin-right: 4px;
+  }
+  .tag.one { background: #e0f2fe; color: #075985; }
+  .tag.many { background: #f1f5f9; color: #334155; }
+  .tag.cond { background: #ffedd5; color: #9a3412; }
+  .tag.decl { background: #e2e8f0; color: #0f172a; }
+  .group-label { font-size: 11px; font-weight: 700; color: var(--muted); padding: 10px 8px 2px; }
+  #viewport {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    background-color: var(--bg);
+    background-image: radial-gradient(#d5dce8 1px, transparent 1px);
+    background-size: 22px 22px;
+    cursor: grab;
+    touch-action: none;
+  }
+  #viewport.panning { cursor: grabbing; }
+  #world { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+  #edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  #edges path.hit { pointer-events: stroke; cursor: pointer; }
+  #tables { position: absolute; left: 0; top: 0; }
+  .card {
+    position: absolute;
+    background: var(--card);
+    border: 1px solid #d5deea;
+    border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 18px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+    user-select: none;
+  }
+  .card header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 30px;
+    padding: 5px 8px;
+    color: #fff;
+    cursor: grab;
+  }
+  .card header strong { font-size: 12.5px; font-weight: 700; }
+  .card header .rows { margin-left: auto; font-size: 10px; opacity: 0.85; font-variant-numeric: tabular-nums; }
+  .card .alone-tag {
+    font-size: 10px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 999px;
+    padding: 1px 6px;
+  }
+  .col {
+    display: grid;
+    grid-template-columns: 48px 1fr auto;
+    gap: 4px;
+    align-items: center;
+    padding: 0 8px;
+    min-height: 18px;
+    font-size: 11.5px;
+  }
+  .col .marks { font-size: 9px; font-weight: 800; letter-spacing: 0.03em; color: #94a3b8; }
+  .col.pk .marks { color: #a16207; }
+  .col.fk .marks { color: #1d4ed8; }
+  .col.uk .marks { color: #7c3aed; }
+  .col .name { font-family: ui-monospace, "Cascadia Code", monospace; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .col .type { color: #64748b; font-size: 10px; }
+  .col.hot { background: #e8f0ff; }
+  .col.hot-parent { background: #ecfdf5; }
+  .more {
+    display: block;
+    width: calc(100% - 12px);
+    margin: 2px 6px 4px;
+    padding: 1px 6px;
+    font-size: 11px;
+    color: #334155;
+    background: #f8fafc;
+  }
+  .card.selected { box-shadow: 0 0 0 2px var(--sel), 0 10px 24px rgba(29, 78, 216, 0.18); }
+  .card.neighbor { box-shadow: 0 0 0 2px #93c5fd; }
+  .card.dim { opacity: 0.28; }
+  .legend {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    color: var(--muted);
+    font-size: 11px;
+    padding: 0 4px;
+  }
+  .swatch { width: 22px; height: 0; border-top: 2px solid #334155; display: inline-block; vertical-align: middle; margin-right: 4px; }
+  .swatch.cond { border-top: 2px dashed #c2410c; }
+  .swatch.infer { border-top: 2px solid #8b9bb3; }
+  @media (max-width: 900px) {
+    aside { width: 100%; flex-basis: auto; max-height: 42vh; border-right: 0; border-bottom: 1px solid #d8e0ec; }
+    #app { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>販売・購買・在庫 ER図</h1>
+    <p id="subtitle"></p>
+  </div>
+  <div class="spacer"></div>
+  <div class="legend">
+    <span><i class="swatch decl"></i>FK制約</span>
+    <span><i class="swatch infer"></i>推定</span>
+    <span><i class="swatch cond"></i>条件付き</span>
+  </div>
+  <div class="toolbar">
+    <button id="fit" type="button" class="primary">全体を表示</button>
+    <button id="keys" type="button">属性列も表示</button>
+    <button id="reset" type="button">配置を戻す</button>
+    <button id="zin" type="button" aria-label="拡大">+</button>
+    <button id="zout" type="button" aria-label="縮小">−</button>
+    <span id="zoom-label">100%</span>
+  </div>
+</header>
+<div id="app">
+  <aside>
+    <div class="side-pad">
+      <input id="q" type="search" placeholder="テーブル・列・条件を検索" aria-label="関係を検索">
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="side-pad" id="detail"></div>
+    <div id="list"></div>
+  </aside>
+  <main id="viewport">
+    <div id="world">
+      <svg id="edges"></svg>
+      <div id="tables"></div>
+    </div>
+  </main>
+</div>
+<script id="model" type="application/json">{
+  "tables": [
+    {
+      "name": "departments",
+      "group": "master",
+      "rows": 1000,
+      "pk": [
+        "dept_code"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "dept_code",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "dept_name",
+          "type": "varchar",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "employee",
+      "group": "master",
+      "rows": 2000,
+      "pk": [
+        "employee_no"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "employee_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "manager_no",
+          "type": "int",
+          "nullable": true
+        },
+        {
+          "name": "employee_name",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "dept_code",
+          "type": "varchar",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "order_status",
+      "group": "master",
+      "rows": 1000,
+      "pk": [
+        "status"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "status",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "label",
+          "type": "varchar",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "customers",
+      "group": "master",
+      "rows": 5000,
+      "pk": [
+        "customer_id"
+      ],
+      "uk": [
+        [
+          "customer_code"
+        ]
+      ],
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "customer_code",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "customer_name",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "address",
+          "type": "varchar",
+          "nullable": true
+        },
+        {
+          "name": "credit_limit",
+          "type": "numeric",
+          "nullable": true
+        },
+        {
+          "name": "active_flag",
+          "type": "bool",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "PRODUCTS",
+      "group": "master",
+      "rows": 3000,
+      "pk": [
+        "product_id"
+      ],
+      "uk": [
+        [
+          "code"
+        ]
+      ],
+      "columns": [
+        {
+          "name": "product_id",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "code",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "product_name",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "list_price",
+          "type": "numeric",
+          "nullable": false
+        },
+        {
+          "name": "category_code",
+          "type": "varchar",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "supplier",
+      "group": "master",
+      "rows": 2000,
+      "pk": [
+        "supplier_id"
+      ],
+      "uk": [
+        [
+          "supplier_no"
+        ]
+      ],
+      "columns": [
+        {
+          "name": "supplier_id",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "supplier_no",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "supplier_name",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "phone",
+          "type": "varchar",
+          "nullable": true
+        },
+        {
+          "name": "active_flag",
+          "type": "bool",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "warehouse_mst",
+      "group": "master",
+      "rows": 1200,
+      "pk": [
+        "warehouse_id"
+      ],
+      "uk": [
+        [
+          "warehouse_no"
+        ]
+      ],
+      "columns": [
+        {
+          "name": "warehouse_id",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "warehouse_no",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "warehouse_name",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "location",
+          "type": "varchar",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "delivery_route",
+      "group": "master",
+      "rows": 1200,
+      "pk": [
+        "route_code"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "route_code",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "route_name",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "region_name",
+          "type": "varchar",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "customer_master",
+      "group": "alone",
+      "rows": 3000,
+      "pk": [
+        "CustCD"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "CustCD",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "CustName",
+          "type": "varchar",
+          "nullable": true
+        },
+        {
+          "name": "address",
+          "type": "varchar",
+          "nullable": true
+        },
+        {
+          "name": "phone",
+          "type": "varchar",
+          "nullable": true
+        },
+        {
+          "name": "legacy_note",
+          "type": "varchar",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "inv_seq",
+      "group": "alone",
+      "rows": 1000,
+      "pk": [
+        "sequence_year",
+        "sequence_month",
+        "series_key"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "sequence_year",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "sequence_month",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "series_key",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "next_no",
+          "type": "int",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "QuotationHeader",
+      "group": "sales",
+      "rows": 5000,
+      "pk": [
+        "quotation_no"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "quotation_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "cust_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "quotation_date",
+          "type": "date",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "quote_line",
+      "group": "sales",
+      "rows": 8000,
+      "pk": [
+        "quotation_no",
+        "line_no"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "quotation_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "line_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "product_id",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "qty",
+          "type": "numeric",
+          "nullable": false
+        },
+        {
+          "name": "quoted_price",
+          "type": "numeric",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "order_hdr",
+      "group": "sales",
+      "rows": 8000,
+      "pk": [
+        "order_no"
+      ],
+      "uk": [
+        [
+          "code"
+        ]
+      ],
+      "columns": [
+        {
+          "name": "order_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "CustCD",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "code",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "order_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "employee_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "current_state",
+          "type": "varchar",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "order_lines",
+      "group": "sales",
+      "rows": 12000,
+      "pk": [
+        "order_no",
+        "line_no"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "order_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "line_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "product_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "qty",
+          "type": "numeric",
+          "nullable": false
+        },
+        {
+          "name": "unit_price",
+          "type": "numeric",
+          "nullable": false
+        },
+        {
+          "name": "warehouse_no",
+          "type": "int",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "ord_status_hist",
+      "group": "sales",
+      "rows": 9000,
+      "pk": [
+        "status_seq"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "status_seq",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "order_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "changed_at",
+          "type": "timestamptz",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "shipment",
+      "group": "ship",
+      "rows": 6000,
+      "pk": [
+        "shipment_no"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "shipment_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "order_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "cust_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "ship_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "delivery_code",
+          "type": "varchar",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "ship_detail",
+      "group": "ship",
+      "rows": 9000,
+      "pk": [
+        "shipment_no",
+        "line_no"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "shipment_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "line_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "order_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "order_line_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "shipped_qty",
+          "type": "numeric",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "shipment_notes",
+      "group": "ship",
+      "rows": 4000,
+      "pk": [
+        "note_id"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "note_id",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "shipment_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "note_type",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "note_text",
+          "type": "varchar",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "invoice",
+      "group": "bill",
+      "rows": 5000,
+      "pk": [
+        "invoice_no"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "invoice_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "customer_id",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "invoice_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "due_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "total_amount",
+          "type": "numeric",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "varchar",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "invoice_lines",
+      "group": "bill",
+      "rows": 9000,
+      "pk": [
+        "invoice_no",
+        "line_no"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "invoice_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "line_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "shipment_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "shipment_line_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "amount",
+          "type": "numeric",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "payment",
+      "group": "bill",
+      "rows": 4000,
+      "pk": [
+        "payment_no"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "payment_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "payment_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "amount",
+          "type": "numeric",
+          "nullable": false
+        },
+        {
+          "name": "method",
+          "type": "varchar",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "payment_alloc",
+      "group": "bill",
+      "rows": 6000,
+      "pk": [
+        "allocation_id"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "allocation_id",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "payment_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "invoice_no",
+          "type": "int",
+          "nullable": true
+        },
+        {
+          "name": "counterparty_type",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "counterparty_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "amount",
+          "type": "numeric",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "credit_note",
+      "group": "bill",
+      "rows": 3000,
+      "pk": [
+        "credit_note_no"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "credit_note_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "CustCD",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "credit_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "amount",
+          "type": "numeric",
+          "nullable": false
+        },
+        {
+          "name": "reason",
+          "type": "varchar",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "purchase_order",
+      "group": "buy",
+      "rows": 5000,
+      "pk": [
+        "purchase_no"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "purchase_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "supplier_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "order_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "po_state",
+          "type": "varchar",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "po_detail",
+      "group": "buy",
+      "rows": 9000,
+      "pk": [
+        "purchase_no",
+        "line_no"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "purchase_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "line_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "product_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "qty",
+          "type": "numeric",
+          "nullable": false
+        },
+        {
+          "name": "unit_price",
+          "type": "numeric",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "receipt",
+      "group": "buy",
+      "rows": 4000,
+      "pk": [
+        "receipt_no"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "receipt_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "purchase_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "receipt_date",
+          "type": "date",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "receipt_line",
+      "group": "buy",
+      "rows": 6000,
+      "pk": [
+        "receipt_no",
+        "line_no"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "receipt_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "line_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "product_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "qty",
+          "type": "numeric",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "supplier_price",
+      "group": "buy",
+      "rows": 4000,
+      "pk": [
+        "supplier_no",
+        "product_id"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "supplier_no",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "product_id",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "price",
+          "type": "numeric",
+          "nullable": false
+        },
+        {
+          "name": "valid_from",
+          "type": "date",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "stock_balance",
+      "group": "stock",
+      "rows": 5000,
+      "pk": [
+        "warehouse_no",
+        "product_id"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "warehouse_no",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "product_id",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "qty_on_hand",
+          "type": "numeric",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "stock_txn",
+      "group": "stock",
+      "rows": 10000,
+      "pk": [
+        "movement_no"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "movement_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "warehouse_no",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "product_id",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "movement_type",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "qty",
+          "type": "numeric",
+          "nullable": false
+        },
+        {
+          "name": "movement_date",
+          "type": "date",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "lot_master",
+      "group": "stock",
+      "rows": 4000,
+      "pk": [
+        "lot_no"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "lot_no",
+          "type": "varchar",
+          "nullable": false
+        },
+        {
+          "name": "product_id",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "expiry_date",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "lot_note",
+          "type": "varchar",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "stock_adj",
+      "group": "stock",
+      "rows": 3000,
+      "pk": [
+        "adjustment_no"
+      ],
+      "uk": [],
+      "columns": [
+        {
+          "name": "adjustment_no",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "product_id",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "qty_diff",
+          "type": "numeric",
+          "nullable": false
+        },
+        {
+          "name": "reason",
+          "type": "varchar",
+          "nullable": true
+        },
+        {
+          "name": "adjustment_date",
+          "type": "date",
+          "nullable": false
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "child_table": "QuotationHeader",
+      "child_columns": [
+        "cust_no"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_id"
+      ],
+      "multiplicity": "one_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "credit_note",
+      "child_columns": [
+        "CustCD"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_code"
+      ],
+      "multiplicity": "one_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "employee",
+      "child_columns": [
+        "dept_code"
+      ],
+      "parent_table": "departments",
+      "parent_columns": [
+        "dept_code"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "employee",
+      "child_columns": [
+        "manager_no"
+      ],
+      "parent_table": "employee",
+      "parent_columns": [
+        "employee_no"
+      ],
+      "multiplicity": "one_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "invoice",
+      "child_columns": [
+        "customer_id"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_id"
+      ],
+      "multiplicity": "one_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "invoice",
+      "child_columns": [
+        "status"
+      ],
+      "parent_table": "order_status",
+      "parent_columns": [
+        "status"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "invoice_lines",
+      "child_columns": [
+        "invoice_no"
+      ],
+      "parent_table": "invoice",
+      "parent_columns": [
+        "invoice_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": true
+    },
+    {
+      "child_table": "invoice_lines",
+      "child_columns": [
+        "shipment_no",
+        "shipment_line_no"
+      ],
+      "parent_table": "ship_detail",
+      "parent_columns": [
+        "shipment_no",
+        "line_no"
+      ],
+      "multiplicity": "one_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "lot_master",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "ord_status_hist",
+      "child_columns": [
+        "order_no"
+      ],
+      "parent_table": "order_hdr",
+      "parent_columns": [
+        "order_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "ord_status_hist",
+      "child_columns": [
+        "status"
+      ],
+      "parent_table": "order_status",
+      "parent_columns": [
+        "status"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "order_hdr",
+      "child_columns": [
+        "CustCD"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_code"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "order_hdr",
+      "child_columns": [
+        "current_state"
+      ],
+      "parent_table": "order_status",
+      "parent_columns": [
+        "status"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "order_hdr",
+      "child_columns": [
+        "employee_no"
+      ],
+      "parent_table": "employee",
+      "parent_columns": [
+        "employee_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "order_lines",
+      "child_columns": [
+        "order_no"
+      ],
+      "parent_table": "order_hdr",
+      "parent_columns": [
+        "order_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "order_lines",
+      "child_columns": [
+        "product_no"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": "product_no < 900000",
+      "declared": false
+    },
+    {
+      "child_table": "order_lines",
+      "child_columns": [
+        "warehouse_no"
+      ],
+      "parent_table": "warehouse_mst",
+      "parent_columns": [
+        "warehouse_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "payment_alloc",
+      "child_columns": [
+        "counterparty_no"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": "counterparty_type = 'C'",
+      "declared": false
+    },
+    {
+      "child_table": "payment_alloc",
+      "child_columns": [
+        "counterparty_no"
+      ],
+      "parent_table": "supplier",
+      "parent_columns": [
+        "supplier_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": "counterparty_type = 'S'",
+      "declared": false
+    },
+    {
+      "child_table": "payment_alloc",
+      "child_columns": [
+        "invoice_no"
+      ],
+      "parent_table": "invoice",
+      "parent_columns": [
+        "invoice_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "payment_alloc",
+      "child_columns": [
+        "payment_no"
+      ],
+      "parent_table": "payment",
+      "parent_columns": [
+        "payment_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "po_detail",
+      "child_columns": [
+        "product_no"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "po_detail",
+      "child_columns": [
+        "purchase_no"
+      ],
+      "parent_table": "purchase_order",
+      "parent_columns": [
+        "purchase_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "purchase_order",
+      "child_columns": [
+        "po_state"
+      ],
+      "parent_table": "order_status",
+      "parent_columns": [
+        "status"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "purchase_order",
+      "child_columns": [
+        "supplier_no"
+      ],
+      "parent_table": "supplier",
+      "parent_columns": [
+        "supplier_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "quote_line",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": true
+    },
+    {
+      "child_table": "quote_line",
+      "child_columns": [
+        "quotation_no"
+      ],
+      "parent_table": "QuotationHeader",
+      "parent_columns": [
+        "quotation_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "receipt",
+      "child_columns": [
+        "purchase_no"
+      ],
+      "parent_table": "purchase_order",
+      "parent_columns": [
+        "purchase_no"
+      ],
+      "multiplicity": "one_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "receipt_line",
+      "child_columns": [
+        "product_no"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "receipt_line",
+      "child_columns": [
+        "receipt_no"
+      ],
+      "parent_table": "receipt",
+      "parent_columns": [
+        "receipt_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": true
+    },
+    {
+      "child_table": "ship_detail",
+      "child_columns": [
+        "order_no",
+        "order_line_no"
+      ],
+      "parent_table": "order_lines",
+      "parent_columns": [
+        "order_no",
+        "line_no"
+      ],
+      "multiplicity": "one_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "ship_detail",
+      "child_columns": [
+        "shipment_no"
+      ],
+      "parent_table": "shipment",
+      "parent_columns": [
+        "shipment_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "shipment",
+      "child_columns": [
+        "cust_no"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "shipment",
+      "child_columns": [
+        "delivery_code"
+      ],
+      "parent_table": "delivery_route",
+      "parent_columns": [
+        "route_code"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "shipment",
+      "child_columns": [
+        "order_no"
+      ],
+      "parent_table": "order_hdr",
+      "parent_columns": [
+        "order_no"
+      ],
+      "multiplicity": "one_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "shipment_notes",
+      "child_columns": [
+        "shipment_no"
+      ],
+      "parent_table": "shipment",
+      "parent_columns": [
+        "shipment_no"
+      ],
+      "multiplicity": "one_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "stock_adj",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "one_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "stock_balance",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "stock_balance",
+      "child_columns": [
+        "warehouse_no"
+      ],
+      "parent_table": "warehouse_mst",
+      "parent_columns": [
+        "warehouse_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "stock_txn",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "stock_txn",
+      "child_columns": [
+        "warehouse_no"
+      ],
+      "parent_table": "warehouse_mst",
+      "parent_columns": [
+        "warehouse_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "supplier_price",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    },
+    {
+      "child_table": "supplier_price",
+      "child_columns": [
+        "supplier_no"
+      ],
+      "parent_table": "supplier",
+      "parent_columns": [
+        "supplier_no"
+      ],
+      "multiplicity": "many_to_one",
+      "condition": null,
+      "declared": false
+    }
+  ],
+  "lanes": [
+    ["departments", "employee", "customers", "customer_master", "credit_note", "inv_seq"],
+    ["QuotationHeader", "quote_line", "order_hdr", "order_lines", "ord_status_hist", "shipment", "ship_detail", "shipment_notes"],
+    ["order_status", "invoice", "invoice_lines", "payment", "payment_alloc", "PRODUCTS", "warehouse_mst", "delivery_route"],
+    ["supplier", "supplier_price", "purchase_order", "po_detail", "receipt", "receipt_line", "stock_balance", "stock_txn", "stock_adj", "lot_master"]
+  ],
+  "groups": [
+    {
+      "id": "master",
+      "label": "マスタ",
+      "color": "#1e3a8a"
+    },
+    {
+      "id": "sales",
+      "label": "受注",
+      "color": "#0f766e"
+    },
+    {
+      "id": "ship",
+      "label": "出荷",
+      "color": "#0369a1"
+    },
+    {
+      "id": "bill",
+      "label": "請求",
+      "color": "#6d28d9"
+    },
+    {
+      "id": "buy",
+      "label": "購買",
+      "color": "#b45309"
+    },
+    {
+      "id": "stock",
+      "label": "在庫",
+      "color": "#047857"
+    },
+    {
+      "id": "alone",
+      "label": "未接続",
+      "color": "#64748b"
+    }
+  ]
+}</script>
+<script>
+const model = JSON.parse(document.getElementById("model").textContent);
+const tableBy = Object.fromEntries(model.tables.map((t) => [t.name, t]));
+const groupBy = Object.fromEntries(model.groups.map((g) => [g.id, g]));
+const fkChild = new Map();
+const condCols = new Map();
+for (const rel of model.relations) {
+  if (!fkChild.has(rel.child_table)) fkChild.set(rel.child_table, new Set());
+  for (const col of rel.child_columns) fkChild.get(rel.child_table).add(col);
+  if (!rel.condition) continue;
+  const names = rel.condition.replace(/'[^']*'/g, " ").match(/[A-Za-z_][A-Za-z0-9_]*/g) || [];
+  if (!condCols.has(rel.child_table)) condCols.set(rel.child_table, new Set());
+  for (const name of names) condCols.get(rel.child_table).add(name);
+}
+
+const CARD_W = 232;
+const COL_GAP = 40;
+const ROW_GAP = 14;
+const pos = {};
+const expanded = new Set();
+let expandAll = false;
+let selection = null;
+let hoverIndex = null;
+const view = { x: 40, y: 40, k: 1 };
+let pan = null;
+
+const viewport = document.getElementById("viewport");
+const world = document.getElementById("world");
+const svg = document.getElementById("edges");
+const listEl = document.getElementById("list");
+const detailEl = document.getElementById("detail");
+const qEl = document.getElementById("q");
+let groupFilter = null;
+
+function esc(value) {
+  return String(value).replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[ch]);
+}
+
+function isShown(table, col) {
+  if (expandAll || expanded.has(table.name)) return true;
+  if (table.pk.includes(col.name)) return true;
+  if (table.uk.some((uk) => uk.includes(col.name))) return true;
+  if (fkChild.get(table.name)?.has(col.name)) return true;
+  if (condCols.get(table.name)?.has(col.name)) return true;
+  return false;
+}
+
+function shownColumns(table) {
+  return table.columns.filter((col) => isShown(table, col));
+}
+
+function hiddenCount(table) {
+  return table.columns.length - table.columns.filter((col) => {
+    if (table.pk.includes(col.name)) return true;
+    if (table.uk.some((uk) => uk.includes(col.name))) return true;
+    if (fkChild.get(table.name)?.has(col.name)) return true;
+    if (condCols.get(table.name)?.has(col.name)) return true;
+    return false;
+  }).length;
+}
+
+function cardHeight(table) {
+  const extra = hiddenCount(table) > 0 ? 22 : 6;
+  return 30 + shownColumns(table).length * 18 + extra;
+}
+
+function degree(name) {
+  return model.relations.filter((rel) => rel.child_table === name || rel.parent_table === name).length;
+}
+
+function layout() {
+  let x = 72;
+  for (const lane of model.lanes) {
+    let y = 28;
+    for (const name of lane) {
+      const h = cardHeight(tableBy[name]);
+      pos[name] = { x, y, w: CARD_W, h };
+      y += h + ROW_GAP;
+    }
+    x += CARD_W + COL_GAP;
+  }
+  sizeWorld();
+}
+
+function sizeWorld() {
+  let maxX = 600;
+  let maxY = 400;
+  for (const name of Object.keys(pos)) {
+    maxX = Math.max(maxX, pos[name].x + pos[name].w + 100);
+    maxY = Math.max(maxY, pos[name].y + pos[name].h + 80);
+  }
+  world.style.width = maxX + "px";
+  world.style.height = maxY + "px";
+  svg.setAttribute("width", maxX);
+  svg.setAttribute("height", maxY);
+}
+
+function marksFor(table, col) {
+  const bits = [];
+  if (table.pk.includes(col.name)) bits.push("PK");
+  if (table.uk.some((uk) => uk.length === 1 && uk[0] === col.name)) bits.push("UK");
+  if (fkChild.get(table.name)?.has(col.name)) bits.push("FK");
+  return bits;
+}
+
+function renderTables() {
+  const host = document.getElementById("tables");
+  host.innerHTML = "";
+  for (const table of model.tables) {
+    const group = groupBy[table.group];
+    const card = document.createElement("article");
+    card.className = "card";
+    card.dataset.name = table.name;
+    card.style.width = CARD_W + "px";
+    card.style.left = pos[table.name].x + "px";
+    card.style.top = pos[table.name].y + "px";
+    const open = expandAll || expanded.has(table.name);
+    const hidden = hiddenCount(table);
+    const alone = degree(table.name) === 0 ? '<span class="alone-tag">関係なし</span>' : "";
+    const cols = shownColumns(table).map((col) => {
+      const marks = marksFor(table, col);
+      const cls = ["col"];
+      if (marks.includes("PK")) cls.push("pk");
+      else if (marks.includes("UK")) cls.push("uk");
+      else if (marks.includes("FK")) cls.push("fk");
+      return '<div class="' + cls.join(" ") + '" data-col="' + esc(col.name) + '">' +
+        '<span class="marks">' + esc(marks.join(" ")) + '</span>' +
+        '<span class="name">' + esc(col.name) + '</span>' +
+        '<span class="type">' + esc(col.type + (col.nullable ? "?" : "")) + '</span></div>';
+    }).join("");
+    const more = hidden
+      ? '<button type="button" class="more" data-expand="' + esc(table.name) + '">' +
+        (open ? "キー列だけ表示" : ("属性列 " + hidden + " 件を表示")) + "</button>"
+      : "";
+    card.innerHTML =
+      '<header style="background:' + group.color + '"><strong>' + esc(table.name) + '</strong>' + alone +
+      '<span class="rows">' + table.rows.toLocaleString("ja-JP") + "行</span></header>" +
+      cols + more;
+    card.querySelector("header").addEventListener("pointerdown", (event) => startDrag(event, table.name, card));
+    const moreBtn = card.querySelector(".more");
+    if (moreBtn) {
+      moreBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (expanded.has(table.name)) expanded.delete(table.name);
+        else expanded.add(table.name);
+        expandAll = false;
+        document.getElementById("keys").textContent = "属性列も表示";
+        layout();
+        renderTables();
+        paint();
+      });
+    }
+    card.addEventListener("click", (event) => {
+      if (suppressClick) {
+        suppressClick = false;
+        return;
+      }
+      if (event.target.closest("button")) return;
+      selectTable(table.name);
+    });
+    host.appendChild(card);
+  }
+}
+
+let suppressClick = false;
+
+function startDrag(event, name, card) {
+  if (event.button !== 0) return;
+  event.stopPropagation();
+  const origin = { x: event.clientX, y: event.clientY, ox: pos[name].x, oy: pos[name].y };
+  let moved = false;
+  function move(ev) {
+    const dx = (ev.clientX - origin.x) / view.k;
+    const dy = (ev.clientY - origin.y) / view.k;
+    if (Math.hypot(ev.clientX - origin.x, ev.clientY - origin.y) > 4) moved = true;
+    pos[name].x = origin.ox + dx;
+    pos[name].y = origin.oy + dy;
+    card.style.left = pos[name].x + "px";
+    card.style.top = pos[name].y + "px";
+    sizeWorld();
+    renderEdges();
+  }
+  function up() {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+    if (moved) suppressClick = true;
+  }
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
+}
+
+function involved(name) {
+  if (!selection) return false;
+  if (selection.type === "table") {
+    if (name === selection.name) return true;
+    return model.relations.some((rel) =>
+      (rel.child_table === selection.name && rel.parent_table === name) ||
+      (rel.parent_table === selection.name && rel.child_table === name) ||
+      (rel.child_table === selection.name && rel.parent_table === selection.name && name === selection.name)
+    );
+  }
+  return name === selection.rel.child_table || name === selection.rel.parent_table;
+}
+
+function relActive(index) {
+  const rel = model.relations[index];
+  if (!selection) return false;
+  if (selection.type === "rel") return selection.index === index;
+  if (selection.type === "table") return rel.child_table === selection.name || rel.parent_table === selection.name;
+  return false;
+}
+
+function isDimName(name) {
+  const query = qEl.value.trim().toLowerCase();
+  if (selection) return !involved(name);
+  let dim = false;
+  if (query) {
+    const inSearch = tableMatches(name, query) || model.relations.some((rel) => relMatches(rel, query) && (rel.child_table === name || rel.parent_table === name));
+    if (!inSearch) dim = true;
+  }
+  if (groupFilter && tableBy[name].group !== groupFilter) dim = true;
+  return dim;
+}
+
+function edgeEmphasis(index) {
+  if (hoverIndex === index) return "hot";
+  if (selection) return relActive(index) ? "hot" : "dim";
+  const rel = model.relations[index];
+  if (qEl.value.trim() || groupFilter) {
+    const childDim = isDimName(rel.child_table);
+    const parentDim = isDimName(rel.parent_table);
+    if (!childDim && !parentDim) return "hot";
+    if (childDim && parentDim) return "dim";
+  }
+  return "idle";
+}
+
+function renderEdges() {
+  const items = model.relations.map((rel, index) => ({ rel, index, a: null, b: null }));
+  for (const item of items) {
+    item.childSide = sideOf(pos[item.rel.child_table], pos[item.rel.parent_table], item.rel.child_table === item.rel.parent_table);
+    item.parentSide = item.rel.child_table === item.rel.parent_table
+      ? "top"
+      : sideOf(pos[item.rel.parent_table], pos[item.rel.child_table], false);
+  }
+  const buckets = new Map();
+  for (const item of items) {
+    if (item.rel.child_table === item.rel.parent_table) continue;
+    pushBucket(buckets, item.rel.child_table, item.childSide, item, "child");
+    pushBucket(buckets, item.rel.parent_table, item.parentSide, item, "parent");
+  }
+  for (const bucket of buckets.values()) {
+    bucket.forEach((entry, slot) => {
+      const point = pointOn(entry.table, entry.side, slot, bucket.length);
+      if (entry.role === "child") entry.item.a = point;
+      else entry.item.b = point;
+    });
+  }
+  const parts = [];
+  for (const item of items) {
+    const emphasis = edgeEmphasis(item.index);
+    const rel = item.rel;
+    const color = rel.condition ? "#c2410c" : (rel.declared ? "#1f2937" : "#7c8da6");
+    const width = emphasis === "hot" ? 2.6 : (rel.declared ? 1.8 : 1.35);
+    const opacity = emphasis === "dim" ? 0.07 : (emphasis === "hot" ? 1 : 0.48);
+    const dash = rel.condition ? ' stroke-dasharray="6 4"' : "";
+    let d;
+    let childPoint;
+    let parentPoint;
+    if (rel.child_table === rel.parent_table) {
+      const rect = pos[rel.child_table];
+      const x = rect.x;
+      const y1 = rect.y + 16;
+      const y2 = rect.y + 42;
+      d = "M " + x + " " + y1 + " C " + (x - 46) + " " + y1 + ", " + (x - 46) + " " + y2 + ", " + x + " " + y2;
+      childPoint = { x: x, y: y1, side: "left" };
+      parentPoint = { x: x, y: y2, side: "left" };
+    } else {
+      childPoint = item.a;
+      parentPoint = item.b;
+      d = curve(childPoint, parentPoint);
+    }
+    parts.push('<path class="hit" data-i="' + item.index + '" d="' + d + '" fill="none" stroke="transparent" stroke-width="14"></path>');
+    parts.push('<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + width + '" opacity="' + opacity + '"' + dash + '></path>');
+    const childKind = rel.multiplicity === "one_to_one" ? "one" : "many";
+    parts.push(marker(childPoint, childKind, color, opacity));
+    parts.push(marker(parentPoint, "one", color, opacity));
+    if (emphasis === "hot") {
+      const mid = midpoint(childPoint, parentPoint, rel.child_table === rel.parent_table);
+      const label = (rel.multiplicity === "one_to_one" ? "1—1" : "N—1") + (rel.condition ? " 条件" : "");
+      parts.push('<g opacity="' + opacity + '"><rect x="' + (mid.x - 28) + '" y="' + (mid.y - 10) + '" width="56" height="18" rx="9" fill="#fff" stroke="' + color + '"></rect><text x="' + mid.x + '" y="' + (mid.y + 3) + '" text-anchor="middle" font-size="10" font-family="ui-sans-serif, sans-serif" fill="' + color + '">' + esc(label) + "</text></g>");
+    }
+  }
+  svg.innerHTML = parts.join("");
+}
+
+function pushBucket(buckets, table, side, item, role) {
+  const key = table + "|" + side;
+  if (!buckets.has(key)) buckets.set(key, []);
+  buckets.get(key).push({ table, side, item, role });
+}
+
+function sideOf(rect, other, self) {
+  if (self) return "top";
+  const dx = (other.x + other.w / 2) - (rect.x + rect.w / 2);
+  const dy = (other.y + other.h / 2) - (rect.y + rect.h / 2);
+  if (Math.abs(dx) / rect.w > Math.abs(dy) / rect.h) return dx >= 0 ? "right" : "left";
+  return dy >= 0 ? "bottom" : "top";
+}
+
+function pointOn(name, side, slot, count) {
+  const rect = pos[name];
+  const t = (slot + 1) / (count + 1);
+  if (side === "left" || side === "right") {
+    return { x: side === "left" ? rect.x : rect.x + rect.w, y: rect.y + 30 + (rect.h - 40) * t, side };
+  }
+  return { x: rect.x + rect.w * t, y: side === "top" ? rect.y : rect.y + rect.h, side };
+}
+
+function nudge(point, distance) {
+  if (point.side === "left") return { x: point.x - distance, y: point.y };
+  if (point.side === "right") return { x: point.x + distance, y: point.y };
+  if (point.side === "top") return { x: point.x, y: point.y - distance };
+  return { x: point.x, y: point.y + distance };
+}
+
+function curve(a, b) {
+  const c1 = nudge(a, 42);
+  const c2 = nudge(b, 42);
+  return "M " + a.x + " " + a.y + " C " + c1.x + " " + c1.y + ", " + c2.x + " " + c2.y + ", " + b.x + " " + b.y;
+}
+
+function marker(point, kind, color, opacity) {
+  const normal = point.side === "left" ? [-1, 0] : point.side === "right" ? [1, 0] : point.side === "top" ? [0, -1] : [0, 1];
+  const perp = [-normal[1], normal[0]];
+  if (kind === "one") {
+    const o = 4;
+    const x1 = point.x + normal[0] * o + perp[0] * 6;
+    const y1 = point.y + normal[1] * o + perp[1] * 6;
+    const x2 = point.x + normal[0] * o - perp[0] * 6;
+    const y2 = point.y + normal[1] * o - perp[1] * 6;
+    return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + color + '" stroke-width="1.6" opacity="' + opacity + '"></line>';
+  }
+  const o = 12;
+  const tipX = point.x + normal[0] * o;
+  const tipY = point.y + normal[1] * o;
+  const lines = [-6, 0, 6].map((spread) => {
+    const x2 = tipX + perp[0] * spread;
+    const y2 = tipY + perp[1] * spread;
+    return '<line x1="' + point.x + '" y1="' + point.y + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + color + '" stroke-width="1.4" opacity="' + opacity + '"></line>';
+  });
+  return lines.join("");
+}
+
+function midpoint(a, b, self) {
+  if (self) return { x: (a.x + b.x) / 2, y: a.y - 36 };
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+}
+
+function colList(cols) {
+  return cols.length === 1 ? cols[0] : "(" + cols.join(", ") + ")";
+}
+
+function multLabel(value) {
+  return value === "one_to_one" ? "1対1" : value === "many_to_one" ? "多対1" : value === "one_to_many" ? "1対多" : "多対多";
+}
+
+function tableMatches(name, query) {
+  if (!query) return true;
+  const table = tableBy[name];
+  if (name.toLowerCase().includes(query)) return true;
+  return table.columns.some((col) => col.name.toLowerCase().includes(query));
+}
+
+function relMatches(rel, query) {
+  if (!query) return true;
+  const blob = [rel.child_table, rel.parent_table, rel.condition || "", ...rel.child_columns, ...rel.parent_columns].join(" ").toLowerCase();
+  return blob.includes(query);
+}
+
+function renderList() {
+  const query = qEl.value.trim().toLowerCase();
+  const groups = [];
+  for (const group of model.groups) {
+    const rows = [];
+    model.relations.forEach((rel, index) => {
+      if (tableBy[rel.child_table].group !== group.id) return;
+      if (!relMatches(rel, query)) return;
+      rows.push({ rel, index });
+    });
+    if (rows.length) groups.push({ group, rows });
+  }
+  if (!groups.length) {
+    listEl.innerHTML = '<p class="group-label">該当する関係はありません</p>';
+    return;
+  }
+  listEl.innerHTML = groups.map(({ group, rows }) => {
+    const body = rows.map(({ rel, index }) => {
+      const tags = [
+        '<span class="tag ' + (rel.multiplicity === "one_to_one" ? "one" : "many") + '">' + multLabel(rel.multiplicity) + "</span>",
+        rel.declared ? '<span class="tag decl">FK制約</span>' : "",
+        rel.condition ? '<span class="tag cond">条件付き</span>' : ""
+      ].join("");
+      return '<button type="button" class="rel" data-i="' + index + '"><div class="pair">' +
+        esc(rel.child_table + "." + colList(rel.child_columns)) + " → " +
+        esc(rel.parent_table + "." + colList(rel.parent_columns)) +
+        '</div><div class="meta">' + tags + (rel.condition ? " " + esc(rel.condition) : "") + "</div></button>";
+    }).join("");
+    return '<div class="group-label" style="color:' + group.color + '">' + esc(group.label) + "</div>" + body;
+  }).join("");
+  listEl.querySelectorAll(".rel").forEach((button) => {
+    button.addEventListener("click", () => selectRel(Number(button.dataset.i)));
+  });
+}
+
+function typeName(table, col) {
+  return tableBy[table].columns.find((item) => item.name === col).type;
+}
+
+function renderDetail() {
+  const declared = model.relations.filter((rel) => rel.declared).length;
+  if (!selection) {
+    detailEl.innerHTML = "<h2>関係の見方</h2><p class=\"muted\">テーブルをクリックすると、そのテーブルの関係だけを強調します。線は子から親です。多重度は子の行と親の行の対応です。外部キー制約は " + declared + " 件で、残りは値の包含から推定しています。customer_master と inv_seq には他テーブルへの参照がありません。</p>";
+    return;
+  }
+  if (selection.type === "table") {
+    const table = tableBy[selection.name];
+    const rels = model.relations.filter((rel) => rel.child_table === table.name || rel.parent_table === table.name);
+    detailEl.innerHTML = "<h2>" + esc(table.name) + "</h2><p class=\"muted\">" + esc(groupBy[table.group].label) + " · " + table.rows.toLocaleString("ja-JP") + "行 · 関係 " + rels.length + " 件</p>";
+    return;
+  }
+  const rel = selection.rel;
+  const mismatched = rel.child_columns.some((col, i) => typeName(rel.child_table, col) !== typeName(rel.parent_table, rel.parent_columns[i]));
+  detailEl.innerHTML =
+    "<h2>" + esc(multLabel(rel.multiplicity)) + "</h2>" +
+    "<p class=\"mono\">" + esc(rel.child_table + "." + colList(rel.child_columns)) + "<br>→ " + esc(rel.parent_table + "." + colList(rel.parent_columns)) + "</p>" +
+    "<p>" + (rel.declared ? "データベースに外部キー制約があります。" : "外部キー制約はなく、子の値は親のキーにすべて含まれます。") + "</p>" +
+    (rel.condition ? "<p>条件: <code>" + esc(rel.condition) + "</code></p><p class=\"muted\">この条件を満たす行だけが、この親を参照します。</p>" : "") +
+    (mismatched ? "<p class=\"muted\">子と親で列の型が違います。値そのものは一致しています。</p>" : "") +
+    (rel.child_columns.includes("invoice_no") && rel.child_table === "payment_alloc" ? "<p class=\"muted\">invoice_no は NULL の行があります。NULL は未割当で、条件付きの別関係ではありません。</p>" : "");
+}
+
+function paint() {
+  for (const card of document.querySelectorAll(".card")) {
+    const name = card.dataset.name;
+    const selected = (selection?.type === "table" && selection.name === name) ||
+      (selection?.type === "rel" && selection.rel.child_table === name);
+    const neighbor = selection?.type === "table"
+      ? involved(name) && name !== selection.name
+      : !!(selection?.type === "rel" && selection.rel.parent_table === name && name !== selection.rel.child_table);
+    const dim = isDimName(name);
+    card.classList.toggle("selected", selected);
+    card.classList.toggle("neighbor", neighbor);
+    card.classList.toggle("dim", dim);
+    const hotChild = new Set();
+    const hotParent = new Set();
+    model.relations.forEach((rel, index) => {
+      if (!relActive(index) && hoverIndex !== index) return;
+      if (rel.child_table === name) rel.child_columns.forEach((col) => hotChild.add(col));
+      if (rel.parent_table === name) rel.parent_columns.forEach((col) => hotParent.add(col));
+    });
+    card.querySelectorAll(".col").forEach((col) => {
+      col.classList.toggle("hot", hotChild.has(col.dataset.col));
+      col.classList.toggle("hot-parent", hotParent.has(col.dataset.col));
+    });
+  }
+  listEl.querySelectorAll(".rel").forEach((button) => {
+    const index = Number(button.dataset.i);
+    button.classList.toggle("active", selection?.type === "rel" && selection.index === index);
+    button.classList.toggle("related", selection?.type === "table" && relActive(index));
+  });
+  renderEdges();
+  renderDetail();
+}
+
+function applyView() {
+  world.style.transform = "translate(" + view.x + "px, " + view.y + "px) scale(" + view.k + ")";
+  viewport.style.backgroundPosition = view.x + "px " + view.y + "px";
+  document.getElementById("zoom-label").textContent = Math.round(view.k * 100) + "%";
+}
+
+function fit(names) {
+  const list = names && names.length ? names : model.tables.map((table) => table.name);
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const name of list) {
+    const rect = pos[name];
+    minX = Math.min(minX, rect.x - (name === "employee" ? 72 : 24));
+    minY = Math.min(minY, rect.y - 20);
+    maxX = Math.max(maxX, rect.x + rect.w + 28);
+    maxY = Math.max(maxY, rect.y + rect.h + 24);
+  }
+  const pad = 28;
+  const vw = viewport.clientWidth || 800;
+  const vh = viewport.clientHeight || 600;
+  const k = Math.min(1.2, (vw - pad * 2) / (maxX - minX), (vh - pad * 2) / (maxY - minY));
+  view.k = Math.max(0.22, k);
+  view.x = vw / 2 - ((minX + maxX) / 2) * view.k;
+  view.y = vh / 2 - ((minY + maxY) / 2) * view.k;
+  applyView();
+}
+
+function focusNames(names) {
+  fit(names);
+}
+
+function selectTable(name) {
+  if (selection?.type === "table" && selection.name === name) {
+    selection = null;
+    paint();
+    return;
+  }
+  selection = { type: "table", name };
+  const names = new Set([name]);
+  for (const rel of model.relations) {
+    if (rel.child_table === name || rel.parent_table === name) {
+      names.add(rel.child_table);
+      names.add(rel.parent_table);
+    }
+  }
+  paint();
+  focusNames([...names]);
+}
+
+function selectRel(index) {
+  const rel = model.relations[index];
+  selection = { type: "rel", index, rel };
+  paint();
+  focusNames([rel.child_table, rel.parent_table]);
+  const button = listEl.querySelector('.rel[data-i="' + index + '"]');
+  if (button) button.scrollIntoView({ block: "nearest" });
+}
+
+function zoomAt(factor) {
+  const rect = viewport.getBoundingClientRect();
+  const mx = rect.width / 2;
+  const my = rect.height / 2;
+  const nk = Math.min(1.8, Math.max(0.22, view.k * factor));
+  const wx = (mx - view.x) / view.k;
+  const wy = (my - view.y) / view.k;
+  view.k = nk;
+  view.x = mx - wx * nk;
+  view.y = my - wy * nk;
+  applyView();
+}
+
+function boot() {
+  const declared = model.relations.filter((rel) => rel.declared).length;
+  document.getElementById("subtitle").textContent =
+    "public スキーマ · テーブル " + model.tables.length + " · 関係 " + model.relations.length +
+    "（外部キー制約 " + declared + "、推定 " + (model.relations.length - declared) + "）";
+  const chips = document.getElementById("chips");
+  const all = document.createElement("button");
+  all.type = "button";
+  all.className = "chip on";
+  all.textContent = "すべて";
+  all.addEventListener("click", () => {
+    groupFilter = null;
+    selection = null;
+    qEl.value = "";
+    chips.querySelectorAll(".chip").forEach((chip) => chip.classList.toggle("on", chip === all));
+    renderList();
+    paint();
+    fit();
+  });
+  chips.appendChild(all);
+  for (const group of model.groups) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip";
+    chip.textContent = group.label;
+    chip.addEventListener("click", () => {
+      groupFilter = group.id;
+      selection = null;
+      qEl.value = "";
+      chips.querySelectorAll(".chip").forEach((item) => item.classList.toggle("on", item === chip));
+      renderList();
+      paint();
+      fit(model.tables.filter((table) => table.group === group.id).map((table) => table.name));
+    });
+    chips.appendChild(chip);
+  }
+  layout();
+  renderTables();
+  renderList();
+  paint();
+  fit();
+
+  document.getElementById("fit").addEventListener("click", () => fit());
+  document.getElementById("reset").addEventListener("click", () => {
+    expanded.clear();
+    expandAll = false;
+    document.getElementById("keys").textContent = "属性列も表示";
+    layout();
+    renderTables();
+    paint();
+    fit();
+  });
+  document.getElementById("keys").addEventListener("click", () => {
+    expandAll = !expandAll;
+    expanded.clear();
+    document.getElementById("keys").textContent = expandAll ? "キー列だけ表示" : "属性列も表示";
+    layout();
+    renderTables();
+    paint();
+  });
+  document.getElementById("zin").addEventListener("click", () => zoomAt(1.12));
+  document.getElementById("zout").addEventListener("click", () => zoomAt(1 / 1.12));
+  qEl.addEventListener("input", () => {
+    selection = null;
+    if (qEl.value.trim()) {
+      groupFilter = null;
+      document.querySelectorAll("#chips .chip").forEach((chip, index) => chip.classList.toggle("on", index === 0));
+    }
+    renderList();
+    paint();
+  });
+  viewport.addEventListener("wheel", (event) => {
+    event.preventDefault();
+    const rect = viewport.getBoundingClientRect();
+    const mx = event.clientX - rect.left;
+    const my = event.clientY - rect.top;
+    const nk = Math.min(1.8, Math.max(0.22, view.k * (event.deltaY < 0 ? 1.08 : 1 / 1.08)));
+    const wx = (mx - view.x) / view.k;
+    const wy = (my - view.y) / view.k;
+    view.k = nk;
+    view.x = mx - wx * nk;
+    view.y = my - wy * nk;
+    applyView();
+  }, { passive: false });
+  viewport.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    if (event.target.closest(".card") || event.target.closest("[data-i]")) return;
+    pan = { x: event.clientX, y: event.clientY, ox: view.x, oy: view.y };
+    viewport.classList.add("panning");
+  });
+  window.addEventListener("pointermove", (event) => {
+    if (!pan) return;
+    view.x = pan.ox + (event.clientX - pan.x);
+    view.y = pan.oy + (event.clientY - pan.y);
+    applyView();
+  });
+  window.addEventListener("pointerup", () => {
+    pan = null;
+    viewport.classList.remove("panning");
+  });
+  svg.addEventListener("click", (event) => {
+    const hit = event.target.closest("[data-i]");
+    if (!hit) return;
+    event.stopPropagation();
+    selectRel(Number(hit.dataset.i));
+  });
+  svg.addEventListener("pointermove", (event) => {
+    const hit = event.target.closest("[data-i]");
+    const next = hit ? Number(hit.dataset.i) : null;
+    if (next === hoverIndex) return;
+    hoverIndex = next;
+    renderEdges();
+  });
+  svg.addEventListener("pointerleave", () => {
+    hoverIndex = null;
+    renderEdges();
+  });
+  viewport.addEventListener("click", (event) => {
+    if (event.target.closest(".card") || event.target.closest("[data-i]")) return;
+    if (selection) {
+      selection = null;
+      paint();
+    }
+  });
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      selection = null;
+      paint();
+    } else if (event.key === "0") {
+      fit();
+    } else if (event.key === "+" || event.key === "=") {
+      zoomAt(1.12);
+    } else if (event.key === "-" || event.key === "_") {
+      zoomAt(1 / 1.12);
+    }
+  });
+}
+
+boot();
+</script>
+</body>
+</html>
