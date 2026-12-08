@@ -1,0 +1,132 @@
+{
+  "L1": {
+    "customer_keyword": "no_hole",
+    "customer_address": "no_hole",
+    "product_keyword": "no_hole",
+    "product_categories": "no_hole",
+    "order_status": "no_hole",
+    "order_sort": "no_hole",
+    "invoice_keyword": "hole",
+    "inventory_keyword": "hole"
+  },
+  "S1": {
+    "customer_keyword": "no_hole",
+    "customer_address": "no_hole",
+    "product_keyword": "no_hole",
+    "product_categories": "no_hole",
+    "order_status": "no_hole",
+    "order_sort": "no_hole",
+    "invoice_keyword": "no_hole",
+    "inventory_keyword": "no_hole"
+  },
+  "V1": {
+    "customer_keyword": "no_hole",
+    "customer_address": "no_hole",
+    "product_keyword": "no_hole",
+    "product_categories": "no_hole",
+    "order_status": "no_hole",
+    "order_sort": "no_hole",
+    "invoice_keyword": "hole",
+    "inventory_keyword": "hole"
+  },
+  "K1": {
+    "customer_keyword": "no_hole",
+    "customer_address": "no_hole",
+    "product_keyword": "no_hole",
+    "product_categories": "no_hole",
+    "order_status": "no_hole",
+    "order_sort": "no_hole",
+    "invoice_keyword": "no_hole",
+    "inventory_keyword": "no_hole"
+  },
+  "R1": {
+    "customer_keyword": "no_hole",
+    "customer_address": "no_hole",
+    "product_keyword": "no_hole",
+    "product_categories": "no_hole",
+    "order_status": "no_hole",
+    "order_sort": "no_hole",
+    "invoice_keyword": "hole",
+    "inventory_keyword": "hole"
+  },
+  "VI1": {
+    "customer_keyword": "no_hole",
+    "customer_address": "no_hole",
+    "product_keyword": "no_hole",
+    "product_categories": "no_hole",
+    "order_status": "no_hole",
+    "order_sort": "no_hole",
+    "invoice_keyword": "hole",
+    "inventory_keyword": "hole"
+  },
+  "L2": {
+    "customer_keyword": "no_hole",
+    "customer_address": "no_hole",
+    "product_keyword": "no_hole",
+    "product_categories": "no_hole",
+    "order_status": "no_hole",
+    "order_sort": "no_hole",
+    "invoice_keyword": "hole",
+    "inventory_keyword": "hole"
+  },
+  "S2": {
+    "customer_keyword": "no_hole",
+    "customer_address": "no_hole",
+    "product_keyword": "no_hole",
+    "product_categories": "no_hole",
+    "order_status": "no_hole",
+    "order_sort": "no_hole",
+    "invoice_keyword": "no_hole",
+    "inventory_keyword": "no_hole"
+  },
+  "V2": {
+    "customer_keyword": "no_hole",
+    "customer_address": "no_hole",
+    "product_keyword": "no_hole",
+    "product_categories": "no_hole",
+    "order_status": "no_hole",
+    "order_sort": "no_hole",
+    "invoice_keyword": "hole",
+    "inventory_keyword": "hole"
+  },
+  "K2": {
+    "customer_keyword": "no_hole",
+    "customer_address": "no_hole",
+    "product_keyword": "no_hole",
+    "product_categories": "no_hole",
+    "order_status": "no_hole",
+    "order_sort": "no_hole",
+    "invoice_keyword": "no_hole",
+    "inventory_keyword": "no_hole"
+  },
+  "R2": {
+    "customer_keyword": "no_hole",
+    "customer_address": "no_hole",
+    "product_keyword": "no_hole",
+    "product_categories": "no_hole",
+    "order_status": "no_hole",
+    "order_sort": "no_hole",
+    "invoice_keyword": "hole",
+    "inventory_keyword": "hole"
+  },
+  "VI2": {
+    "customer_keyword": "no_hole",
+    "customer_address": "no_hole",
+    "product_keyword": "no_hole",
+    "product_categories": "no_hole",
+    "order_status": "no_hole",
+    "order_sort": "no_hole",
+    "invoice_keyword": "hole",
+    "inventory_keyword": "hole"
+  },
+  "L3": {
+    "customer_keyword": "no_hole",
+    "customer_address": "no_hole",
+    "product_keyword": "no_hole",
+    "product_categories": "no_hole",
+    "order_status": "no_hole",
+    "order_sort": "no_hole",
+    "invoice_keyword": "hole",
+    "inventory_keyword": "hole"
+  }
+}

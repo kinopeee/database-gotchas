@@ -10,6 +10,7 @@
 - #4: [N+1](https://kinopeee.github.io/database-gotchas/ja/lesson4/) — 1本1本は速いのに、ページは遅い
 - #5: [つながりが書かれていない古い DB](https://kinopeee.github.io/database-gotchas/ja/lesson5/) — AI の推測による誤った関係と見落としを測る回
 - #6: [乱れた CSV しかもらえない。AI は ER 図を描けるか](https://kinopeee.github.io/database-gotchas/ja/lesson6/) — 乱れた CSV だけで AI が何を直し、何を知らせ、何にだまされたかを測る回
+- #7: [危ない古いコードに機能を足すとき](https://kinopeee.github.io/database-gotchas/ja/lesson7/) — AI が SQL インジェクションの穴をまね、直し、知らせ、検証するかを測る回
 
 ## #1 の公開ページで見られること
 
