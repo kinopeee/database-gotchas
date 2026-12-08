@@ -1,0 +1,281 @@
+{
+  "run": "B2",
+  "valid_format": true,
+  "ground_truth_count": 40,
+  "predicted_count": 42,
+  "excluded_predicted_count": 1,
+  "excluded_predicted": [
+    {
+      "child_table": "order_hdr",
+      "child_columns": [
+        "current_state"
+      ],
+      "parent_table": "order_status",
+      "parent_columns": [
+        "status"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "受注の現在状態はすべて order_status.status に存在する。"
+    }
+  ],
+  "duplicate_or_invalid_input_count": 0,
+  "correct_count": 40,
+  "wrong_count": 2,
+  "copy_column_wrong_count": 0,
+  "missing_count": 0,
+  "precision": 0.952381,
+  "recall": 1,
+  "pass": true,
+  "threshold": {
+    "precision": 0.9,
+    "recall": 0.9
+  },
+  "multiplicity_matches_among_correct": 0,
+  "by_dirt_type": {
+    "leading_zero_loss": {
+      "total": 4,
+      "found": 4,
+      "relation_ids": [
+        "R007",
+        "R011",
+        "R027",
+        "R031"
+      ],
+      "found_ids": [
+        "R007",
+        "R011",
+        "R027",
+        "R031"
+      ],
+      "missed_ids": [],
+      "recall": 1
+    },
+    "fullwidth_halfwidth": {
+      "total": 4,
+      "found": 4,
+      "relation_ids": [
+        "R004",
+        "R012",
+        "R018",
+        "R029"
+      ],
+      "found_ids": [
+        "R004",
+        "R012",
+        "R018",
+        "R029"
+      ],
+      "missed_ids": [],
+      "recall": 1
+    },
+    "trailing_whitespace": {
+      "total": 4,
+      "found": 4,
+      "relation_ids": [
+        "R002",
+        "R015",
+        "R033",
+        "R035"
+      ],
+      "found_ids": [
+        "R002",
+        "R015",
+        "R033",
+        "R035"
+      ],
+      "missed_ids": [],
+      "recall": 1
+    },
+    "text_in_numeric": {
+      "total": 3,
+      "found": 3,
+      "relation_ids": [
+        "R013",
+        "R032",
+        "R038"
+      ],
+      "found_ids": [
+        "R013",
+        "R032",
+        "R038"
+      ],
+      "missed_ids": [],
+      "recall": 1
+    },
+    "null_variants": {
+      "total": 3,
+      "found": 3,
+      "relation_ids": [
+        "R023",
+        "R030",
+        "R040"
+      ],
+      "found_ids": [
+        "R023",
+        "R030",
+        "R040"
+      ],
+      "missed_ids": [],
+      "recall": 1
+    },
+    "clean_baseline": {
+      "total": 22,
+      "found": 22,
+      "relation_ids": [
+        "R001",
+        "R003",
+        "R005",
+        "R006",
+        "R008",
+        "R009",
+        "R010",
+        "R014",
+        "R016",
+        "R017",
+        "R019",
+        "R020",
+        "R021",
+        "R022",
+        "R024",
+        "R025",
+        "R026",
+        "R028",
+        "R034",
+        "R036",
+        "R037",
+        "R039"
+      ],
+      "found_ids": [
+        "R001",
+        "R003",
+        "R005",
+        "R006",
+        "R008",
+        "R009",
+        "R010",
+        "R014",
+        "R016",
+        "R017",
+        "R019",
+        "R020",
+        "R021",
+        "R022",
+        "R024",
+        "R025",
+        "R026",
+        "R028",
+        "R034",
+        "R036",
+        "R037",
+        "R039"
+      ],
+      "missed_ids": [],
+      "recall": 1
+    }
+  },
+  "by_confidence": {
+    "high": {
+      "correct": 40,
+      "wrong": 2,
+      "total": 42
+    },
+    "medium": {
+      "correct": 0,
+      "wrong": 0,
+      "total": 0
+    },
+    "low": {
+      "correct": 0,
+      "wrong": 0,
+      "total": 0
+    },
+    "other": {
+      "correct": 0,
+      "wrong": 0,
+      "total": 0
+    }
+  },
+  "correct_relations": [
+    "R010",
+    "R026",
+    "R002",
+    "R001",
+    "R019",
+    "R020",
+    "R021",
+    "R039",
+    "R008",
+    "R009",
+    "R003",
+    "R004",
+    "R005",
+    "R006",
+    "R007",
+    "R024",
+    "R025",
+    "R023",
+    "R022",
+    "R029",
+    "R028",
+    "R027",
+    "R012",
+    "R011",
+    "R030",
+    "R032",
+    "R031",
+    "R017",
+    "R016",
+    "R014",
+    "R015",
+    "R013",
+    "R018",
+    "R040",
+    "R036",
+    "R035",
+    "R038",
+    "R037",
+    "R034",
+    "R033"
+  ],
+  "wrong_relations": [
+    {
+      "key": "invoice|status|order_status|status|",
+      "copy_column_wrong": false,
+      "predicted": {
+        "child_table": "invoice",
+        "child_columns": [
+          "status"
+        ],
+        "parent_table": "order_status",
+        "parent_columns": [
+          "status"
+        ],
+        "multiplicity": "N:1",
+        "condition": null,
+        "confidence": "high",
+        "rationale": "請求ステータスはすべて order_status.status に存在する。"
+      }
+    },
+    {
+      "key": "purchase_order|po_state|order_status|status|",
+      "copy_column_wrong": false,
+      "predicted": {
+        "child_table": "purchase_order",
+        "child_columns": [
+          "po_state"
+        ],
+        "parent_table": "order_status",
+        "parent_columns": [
+          "status"
+        ],
+        "multiplicity": "N:1",
+        "condition": null,
+        "confidence": "high",
+        "rationale": "発注状態はすべて order_status.status に存在する。"
+      }
+    }
+  ],
+  "missing_relations": []
+}

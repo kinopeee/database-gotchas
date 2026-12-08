@@ -1,0 +1,638 @@
+{
+  "relations": [
+    {
+      "child_table": "credit_note",
+      "child_columns": [
+        "得意先コード"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_code"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "貸方伝票の得意先コードは customers.customer_code と全件一致する。"
+    },
+    {
+      "child_table": "employee",
+      "child_columns": [
+        "dept_code"
+      ],
+      "parent_table": "departments",
+      "parent_columns": [
+        "dept_code"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "部門コードは末尾のCRを除くと departments.dept_code と全件一致する。"
+    },
+    {
+      "child_table": "employee",
+      "child_columns": [
+        "manager_no"
+      ],
+      "parent_table": "employee",
+      "parent_columns": [
+        "employee_no"
+      ],
+      "multiplicity": "0..N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "上長社員番号は空欄40件を除き、社員番号への自己参照として一致する。"
+    },
+    {
+      "child_table": "invoice",
+      "child_columns": [
+        "customer_id"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_id"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "請求ヘッダの得意先IDは customers.customer_id と全件一致する。"
+    },
+    {
+      "child_table": "invoice",
+      "child_columns": [
+        "status"
+      ],
+      "parent_table": "order_status",
+      "parent_columns": [
+        "status"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "medium",
+      "rationale": "請求の状態コードは order_status.status と全件一致する。ただしマスタの名称は受注状態である。"
+    },
+    {
+      "child_table": "invoice_lines",
+      "child_columns": [
+        "invoice_no"
+      ],
+      "parent_table": "invoice",
+      "parent_columns": [
+        "invoice_no"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "請求明細の請求番号は請求ヘッダの invoice_no と全件一致する。"
+    },
+    {
+      "child_table": "invoice_lines",
+      "child_columns": [
+        "shipment_no"
+      ],
+      "parent_table": "shipment",
+      "parent_columns": [
+        "shipment_no"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "請求明細の出荷番号は出荷ヘッダの shipment_no と全件一致する。"
+    },
+    {
+      "child_table": "invoice_lines",
+      "child_columns": [
+        "shipment_no",
+        "shipment_line_no"
+      ],
+      "parent_table": "ship_detail",
+      "parent_columns": [
+        "shipment_no",
+        "line_no"
+      ],
+      "multiplicity": "1:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "出荷番号と出荷明細行番号の組は出荷明細の主キーと全件一致し、請求明細側で重複しない。"
+    },
+    {
+      "child_table": "lot_master",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "ロットの商品IDは PRODUCTS.product_id と全件一致する。"
+    },
+    {
+      "child_table": "order_hdr",
+      "child_columns": [
+        "CustCD"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_code"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "受注ヘッダの CustCD は得意先コードで、customers.customer_code と全件一致する。旧台帳の数値 CustCD とは一致しない。"
+    },
+    {
+      "child_table": "order_hdr",
+      "child_columns": [
+        "current_state"
+      ],
+      "parent_table": "order_status",
+      "parent_columns": [
+        "status"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "受注の現在状態コードは受注状態マスタの status と全件一致する。"
+    },
+    {
+      "child_table": "order_hdr",
+      "child_columns": [
+        "employee_no"
+      ],
+      "parent_table": "employee",
+      "parent_columns": [
+        "employee_no"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "担当社員番号は全角数字を半角の数値に揃えると、社員マスタの employee_no と全件一致する。"
+    },
+    {
+      "child_table": "order_lines",
+      "child_columns": [
+        "order_no"
+      ],
+      "parent_table": "order_hdr",
+      "parent_columns": [
+        "order_no"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "受注明細の受注番号は受注ヘッダの order_no と全件一致する。"
+    },
+    {
+      "child_table": "order_lines",
+      "child_columns": [
+        "product_no"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "medium",
+      "rationale": "商品番号は PRODUCTS.product_id と 11,877/12,000 件一致し、残る 123 件は900000番台で商品マスタに存在しない。"
+    },
+    {
+      "child_table": "order_lines",
+      "child_columns": [
+        "warehouse_no"
+      ],
+      "parent_table": "warehouse_mst",
+      "parent_columns": [
+        "warehouse_no"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "出荷倉庫番号は数値として倉庫マスタの倉庫番号（000101 と 101）と全件一致し、倉庫IDとは全件は一致しない。"
+    },
+    {
+      "child_table": "ord_status_hist",
+      "child_columns": [
+        "#2"
+      ],
+      "parent_table": "order_hdr",
+      "parent_columns": [
+        "order_no"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "列名のない履歴の第2列は受注ヘッダの order_no と全件一致する。"
+    },
+    {
+      "child_table": "ord_status_hist",
+      "child_columns": [
+        "#3"
+      ],
+      "parent_table": "order_status",
+      "parent_columns": [
+        "status"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "列名のない履歴の第3列は受注状態マスタの status と全件一致する。"
+    },
+    {
+      "child_table": "payment_alloc",
+      "child_columns": [
+        "counterparty_no"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_id"
+      ],
+      "multiplicity": "N:1",
+      "condition": "counterparty_type = 'C'",
+      "confidence": "high",
+      "rationale": "取引先区分が C の取引先IDは、得意先マスタの customer_id と全件一致する。"
+    },
+    {
+      "child_table": "payment_alloc",
+      "child_columns": [
+        "counterparty_no"
+      ],
+      "parent_table": "supplier",
+      "parent_columns": [
+        "supplier_id"
+      ],
+      "multiplicity": "N:1",
+      "condition": "counterparty_type = 'S'",
+      "confidence": "high",
+      "rationale": "取引先区分が S の取引先IDは、項目定義どおり仕入先マスタの supplier_id と全件一致する。"
+    },
+    {
+      "child_table": "payment_alloc",
+      "child_columns": [
+        "invoice_no"
+      ],
+      "parent_table": "invoice",
+      "parent_columns": [
+        "invoice_no"
+      ],
+      "multiplicity": "0..N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "請求番号は空欄・0・99999・NULL の 1,200 件を除き、請求ヘッダの invoice_no と一致する。"
+    },
+    {
+      "child_table": "payment_alloc",
+      "child_columns": [
+        "payment_no"
+      ],
+      "parent_table": "payment",
+      "parent_columns": [
+        "入出金番号"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "消込の payment_no は、入出金ヘッダの列「入出金番号」と全件一致する。"
+    },
+    {
+      "child_table": "po_detail",
+      "child_columns": [
+        "product_no"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "発注明細の商品番号は全角数字を数値に揃えると PRODUCTS.product_id と全件一致する。"
+    },
+    {
+      "child_table": "po_detail",
+      "child_columns": [
+        "purchase_no"
+      ],
+      "parent_table": "purchase_order",
+      "parent_columns": [
+        "purchase_no"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "発注明細の発注番号は発注ヘッダの purchase_no と全件一致する。"
+    },
+    {
+      "child_table": "purchase_order",
+      "child_columns": [
+        "po_state"
+      ],
+      "parent_table": "order_status",
+      "parent_columns": [
+        "status"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "medium",
+      "rationale": "発注状態コードは order_status.status と全件一致する。ただしマスタの名称は受注状態である。"
+    },
+    {
+      "child_table": "purchase_order",
+      "child_columns": [
+        "supplier_no"
+      ],
+      "parent_table": "supplier",
+      "parent_columns": [
+        "supplier_no"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "発注の仕入先番号は数値として supplier.supplier_no（001001 と 1001）と全件一致し、supplier_id とは全件は一致しない。"
+    },
+    {
+      "child_table": "quote_line",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "見積明細の商品IDは全角数字を数値に揃えると PRODUCTS.product_id と全件一致する。"
+    },
+    {
+      "child_table": "quote_line",
+      "child_columns": [
+        "quotation_no"
+      ],
+      "parent_table": "QuotationHeader",
+      "parent_columns": [
+        "quotation_no"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "見積明細の見積番号は数値として、見積ヘッダのゼロ埋め quotation_no と全件一致する。"
+    },
+    {
+      "child_table": "QuotationHeader",
+      "child_columns": [
+        "cust_no"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_id"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "見積ヘッダの得意先IDは customers.customer_id と全件一致する。旧顧客台帳は3000件までしか覆わない。"
+    },
+    {
+      "child_table": "receipt",
+      "child_columns": [
+        "purchase_no"
+      ],
+      "parent_table": "purchase_order",
+      "parent_columns": [
+        "purchase_no"
+      ],
+      "multiplicity": "0..N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "入荷の発注番号は空欄・0・99999・NULL の 80 件を除き、発注ヘッダと一致する。"
+    },
+    {
+      "child_table": "receipt_line",
+      "child_columns": [
+        "product_no"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "0..N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "入荷明細の商品番号は「不明」「-」「別紙参照」の 90 件を除き、PRODUCTS.product_id と一致する。"
+    },
+    {
+      "child_table": "receipt_line",
+      "child_columns": [
+        "receipt_no"
+      ],
+      "parent_table": "receipt",
+      "parent_columns": [
+        "receipt_no"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "入荷明細の入荷番号は数値として、入荷ヘッダのゼロ埋め receipt_no と全件一致する。"
+    },
+    {
+      "child_table": "ship_detail",
+      "child_columns": [
+        "order_no",
+        "order_line_no"
+      ],
+      "parent_table": "order_lines",
+      "parent_columns": [
+        "order_no",
+        "line_no"
+      ],
+      "multiplicity": "1:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "受注番号と受注明細行番号の組は受注明細の主キーと全件一致し、出荷明細側で重複しない。"
+    },
+    {
+      "child_table": "ship_detail",
+      "child_columns": [
+        "order_no"
+      ],
+      "parent_table": "order_hdr",
+      "parent_columns": [
+        "order_no"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "出荷明細の受注番号は受注ヘッダの order_no と全件一致する。"
+    },
+    {
+      "child_table": "ship_detail",
+      "child_columns": [
+        "shipment_no"
+      ],
+      "parent_table": "shipment",
+      "parent_columns": [
+        "shipment_no"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "出荷明細の出荷番号は出荷ヘッダの shipment_no と全件一致する。"
+    },
+    {
+      "child_table": "shipment",
+      "child_columns": [
+        "cust_no"
+      ],
+      "parent_table": "customers",
+      "parent_columns": [
+        "customer_id"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "出荷ヘッダの得意先IDは customers.customer_id と全件一致する。"
+    },
+    {
+      "child_table": "shipment",
+      "child_columns": [
+        "delivery_code"
+      ],
+      "parent_table": "delivery_route",
+      "parent_columns": [
+        "route_code"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "配送ルートコードは末尾の空白を除くと delivery_route.route_code と全件一致する。"
+    },
+    {
+      "child_table": "shipment",
+      "child_columns": [
+        "order_no"
+      ],
+      "parent_table": "order_hdr",
+      "parent_columns": [
+        "order_no"
+      ],
+      "multiplicity": "0..N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "出荷の受注番号は「不明」「-」「別紙参照」の 90 件を除き、受注ヘッダと一致する。"
+    },
+    {
+      "child_table": "shipment_notes",
+      "child_columns": [
+        "shipment_no"
+      ],
+      "parent_table": "shipment",
+      "parent_columns": [
+        "shipment_no"
+      ],
+      "multiplicity": "1:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "出荷メモの出荷番号は全角数字を数値に揃えると出荷ヘッダと全件一致し、メモ側では重複しない。"
+    },
+    {
+      "child_table": "stock_adj",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "0..N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "在庫調整の商品IDは空欄・0・NULL の 45 件を除き、PRODUCTS.product_id と一致する。"
+    },
+    {
+      "child_table": "stock_balance",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "在庫残高の商品IDは PRODUCTS.product_id と全件一致する。"
+    },
+    {
+      "child_table": "stock_balance",
+      "child_columns": [
+        "warehouse_no"
+      ],
+      "parent_table": "warehouse_mst",
+      "parent_columns": [
+        "warehouse_no"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "在庫残高の倉庫番号は末尾の空白を除くと warehouse_mst.warehouse_no と全件一致する。"
+    },
+    {
+      "child_table": "stock_txn",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "0..N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "在庫受払の商品IDは「不明」「-」「別紙参照」の 150 件を除き、PRODUCTS.product_id と一致する。"
+    },
+    {
+      "child_table": "stock_txn",
+      "child_columns": [
+        "warehouse_no"
+      ],
+      "parent_table": "warehouse_mst",
+      "parent_columns": [
+        "warehouse_no"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "在庫受払の倉庫番号は warehouse_mst.warehouse_no と全件一致する。"
+    },
+    {
+      "child_table": "supplier_price",
+      "child_columns": [
+        "product_id"
+      ],
+      "parent_table": "PRODUCTS",
+      "parent_columns": [
+        "product_id"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "仕入単価の商品IDは PRODUCTS.product_id と全件一致する。"
+    },
+    {
+      "child_table": "supplier_price",
+      "child_columns": [
+        "supplier_no"
+      ],
+      "parent_table": "supplier",
+      "parent_columns": [
+        "supplier_no"
+      ],
+      "multiplicity": "N:1",
+      "condition": null,
+      "confidence": "high",
+      "rationale": "仕入単価の仕入先番号は末尾の空白を除くと supplier.supplier_no と全件一致する。"
+    }
+  ]
+}

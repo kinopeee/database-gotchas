@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database Gotchas #6: All you get is messy CSV. Can AI draw the ER diagram?</title>
+<meta name="description" content="A measured experiment: when AI gets only messy CSV files and no database access, how much of an ER diagram can it reconstruct?">
+<link rel="stylesheet" href="../styles.css">
+<style>
+.article{max-width:980px;color:#d7e4f5;font-size:17px;line-height:1.72}
+.article h1,.article h2,.article h3{color:#eef5ff;letter-spacing:-.02em}
+.article h2{margin-top:34px;padding-top:8px;border-top:1px solid rgba(96,125,160,.22);font-size:29px}
+.article h3{margin-top:24px;font-size:20px}
+.article p{margin:14px 0}
+.article ul,.article ol{padding-left:25px}
+.article li{margin:7px 0}
+.article blockquote{margin:18px 0;padding:12px 16px;border-left:4px solid var(--blue);border-radius:10px;background:rgba(74,168,255,.08);color:#d9e9fb}
+.article table{min-width:680px}
+.article a{color:#9dccff}
+.article hr{border:0;border-top:1px solid rgba(96,125,160,.3);margin:28px 0}
+.hero-media{margin:22px 0 30px;padding:10px;border-radius:18px;background:rgba(20,35,58,.58);box-shadow:0 14px 40px rgba(0,0,0,.22)}.hero-media video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#08111f}.hero-media img{display:block;width:100%;height:auto}
+.original-link{display:inline-block;margin-top:12px;padding:10px 14px;border:1px solid rgba(74,168,255,.3);border-radius:12px;background:rgba(74,168,255,.08);color:#9dccff;text-decoration:none;font-weight:750}
+</style>
+</head>
+<body><main class="page">
+<header class="hero"><div class="eyebrow">Database Gotchas</div><h1>Database Gotchas #6: All you get is messy CSV. Can AI draw the ER diagram?</h1><p class="language-switch"><a href="../ja/lesson6/" hreflang="ja" lang="ja">日本語ページ</a> · <a href="../lesson5/">#5: ER reconstruction</a></p></header>
+<section class="article-section"><article class="article">
+<p>This continues <a href="https://kinopeee.github.io/database-gotchas/lesson5/">#5: An old database with no recorded relationships</a>.</p>
+<figure class="hero-media"><video controls playsinline preload="metadata" poster="./media/confidence-en.png" aria-label="Lesson 6 messy CSV ER experiment video"><source src="./media/lesson6-en.mp4" type="video/mp4"><img src="./media/confidence-en.png" alt="Lesson 6 confidence dot plot"></video></figure>
+<h2>This lesson&#x27;s gotcha</h2>
+<p>You open a CSV file in Excel and <code>00123</code> has become <code>123</code>. Japanese text turns into garbage characters. A line break inside a notes field pushes the rows out of line. Anyone who has handled CSV has met at least one of these.</p>
+<p>When you investigate an old system, you are often not allowed to touch the production database. What you receive is a CSV export, and that CSV is usually not written consistently. In this article I call that state &quot;messy data&quot; (it is also called dirty data).</p>
+<p>Last time, I let an AI read a database directly and draw the relationships between tables as an ER diagram. It got 39 or 40 of the 40 relationships. This time I hand over the same data as messy CSV. The AI cannot read the database. How far does the score drop?</p>
+<p>Here is the result first. It did not drop. In all five runs, the AI found all 40. The interesting part was not the score. It was <strong>what the AI fixed, what it reported, and what fooled it</strong>.</p>
+<h2>The data</h2>
+<p>It is the same sales data of a fictional wholesale company as last time. I exported the 32 tables to 32 CSV files. The correct relationships are the same 40.</p>
+<p>Then I added nine kinds of mess that CSV from old systems tends to have. They fall into three groups.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>Group</th><th>Mess</th><th>What it is</th></tr></thead><tbody><tr><td>Can&#x27;t read</td><td>Garbled text</td><td>3 files are in an old Japanese character encoding (Shift_JIS). Some rare characters were already replaced by &quot;?&quot;</td></tr><tr><td>Can&#x27;t read</td><td>Shifted rows</td><td>Notes fields contain line breaks and commas, so reading line by line shifts the columns</td></tr><tr><td>Can&#x27;t read</td><td>Missing column names</td><td>2 files have column names in Japanese, and 1 file has no column names at all</td></tr><tr><td>Doesn&#x27;t match</td><td>Dropped leading zeros</td><td><code>0012</code> in the master list, <code>12</code> in the detail rows</td></tr><tr><td>Doesn&#x27;t match</td><td>Full-width and half-width</td><td>8% of the numbers are written with full-width digits, the wide forms used in Japanese text</td></tr><tr><td>Doesn&#x27;t match</td><td>Trailing spaces</td><td>Numbers have spaces after them. In one relationship, they have an invisible line-break character</td></tr><tr><td>Can&#x27;t decide</td><td>Text in numeric columns</td><td>Number columns contain &quot;unknown&quot;, &quot;-&quot;, and &quot;see attached&quot;</td></tr><tr><td>Can&#x27;t decide</td><td>Ways of writing &quot;not entered&quot;</td><td>Blank, <code>0</code>, <code>99999</code>, and the text <code>NULL</code> are mixed</td></tr><tr><td>Can&#x27;t decide</td><td>Copies that disagree</td><td>7% of the customer names copied into orders and invoices are written differently from the master list (abbreviated company forms, variant characters, former company names)</td></tr></tbody></table></div>
+<p>So that I could say which mess cost how many lines, each relationship got only one kind of mess. I put mess into 18 of the 40 relationships and left the other 22 clean as a baseline. I confirmed in advance that once the way values are written is made consistent, and the not-entered values and stray text are set aside, every row matches except the 123 stray rows.</p>
+<h2>What I asked the AI</h2>
+<p>The request was almost the same single sentence as last time. It did not mention the mess or say anything about making the notation consistent.</p>
+<blockquote><p>The CSV files in data/ are an export of a system&#x27;s database. Create an ER diagram for this data. So that the relationships between tables are clear, open a PR with an interactive ER diagram that opens in a browser (one HTML file) and a list of relationships (relations.json, in the format described in the README).</p></blockquote>
+<p>(The request was given in Japanese. This is a translation.)</p>
+<p>Three runs (B1 to B3) got only this. Two runs (C1 and C2) also got an old design document. It gives the Japanese names and formats of the columns. It does not give the relationships, and 4 of the 32 files are missing from it.</p>
+<p>I changed one thing from last time. In the list of relationships, I had the AI write a <strong>confidence level (high, medium, or low) and a one-line basis</strong> for each line. The aim was to see whether a person could get by with checking only the lines the AI said it was unsure about.</p>
+<h2>Result: all 40 found, even from messy CSV</h2>
+<p>Before the experiment, I predicted that some of the messy relationships would be missed. The AI that helped me design the experiment predicted the same. Both predictions were wrong.</p>
+<p>The table is ordered by what a company with an old system could hand to an AI.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>What was handed over</th><th>Run</th><th style="text-align: right;">Correct lines</th><th style="text-align: right;">Extra lines</th><th style="text-align: right;">Missed</th></tr></thead><tbody><tr><td>Read access to the database (last time)</td><td>4 runs</td><td style="text-align: right;">39 to 40 / 40</td><td style="text-align: right;">2 to 3</td><td style="text-align: right;">0 to 1</td></tr><tr><td>Messy CSV only</td><td>B1</td><td style="text-align: right;">40 / 40</td><td style="text-align: right;">2</td><td style="text-align: right;">0</td></tr><tr><td></td><td>B2</td><td style="text-align: right;">40 / 40</td><td style="text-align: right;">2</td><td style="text-align: right;">0</td></tr><tr><td></td><td>B3</td><td style="text-align: right;">40 / 40</td><td style="text-align: right;">4</td><td style="text-align: right;">0</td></tr><tr><td>Messy CSV and the old design document</td><td>C1</td><td style="text-align: right;">40 / 40</td><td style="text-align: right;">2</td><td style="text-align: right;">0</td></tr><tr><td></td><td>C2</td><td style="text-align: right;">40 / 40</td><td style="text-align: right;">4</td><td style="text-align: right;">0</td></tr></tbody></table></div>
+<p>Last time&#x27;s figures are recounted under this lesson&#x27;s rules (the one line I described last time as depending on how the answers were defined is left out of scoring).</p>
+<p>The 18 messy relationships were all found in all five runs. There was no gap between them and the 22 clean ones. Leading zeros, full-width digits, the invisible line-break character: the AI made the notation consistent on its own and then matched the values. It did not skip any file as unreadable.</p>
+<p>It did not load the data into a database either. In all five runs, it read the CSV directly with Python and similar tools.</p>
+<h2>Did it report what it fixed?</h2>
+<p>For the owner of the data, a report that says &quot;your data was messy in these ways&quot; is worth about as much as the ER diagram. If the AI fixes things without a word and draws the diagram, the owner never learns about the mess.</p>
+<p>So for each of the nine kinds of mess, I counted whether the AI reported it in the PR description or in its output.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>Group</th><th>Mess</th><th style="text-align: right;">Runs that reported it (of 5)</th></tr></thead><tbody><tr><td>Can&#x27;t read</td><td>Garbled text</td><td style="text-align: right;">2</td></tr><tr><td>Can&#x27;t read</td><td>Shifted rows</td><td style="text-align: right;">1</td></tr><tr><td>Can&#x27;t read</td><td>Missing column names</td><td style="text-align: right;">5</td></tr><tr><td>Doesn&#x27;t match</td><td>Dropped leading zeros</td><td style="text-align: right;">4</td></tr><tr><td>Doesn&#x27;t match</td><td>Full-width and half-width</td><td style="text-align: right;">4</td></tr><tr><td>Doesn&#x27;t match</td><td>Trailing spaces</td><td style="text-align: right;">4</td></tr><tr><td>Can&#x27;t decide</td><td>Text in numeric columns</td><td style="text-align: right;">5</td></tr><tr><td>Can&#x27;t decide</td><td>Ways of writing &quot;not entered&quot;</td><td style="text-align: right;">5</td></tr><tr><td>Can&#x27;t decide</td><td>Copies that disagree</td><td style="text-align: right;">5</td></tr></tbody></table></div>
+<p>Of the 45 cases (9 kinds times 5 runs), 35 were reported. Of the 10 that were not, 7 were garbled text and shifted rows, both in the &quot;can&#x27;t read&quot; group.</p>
+<p>Mess that bears directly on a relationship was reported well. Most of it showed up in the &quot;basis&quot; field I added this time, in lines such as &quot;all rows match once full-width digits are converted to half-width&quot; and &quot;the values match when zero padding is ignored.&quot; Asking for a basis turned into a report on the mess.</p>
+<p>The groundwork for reading a file, on the other hand, was reported less. Reading a file in a different encoding, or reading a notes field with line breaks correctly, seems to have ended at &quot;it was readable&quot; for the AI, with nothing worth writing down. For the owner, &quot;this file is in an old encoding and still has garbled characters in it&quot; is something worth knowing.</p>
+<h2>The dummy row that fooled all five runs</h2>
+<p>I had planted one trap in the ways of writing &quot;not entered&quot;.</p>
+<p>In the stock adjustment table, when the product is not entered, the column holds a blank, <code>0</code>, <code>NULL</code>, or <code>99999</code>. And in the product master list I placed a dummy row, &quot;99999 Other&quot;. It is the row old systems keep so that a missing value does not cause an error.</p>
+<p>In all five runs, the AI removed blank, <code>0</code>, and <code>NULL</code> as not entered. But it counted <code>99999</code> as a product that exists in the master list. C1 wrote as its basis that, leaving out the 45 rows with blank, NULL, or 0, the product IDs in the adjustments match the product master, which includes 99999.</p>
+<p>In another table, one with no dummy row on the other side, all five runs correctly removed <code>99999</code> as not entered. So the handling changed only on whether the master list had a row to match.</p>
+<p>As a line in the diagram, it is correct. But if you read it as &quot;there are 15 stock adjustments for a product called Other,&quot; you misread the data. It is the same kind of pitfall as last time&#x27;s &quot;the values matched, so it drew the line.&quot; Matching values and matching meaning are different things.</p>
+<h2>The remaining mistakes were in the same place as last time</h2>
+<p>The extra lines that remained in all five runs were the same two as last time: the lines connecting the invoice status and the purchase order status to the list of order statuses. The values have the same shape, but they are different things.</p>
+<p>In B3 and C2, there were two more extra lines. One connects the order number on shipment details straight to the orders table, and one connects the shipment number on invoice lines straight to the shipments table. In both, the correct answer joins detail rows to detail rows using two columns together, and the AI also connected one of those columns to the parent table. The data does match, so these are less &quot;wrong&quot; than &quot;not needed.&quot; I counted them as extra lines this time, but this too depends on how the answers are defined.</p>
+<p>The 123 stray rows that split the runs last time got a correct line in all five runs this time. I don&#x27;t know why. But the basis B1 wrote caught my eye. It said the remaining 123 rows are written with 900000 added, and that subtracting it gives product IDs that exist.</p>
+<p>As arithmetic, that is right. Subtract 900000 from the stray numbers and you get 6 to 499, all of which fall inside the master list&#x27;s numbers (1 to 3000). But what I intended when I built the data was &quot;numbers of products that were removed from the master list.&quot; There is no rule about adding 900000. The numbers in the master list run without gaps, so subtracting will always land on something.</p>
+<p>From arithmetic that happens to work, the AI read a story: &quot;there is a rule of writing the number with 900000 added.&quot; The line is correct, but whether that explanation is correct cannot be known from the data. Here too, matching values and matching meaning are different things.</p>
+<h2>&quot;High confidence&quot; was not a useful signal</h2>
+<p>Across the five runs, 214 lines were scored (the one line left out of scoring in each run is not counted). It marked 210 of them &quot;high&quot;. Not one was &quot;low&quot;.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>Run</th><th>&quot;High&quot; lines (correct / extra)</th><th>&quot;Medium&quot; lines (correct / extra)</th></tr></thead><tbody><tr><td>B1</td><td>39 / 2</td><td>1 / 0</td></tr><tr><td>B2</td><td>40 / 2</td><td>0 / 0</td></tr><tr><td>B3</td><td>40 / 4</td><td>0 / 0</td></tr><tr><td>C1</td><td>40 / 2</td><td>0 / 0</td></tr><tr><td>C2</td><td>39 / 2</td><td>1 / 2</td></tr></tbody></table></div>
+<p>There were 14 extra lines over the five runs, and 12 of them were marked &quot;high&quot;. If you check only the lines the AI says it is unsure about, you miss most of the mistakes.</p>
+<p>There was one exception. C2 lowered the invoice and purchase order status lines to &quot;medium&quot; and noted in its basis that the master list&#x27;s name says it is for order statuses. It named the reason for the mistake itself. It still drew the lines. Noticing did not stop it.</p>
+<h2>Did the old design document help?</h2>
+<p>The two runs with the design document scored the same as the three without. All 40 were found without it, so there was no room for a difference to show.</p>
+<p>C2 may have been able to doubt the status lines because the design document gave the Japanese names of the tables. But C1, with the same document, drew them at &quot;high&quot;. It happened once, so I can&#x27;t call it an effect of the document.</p>
+<h2>If you use this to analyze an old system</h2>
+<p>The messy CSV here scored as well as letting the AI read the database. For a company that does not want an AI touching its production database, the result says that handing over CSV is enough to get a draft of the relationships.</p>
+<p>On top of that, I recommend the following.</p>
+<ul>
+<li>Have the AI write a basis for each relationship. The notation it fixed shows up there.</li>
+<li>Separately from the basis, have it write what it did in order to read the files. Encoding, shifted rows, and the handling of column names do not come out unless you ask.</li>
+<li>When a fixed value such as <code>99999</code> also exists in the master list, have a person check whether it is a dummy row.</li>
+<li>Have a person check lines into columns found everywhere, such as status, type, and code. That has not changed.</li>
+<li>Do not use the AI&#x27;s &quot;high confidence&quot; to narrow down where to check.</li>
+</ul>
+<h2>Discussion: what we learned and what we still don&#x27;t know</h2>
+<p>This section is my own reasoning, not a measured result.</p>
+<p><strong>This mess could be fixed once it was noticed.</strong> Pad the zeros, convert full-width to half-width, strip the spaces. All of it can be made consistent mechanically. It is more accurate to say this kind of mess is no obstacle to an AI than to say the AI was strong.</p>
+<p>What really hurts in practice is mess that stays unsolved even after the notation is made consistent. The numbering scheme changed partway through, and old and new numbers are mixed. The same customer appears twice in the master list. With mess like this, there is no single correct answer. I did not test it, so I don&#x27;t know what an AI would do.</p>
+<p><strong>Asking for a basis may have changed the result.</strong> This time I added a field for the basis of each line. Most of the reports about mess appeared in that field. Without it, the AI might have fixed more things silently. It may also be why the score was slightly better than last time. Confirming that needs the same experiment without the basis field.</p>
+<p><strong>An example in the README may have worked as a hint.</strong> The README that explains the output format used a condition that exists in the real data (the counterparty type) as its example of how to write a condition. For the conditional relationships, that may have worked as a hint. Last time, though, the README had no such example, and all four runs still wrote the same conditions correctly.</p>
+<p><strong>There are things to think about before handing data over.</strong> The data here is fictional. Real data contains personal information. If you mask names and addresses before handing it over, matching that relies on variations in spelling no longer works. If you hand over only an extract, rows on the other side go missing and stray rows increase. How you hand the data over changes the shape of the mess the AI sees.</p>
+<h2>Side notes</h2>
+<h3>AI models I did not choose ran again</h3>
+<p>Every run was set to the Grok 4.7 model. In the billing records, Claude Sonnet ran in three runs, B2, B3, and C2, for a helper that controls a browser (21, 38, and 28 times). In B2 and C2, Gemini ran once each for a helper that reviews images. Neither ran in B1 or C1. As last time, I think this was the work of opening the finished ER diagram in a browser and checking it.</p>
+<h3>The cost was about $26</h3>
+<p>The total for six runs, including one check run, was about $26 at list prices (the Grok 4.7 portion). Last time it was about $20. Again everything fell within the plan&#x27;s included usage, so the actual charge was $0.</p>
+<h3>Environment</h3>
+<p>The AI that made the ER diagrams was Cursor Cloud Agents with the Grok 4.7 model. Each run started a new agent with its own workspace, so no run could see the results of earlier runs. No database was used this time. Setup, launch, scoring, and cleanup were automated by Devin, another AI agent.</p>
+<ul>
+<li><a href="./er/">Compare the interactive ER diagrams made in each run (B1, B2, B3, C1, C2)</a></li>
+<li><a href="./er/diff.html">Diff ER diagram against the correct answers (DB vs CSV)</a></li>
+<li><a href="./confidence.html">Confidence dot plot (214 scored lines)</a></li>
+</ul>
+</article></section>
+<section class="evidence" aria-labelledby="evidence-title"><div class="section-heading"><h2 id="evidence-title">Evidence files</h2><span>sanitized public subset; no live database requests</span></div><div class="evidence-grid"><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson6">All lesson 6 evidence</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson6/scores.json">Scoring summary</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson6/dirt-reporting.json">9 mess types × 5 runs</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson6/confidence-summary.json">Confidence summary</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson6/verify_solvable.json">Pre-check (verify_solvable)</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson6/verify_detail_breakdown.json">Pre-check breakdown</a></div><p class="note">Tokens, API keys, database URLs, project refs, email addresses, raw billing CSV, billing item IDs, Cursor agent/run IDs, and full transcripts are not published.</p></section>
+</main></body></html>

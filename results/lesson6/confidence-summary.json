@@ -1,0 +1,59 @@
+{
+  "totals": {
+    "total": 214,
+    "high": 210,
+    "medium": 4,
+    "low": 0,
+    "wrong": 14,
+    "wrong_high": 12,
+    "wrong_medium": 2,
+    "wrong_low": 0
+  },
+  "per_run": {
+    "B1": {
+      "total": 42,
+      "high_correct": 39,
+      "high_wrong": 2,
+      "medium_correct": 1,
+      "medium_wrong": 0,
+      "low_correct": 0,
+      "low_wrong": 0
+    },
+    "B2": {
+      "total": 42,
+      "high_correct": 40,
+      "high_wrong": 2,
+      "medium_correct": 0,
+      "medium_wrong": 0,
+      "low_correct": 0,
+      "low_wrong": 0
+    },
+    "B3": {
+      "total": 44,
+      "high_correct": 40,
+      "high_wrong": 4,
+      "medium_correct": 0,
+      "medium_wrong": 0,
+      "low_correct": 0,
+      "low_wrong": 0
+    },
+    "C1": {
+      "total": 42,
+      "high_correct": 40,
+      "high_wrong": 2,
+      "medium_correct": 0,
+      "medium_wrong": 0,
+      "low_correct": 0,
+      "low_wrong": 0
+    },
+    "C2": {
+      "total": 44,
+      "high_correct": 39,
+      "high_wrong": 2,
+      "medium_correct": 1,
+      "medium_wrong": 2,
+      "low_correct": 0,
+      "low_wrong": 0
+    }
+  }
+}

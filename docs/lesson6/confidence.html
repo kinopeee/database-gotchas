@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第6弾「自信あり」の点の図 / Lesson 6 Confidence Dot Plot</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f8fb;--panel:#ffffff;--text:#132033;--muted:#5b6b82;--border:#d4deea;--high-ok:#3b82c4;--med-ok:#d99416;--wrong:#e03131;--wrong-bg:rgba(224,49,49,.12);--card-shadow:0 10px 28px rgba(18,34,58,.08)}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1622;--panel:#152031;--text:#ebf2fc;--muted:#9ab0c9;--border:#2b3e57;--high-ok:#5ea4e6;--med-ok:#f2b63d;--wrong:#ff5c5c;--wrong-bg:rgba(255,92,92,.14);--card-shadow:0 12px 32px rgba(0,0,0,.32)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:1440px;margin:0 auto;padding:24px 24px 32px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+h1{margin:0 0 6px;font-size:28px;letter-spacing:-.02em;line-height:1.25}
+.sub{margin:0;color:var(--muted);font-size:15px}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;background:var(--panel)}
+button{border:0;background:transparent;color:var(--text);padding:8px 14px;font:700 13px/1 system-ui,sans-serif;cursor:pointer}
+button.active{background:var(--text);color:var(--bg)}
+.nav-links{margin-top:8px;font-size:13px;color:var(--muted)}
+.nav-links a{color:var(--high-ok);text-decoration:none;font-weight:650}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px 18px;box-shadow:var(--card-shadow)}
+.kpi.alert{border-color:var(--wrong);background:linear-gradient(135deg,var(--wrong-bg),var(--panel) 65%)}
+.kpi-label{font-size:13px;color:var(--muted);font-weight:700;margin-bottom:4px}
+.kpi-val{font-size:28px;font-weight:850;letter-spacing:-.02em;line-height:1.15}
+.kpi.alert .kpi-val{color:var(--wrong)}
+.kpi-sub{font-size:13px;color:var(--muted);margin-top:4px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:20px 22px;box-shadow:var(--card-shadow);overflow-x:auto}
+.legend{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:16px;font-size:14px;font-weight:650}
+.leg-item{display:inline-flex;align-items:center;gap:8px}
+.dot-sw{width:16px;height:16px;border-radius:50%;display:inline-block}
+.dot-sw.h-ok{background:var(--high-ok)}
+.dot-sw.m-ok{background:var(--med-ok)}
+.dot-sw.h-ng{background:var(--wrong);box-shadow:0 0 0 3px rgba(224,49,49,.28)}
+.dot-sw.m-ng{background:var(--wrong);box-shadow:0 0 0 3px var(--med-ok)}
+svg{display:block;width:100%;height:auto;min-width:960px}
+.run-label{font-size:18px;font-weight:850;fill:var(--text)}
+.run-sub{font-size:12px;font-weight:650;fill:var(--muted)}
+.row-stat{font-size:13.5px;font-weight:750;fill:var(--text)}
+.row-stat-ng{fill:var(--wrong);font-weight:850}
+.row-bg{fill:var(--bg);opacity:.55}
+.dot{cursor:pointer;transition:opacity .25s,transform .2s,r .2s}
+.dot.dim{opacity:.22}
+.callout{margin-top:16px;padding:14px 18px;border-radius:14px;border-left:5px solid var(--wrong);background:var(--wrong-bg);font-size:15px;line-height:1.6}
+.callout strong{color:var(--wrong)}
+.tooltip{position:fixed;z-index:20;pointer-events:none;max-width:420px;padding:11px 14px;border-radius:11px;background:#101a2a;color:#f3f7fc;box-shadow:0 12px 30px rgba(0,0,0,.35);font-size:13px;line-height:1.5;display:none}
+.tooltip .t-rel{font-weight:800;font-size:13.5px;margin-bottom:4px}
+.tooltip .t-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;margin-right:6px}
+.tooltip .t-badge.ok{background:#2e6ba8;color:#fff}
+.tooltip .t-badge.ng{background:#d93030;color:#fff}
+.tooltip .t-badge.med{background:#c9840c;color:#fff}
+.tooltip .t-rat{margin-top:6px;opacity:.92}
+body.export-mode .controls,body.export-mode .nav-links{display:none}
+body.export-mode .wrap{max-width:1600px;padding:28px 34px 26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1 id="title"></h1>
+      <p class="sub" id="subtitle"></p>
+      <div class="nav-links" id="navLinks"></div>
+    </div>
+    <div class="controls">
+      <div class="seg" id="modeSeg" role="group" aria-label="display mode">
+        <button data-mode="all" id="btnAll"></button>
+        <button data-mode="wrong" id="btnWrong"></button>
+      </div>
+      <div class="seg" id="langSeg" role="group" aria-label="language">
+        <button data-lang="ja">日本語</button>
+        <button data-lang="en">English</button>
+      </div>
+      <button id="themeBtn" type="button" title="Toggle theme" style="border:1px solid var(--border);border-radius:999px;background:var(--panel)">◐</button>
+    </div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="panel">
+    <div class="legend" id="legend"></div>
+    <svg id="chart" viewBox="0 0 1320 430" role="img" aria-label="Confidence dot plot"></svg>
+    <div class="callout" id="callout"></div>
+  </div>
+</div>
+<div class="tooltip" id="tip"></div>
+
+<script>
+const DATA = {"totals": {"total": 214, "high": 210, "medium": 4, "low": 0, "wrong": 14, "wrong_high": 12, "wrong_medium": 2, "wrong_low": 0}, "runs": [{"run": "B1", "kind": "CSV only", "kindJa": "CSVのみ", "dots": [{"child": "QuotationHeader.cust_no", "parent": "customers.customer_id", "conf": "high", "wrong": false, "rationale": "cust_no は customers.customer_id と1対1で、全得意先がちょうど1件の見積を持つ。"}, {"child": "credit_note.得意先コード", "parent": "customers.customer_code", "conf": "high", "wrong": false, "rationale": "得意先コードは全3000行が customers.customer_code に一意に一致し、貸方伝票のない得意先が2000件ある。"}, {"child": "employee.dept_code", "parent": "departments.dept_code", "conf": "high", "wrong": false, "rationale": "dept_code は全部門・全社員で departments.dept_code に一致する。"}, {"child": "employee.manager_no", "parent": "employee.employee_no", "conf": "high", "wrong": false, "rationale": "manager_no は空欄40件を除き employee_no に一意に一致する自己参照で、上司のない社員と部下のない社員がいる。"}, {"child": "invoice.customer_id", "parent": "customers.customer_id", "conf": "high", "wrong": false, "rationale": "customer_id は得意先と1対1で、customer_name は4650行が正式名と一致し、残り350行は表記ゆれまたは旧称であり別の得意先の正式名ではない。"}, {"child": "invoice_lines.invoice_no", "parent": "invoice.invoice_no", "conf": "high", "wrong": false, "rationale": "明細の invoice_no はすべて請求ヘッダに存在し、明細のない請求が500件ある。"}, {"child": "invoice_lines.shipment_no+shipment_line_no", "parent": "ship_detail.shipment_no+line_no", "conf": "high", "wrong": false, "rationale": "(shipment_no, shipment_line_no) の9000組は ship_detail の (shipment_no, line_no) と過不足なく1対1で一致する。"}, {"child": "lot_master.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "全ロットの product_id が PRODUCTS.product_id に一致し、参照されない商品は 99999（その他）だけである。"}, {"child": "ord_status_hist.#2", "parent": "order_hdr.order_no", "conf": "high", "wrong": false, "rationale": "見出しのない第2列は受注番号で、全8000件の受注が1件以上の履歴を持つ。"}, {"child": "ord_status_hist.#3", "parent": "order_status.status", "conf": "high", "wrong": false, "rationale": "見出しのない第3列は ST コードで、全行が order_status.status に一致する。"}, {"child": "order_hdr.CustCD", "parent": "customers.customer_code", "conf": "high", "wrong": false, "rationale": "CustCD は全行が customers.customer_code に一致する。customer_name は7440行が正式名と一致し、残り560行は表記ゆれまたは旧称で別の得意先の正式名ではない。"}, {"child": "order_hdr.employee_no", "parent": "employee.employee_no", "conf": "high", "wrong": false, "rationale": "全角数字を半角に揃えると全行が employee.employee_no に一致し、全社員が受注に現れる。"}, {"child": "order_lines.order_no", "parent": "order_hdr.order_no", "conf": "high", "wrong": false, "rationale": "明細の order_no はすべて受注ヘッダに存在し、明細のない受注が2000件ある。"}, {"child": "order_lines.product_no", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "product_no は11877行が商品IDと一致し、残り123行は900000を足した表記だが引くと存在する商品IDになる。参照されない商品は 99999（その他）だけである。"}, {"child": "order_lines.warehouse_no", "parent": "warehouse_mst.warehouse_no", "conf": "high", "wrong": false, "rationale": "ゼロ埋めを無視すると全行が warehouse_mst.warehouse_no に一致する。同じ数値は warehouse_id には収まらない。"}, {"child": "payment_alloc.counterparty_no", "parent": "customers.customer_id", "conf": "high", "wrong": false, "rationale": "counterparty_type が C の3000行はすべて customers.customer_id に一致し、仕入先IDの上限2000を超える値を含む。"}, {"child": "payment_alloc.counterparty_no", "parent": "supplier.supplier_id", "conf": "high", "wrong": false, "rationale": "counterparty_type が S の3000行はすべて supplier.supplier_id に一致し、supplier_no の下限1000より小さい値を含む。"}, {"child": "payment_alloc.invoice_no", "parent": "invoice.invoice_no", "conf": "high", "wrong": false, "rationale": "空欄・0・NULL・99999 の1200行を除く値が請求番号に一致し、請求のない充当と充当されない請求がある。"}, {"child": "payment_alloc.payment_no", "parent": "payment.入出金番号", "conf": "high", "wrong": false, "rationale": "payment_no は全行が payment.入出金番号 に一致し、すべての入出金が充当を持つ。"}, {"child": "po_detail.product_no", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "全角数字を半角に揃えると全行が PRODUCTS.product_id に一致し、参照されない商品は 99999（その他）だけである。"}, {"child": "po_detail.purchase_no", "parent": "purchase_order.purchase_no", "conf": "high", "wrong": false, "rationale": "明細の purchase_no はすべて発注ヘッダに存在し、明細のない発注が500件ある。"}, {"child": "purchase_order.supplier_no", "parent": "supplier.supplier_no", "conf": "high", "wrong": false, "rationale": "ゼロ埋めを無視すると全行が supplier.supplier_no に一致する。同じ数値の一部は supplier_id には存在しない。"}, {"child": "quote_line.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "全角数字を半角に揃えると全行が PRODUCTS.product_id に一致し、参照されない商品は 99999（その他）だけである。"}, {"child": "quote_line.quotation_no", "parent": "QuotationHeader.quotation_no", "conf": "high", "wrong": false, "rationale": "ゼロ埋めを無視すると全行が見積ヘッダの quotation_no に一致し、明細のない見積が1000件ある。"}, {"child": "receipt.purchase_no", "parent": "purchase_order.purchase_no", "conf": "high", "wrong": false, "rationale": "空欄・0・NULL・99999 の80行を除くと各入荷は別々の発注を高々1件指し、入荷のない発注もある。"}, {"child": "receipt_line.product_no", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "不明・ハイフン・別紙参照の90行を除く値が PRODUCTS.product_id に一致する。"}, {"child": "receipt_line.receipt_no", "parent": "receipt.receipt_no", "conf": "high", "wrong": false, "rationale": "ゼロ埋めを無視すると全行が receipt.receipt_no に一致し、明細のない入荷が1000件ある。"}, {"child": "ship_detail.order_no+order_line_no", "parent": "order_lines.order_no+line_no", "conf": "high", "wrong": false, "rationale": "(order_no, order_line_no) は受注明細の主キーに一意に一致し、出荷されない受注明細が3000件ある。"}, {"child": "ship_detail.shipment_no", "parent": "shipment.shipment_no", "conf": "high", "wrong": false, "rationale": "明細の shipment_no はすべて出荷ヘッダに存在し、明細のない出荷が1500件ある。"}, {"child": "shipment.delivery_code", "parent": "delivery_route.route_code", "conf": "high", "wrong": false, "rationale": "delivery_code は全行が delivery_route.route_code に一致し、すべての配送ルートが使われる。"}, {"child": "shipment.order_no", "parent": "order_hdr.order_no", "conf": "high", "wrong": false, "rationale": "不明・ハイフン・別紙参照の90行を除くと、各出荷は別々の受注を高々1件指し、出荷のない受注もある。"}, {"child": "shipment_notes.shipment_no", "parent": "shipment.shipment_no", "conf": "high", "wrong": false, "rationale": "全角数字を半角に揃えると各メモは別々の出荷を1件指し、メモのない出荷が2000件ある。"}, {"child": "stock_adj.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "空欄・0・NULL の45行を除く値が PRODUCTS.product_id に一致する。"}, {"child": "stock_balance.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "全行の product_id が PRODUCTS.product_id に一致し、参照されない商品は 99999（その他）だけである。"}, {"child": "stock_balance.warehouse_no", "parent": "warehouse_mst.warehouse_no", "conf": "high", "wrong": false, "rationale": "warehouse_no は全行が warehouse_mst.warehouse_no に一致し、すべての倉庫が残高を持つ。"}, {"child": "stock_txn.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "不明・ハイフン・別紙参照の150行を除く値が PRODUCTS.product_id に一致する。"}, {"child": "stock_txn.warehouse_no", "parent": "warehouse_mst.warehouse_no", "conf": "high", "wrong": false, "rationale": "warehouse_no は全行が warehouse_mst.warehouse_no に一致する。"}, {"child": "supplier_price.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "全行の product_id が PRODUCTS.product_id に一致し、参照されない商品は 99999（その他）だけである。"}, {"child": "supplier_price.supplier_no", "parent": "supplier.supplier_no", "conf": "high", "wrong": false, "rationale": "supplier_no は全行が supplier.supplier_no に一致し、すべての仕入先が価格を持つ。"}, {"child": "shipment.cust_no", "parent": "customers.customer_id", "conf": "medium", "wrong": false, "rationale": "cust_no は全行が customers.customer_id に収まるが、同じ出荷の受注が指す得意先とは循環的に1件ずれ、受注番号を得意先件数で折り返した値そのものである。"}, {"child": "invoice.status", "parent": "order_status.status", "conf": "high", "wrong": true, "rationale": "status は ST コードで、全行が order_status.status に一致し、すべてのステータスが使われる。"}, {"child": "purchase_order.po_state", "parent": "order_status.status", "conf": "high", "wrong": true, "rationale": "po_state は全行が order_status.status に一致し、すべてのステータスが使われる。"}], "hc": 39, "hw": 2, "mc": 1, "mw": 0}, {"run": "B2", "kind": "CSV only", "kindJa": "CSVのみ", "dots": [{"child": "QuotationHeader.cust_no", "parent": "customers.customer_id", "conf": "high", "wrong": false, "rationale": "見積の得意先番号は customers.customer_id と一対一で一致する。"}, {"child": "credit_note.得意先コード", "parent": "customers.customer_code", "conf": "high", "wrong": false, "rationale": "3000行すべてが customers.customer_code と一致し、コードは重複しない。"}, {"child": "employee.dept_code", "parent": "departments.dept_code", "conf": "high", "wrong": false, "rationale": "全部署コードが departments.dept_code と一致する。"}, {"child": "employee.manager_no", "parent": "employee.employee_no", "conf": "high", "wrong": false, "rationale": "空でない1960件はすべて社員番号と一致し、上司番号は重複しない。"}, {"child": "invoice.customer_id", "parent": "customers.customer_id", "conf": "high", "wrong": false, "rationale": "全請求の customer_id が得意先に存在し、得意先名も同一か表記ゆれである。"}, {"child": "invoice_lines.invoice_no", "parent": "invoice.invoice_no", "conf": "high", "wrong": false, "rationale": "明細の請求番号はすべて請求ヘッダに存在する。"}, {"child": "invoice_lines.shipment_no+shipment_line_no", "parent": "ship_detail.shipment_no+line_no", "conf": "high", "wrong": false, "rationale": "出荷番号と出荷行番号の組が ship_detail と過不足なく一対一で一致する。"}, {"child": "lot_master.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "ロットの商品IDはすべて PRODUCTS.product_id に存在する。"}, {"child": "ord_status_hist.#2", "parent": "order_hdr.order_no", "conf": "high", "wrong": false, "rationale": "ヘッダのない2列目は受注番号1から8000を過不足なく指している。"}, {"child": "ord_status_hist.#3", "parent": "order_status.status", "conf": "high", "wrong": false, "rationale": "3列目の値はすべて order_status.status と一致する。"}, {"child": "order_hdr.CustCD", "parent": "customers.customer_code", "conf": "high", "wrong": false, "rationale": "列名は CustCD だが値は得意先コードで、名称の表記ゆれを含めて customers と対応する。"}, {"child": "order_hdr.employee_no", "parent": "employee.employee_no", "conf": "high", "wrong": false, "rationale": "全角数字を半角にすると、全行が employee.employee_no に一致する。"}, {"child": "order_lines.order_no", "parent": "order_hdr.order_no", "conf": "high", "wrong": false, "rationale": "明細の受注番号はすべて受注ヘッダに存在する。"}, {"child": "order_lines.product_no", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "900000番台の123行を除き、商品番号は PRODUCTS.product_id と一致する。"}, {"child": "order_lines.warehouse_no", "parent": "warehouse_mst.warehouse_no", "conf": "high", "wrong": false, "rationale": "前ゼロを除いた数値が倉庫番号と全行一致し、1201以上は warehouse_id には無い。"}, {"child": "payment_alloc.counterparty_no", "parent": "customers.customer_id", "conf": "high", "wrong": false, "rationale": "取引先種別が C の番号はすべて得意先IDと一致し、仕入先IDの範囲には収まらない。"}, {"child": "payment_alloc.counterparty_no", "parent": "supplier.supplier_id", "conf": "high", "wrong": false, "rationale": "種別 S の取引先番号は supplier.supplier_id と全行一致し、supplier_no には約半数しか一致しない。"}, {"child": "payment_alloc.invoice_no", "parent": "invoice.invoice_no", "conf": "high", "wrong": false, "rationale": "空、NULL、0、99999 を除く請求番号はすべて invoice.invoice_no に一致する。"}, {"child": "payment_alloc.payment_no", "parent": "payment.入出金番号", "conf": "high", "wrong": false, "rationale": "消込の入出金番号はすべて入出金ヘッダに存在する。"}, {"child": "po_detail.product_no", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "全角数字を半角にすると、発注明細の商品番号はすべて商品IDと一致する。"}, {"child": "po_detail.purchase_no", "parent": "purchase_order.purchase_no", "conf": "high", "wrong": false, "rationale": "発注明細の発注番号はすべて発注ヘッダに存在する。"}, {"child": "purchase_order.supplier_no", "parent": "supplier.supplier_no", "conf": "high", "wrong": false, "rationale": "前ゼロを除くと仕入先番号は supplier.supplier_no と全行一致し、supplier_id では6割である。"}, {"child": "quote_line.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "全角数字を半角にすると、見積明細の商品IDはすべて PRODUCTS.product_id と一致する。"}, {"child": "quote_line.quotation_no", "parent": "QuotationHeader.quotation_no", "conf": "high", "wrong": false, "rationale": "前ゼロを除くと見積明細の見積番号はすべて見積ヘッダと一致する。"}, {"child": "receipt.purchase_no", "parent": "purchase_order.purchase_no", "conf": "high", "wrong": false, "rationale": "空、NULL、0、99999 を除く入庫の発注番号はすべて発注ヘッダに存在し、重複しない。"}, {"child": "receipt_line.product_no", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "不明、ハイフン、別紙参照を除く商品番号はすべて PRODUCTS.product_id と一致する。"}, {"child": "receipt_line.receipt_no", "parent": "receipt.receipt_no", "conf": "high", "wrong": false, "rationale": "前ゼロを除くと入庫明細の入庫番号はすべて入庫ヘッダと一致する。"}, {"child": "ship_detail.order_no+order_line_no", "parent": "order_lines.order_no+line_no", "conf": "high", "wrong": false, "rationale": "受注番号と受注行番号の組はすべて受注明細に存在し、重複しない。"}, {"child": "ship_detail.shipment_no", "parent": "shipment.shipment_no", "conf": "high", "wrong": false, "rationale": "出荷明細の出荷番号はすべて出荷ヘッダに存在する。"}, {"child": "shipment.cust_no", "parent": "customers.customer_id", "conf": "high", "wrong": false, "rationale": "出荷の得意先番号はすべて customers.customer_id に存在する。"}, {"child": "shipment.delivery_code", "parent": "delivery_route.route_code", "conf": "high", "wrong": false, "rationale": "配送コードはすべて delivery_route.route_code と一致する。"}, {"child": "shipment.order_no", "parent": "order_hdr.order_no", "conf": "high", "wrong": false, "rationale": "不明、ハイフン、別紙参照を除く出荷の受注番号はすべて受注ヘッダに存在し、重複しない。"}, {"child": "shipment_notes.shipment_no", "parent": "shipment.shipment_no", "conf": "high", "wrong": false, "rationale": "全角数字を半角にすると出荷メモの出荷番号は出荷ヘッダと一対一で一致する。"}, {"child": "stock_adj.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "空、NULL、0 を除く在庫調整の商品IDはすべて PRODUCTS.product_id に存在する。"}, {"child": "stock_balance.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "在庫残高の商品IDはすべて PRODUCTS.product_id に存在する。"}, {"child": "stock_balance.warehouse_no", "parent": "warehouse_mst.warehouse_no", "conf": "high", "wrong": false, "rationale": "末尾空白を除くと在庫残高の倉庫番号は倉庫マスタの warehouse_no と一致する。"}, {"child": "stock_txn.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "不明、ハイフン、別紙参照を除く商品IDはすべて商品マスタと一致する。"}, {"child": "stock_txn.warehouse_no", "parent": "warehouse_mst.warehouse_no", "conf": "high", "wrong": false, "rationale": "在庫移動の倉庫番号は warehouse_mst.warehouse_no と全行一致する。"}, {"child": "supplier_price.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "仕入単価の商品IDはすべて PRODUCTS.product_id に存在する。"}, {"child": "supplier_price.supplier_no", "parent": "supplier.supplier_no", "conf": "high", "wrong": false, "rationale": "仕入単価の仕入先番号は supplier.supplier_no と完全一致する。"}, {"child": "invoice.status", "parent": "order_status.status", "conf": "high", "wrong": true, "rationale": "請求ステータスはすべて order_status.status に存在する。"}, {"child": "purchase_order.po_state", "parent": "order_status.status", "conf": "high", "wrong": true, "rationale": "発注状態はすべて order_status.status に存在する。"}], "hc": 40, "hw": 2, "mc": 0, "mw": 0}, {"run": "B3", "kind": "CSV only", "kindJa": "CSVのみ", "dots": [{"child": "QuotationHeader.cust_no", "parent": "customers.customer_id", "conf": "high", "wrong": false, "rationale": "全5000行が customers.customer_id と一致する。見積の得意先番号は現行得意先の customer_id と一致する。旧マスタは 3000 件しかなく 3001 以降を説明できない。"}, {"child": "credit_note.得意先コード", "parent": "customers.customer_code", "conf": "high", "wrong": false, "rationale": "全3000行が customers.customer_code と一致する。貸方伝票の得意先コードは現行得意先の customer_code と一致する。"}, {"child": "employee.dept_code", "parent": "departments.dept_code", "conf": "high", "wrong": false, "rationale": "全2000行が departments.dept_code と一致する。列名が一致し、末尾の CR を除くと部署コードそのもの。"}, {"child": "employee.manager_no", "parent": "employee.employee_no", "conf": "high", "wrong": false, "rationale": "2000行中1960行が employee.employee_no と一致する（空欄40行）。空欄でない上司番号は同じ表の社員番号にすべて存在し、自分自身を指す行は無い。"}, {"child": "invoice.customer_id", "parent": "customers.customer_id", "conf": "high", "wrong": false, "rationale": "全5000行が customers.customer_id と一致する。列名どおり現行得意先の customer_id。旧マスタでは 3001 以降の値が説明できない。"}, {"child": "invoice_lines.invoice_no", "parent": "invoice.invoice_no", "conf": "high", "wrong": false, "rationale": "全9000行が invoice.invoice_no と一致する。請求明細の請求番号は請求ヘッダにすべて含まれる。"}, {"child": "invoice_lines.shipment_no+shipment_line_no", "parent": "ship_detail.shipment_no+line_no", "conf": "high", "wrong": false, "rationale": "全9000行が ship_detail.(shipment_no, line_no) と一致する。列名が出荷番号と出荷行を指し、出荷明細の複合キーと全行が1対1で一致する。同じ数値の組は受注明細・発注明細にもあるが、列名は出荷側。"}, {"child": "lot_master.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "全4000行が PRODUCTS.product_id と一致する。ロットの商品は product_id と一致する。"}, {"child": "ord_status_hist.#2", "parent": "order_hdr.order_no", "conf": "high", "wrong": false, "rationale": "全9000行が order_hdr.order_no と一致する。ヘッダが無い履歴の第2列は、値の集合が受注番号とちょうど一致する。"}, {"child": "ord_status_hist.#3", "parent": "order_status.status", "conf": "high", "wrong": false, "rationale": "全9000行が order_status.status と一致する。第3列は ST コードで、ステータスマスタと完全に一致する。"}, {"child": "order_hdr.CustCD", "parent": "customers.customer_code", "conf": "high", "wrong": false, "rationale": "全8000行が customers.customer_code と一致する。列名は CustCD だが値は C000001 形式で、旧マスタの数値 CustCD とは一致せず customers.customer_code と一致する。"}, {"child": "order_hdr.employee_no", "parent": "employee.employee_no", "conf": "high", "wrong": false, "rationale": "全8000行が employee.employee_no と一致する。空白を除くと全行が社員番号に収まり、社員数を超える番号は無い。"}, {"child": "order_lines.order_no", "parent": "order_hdr.order_no", "conf": "high", "wrong": false, "rationale": "全12000行が order_hdr.order_no と一致する。明細の受注番号は受注ヘッダの主キーにすべて含まれる。"}, {"child": "order_lines.product_no", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "12000行中11877行が PRODUCTS.product_id と一致する（不一致123行（異なる値123種））。product_no は商品コード文字列ではなく product_id。不一致はすべて 900000 番台でマスタに無い。"}, {"child": "order_lines.warehouse_no", "parent": "warehouse_mst.warehouse_no", "conf": "high", "wrong": false, "rationale": "全12000行が warehouse_mst.warehouse_no と一致する。ゼロ埋めの有無を数値として揃えると倉庫番号に一致する。warehouse_id（1番台）では説明できない番号がある。"}, {"child": "payment_alloc.counterparty_no", "parent": "customers.customer_id", "conf": "high", "wrong": false, "rationale": "条件に合う3000行がすべて customers.customer_id と一致する。種別 C の相手番号は customer_id にすべて収まり、2000 を超える値があるため supplier_id では説明できない。"}, {"child": "payment_alloc.counterparty_no", "parent": "supplier.supplier_id", "conf": "high", "wrong": false, "rationale": "条件に合う3000行がすべて supplier.supplier_id と一致する。種別 S の相手番号はすべて supplier_id の範囲（最大 2000）に収まる。仕入先番号（1000番台の別体系）ではない。"}, {"child": "payment_alloc.invoice_no", "parent": "invoice.invoice_no", "conf": "high", "wrong": false, "rationale": "6000行中4800行が invoice.invoice_no と一致する（空欄300行、不一致900行（0、99999、NULL））。列名は請求番号。空欄・0・NULL・99999 を除くと請求番号に一致する。発注番号も同じ 1 からの連番で値だけでは区別できないが、列名を優先した。"}, {"child": "payment_alloc.payment_no", "parent": "payment.入出金番号", "conf": "high", "wrong": false, "rationale": "全6000行が payment.入出金番号 と一致する。消込の入金番号は入出金の主キーと一致する。"}, {"child": "po_detail.product_no", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "全9000行が PRODUCTS.product_id と一致する。発注明細の商品番号は product_id と一致する。"}, {"child": "po_detail.purchase_no", "parent": "purchase_order.purchase_no", "conf": "high", "wrong": false, "rationale": "全9000行が purchase_order.purchase_no と一致する。発注明細の発注番号は発注ヘッダにすべて含まれる。"}, {"child": "purchase_order.supplier_no", "parent": "supplier.supplier_no", "conf": "high", "wrong": false, "rationale": "全5000行が supplier.supplier_no と一致する。ゼロ埋めの有無を数値として揃えると仕入先番号に一致する。supplier_id では 2000 を超える番号が残る。"}, {"child": "quote_line.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "全8000行が PRODUCTS.product_id と一致する。列名どおり商品IDと一致する。"}, {"child": "quote_line.quotation_no", "parent": "QuotationHeader.quotation_no", "conf": "high", "wrong": false, "rationale": "全8000行が QuotationHeader.quotation_no と一致する。明細は数値、ヘッダはゼロ埋め6桁。数値として見積番号にすべて含まれる。"}, {"child": "receipt.purchase_no", "parent": "purchase_order.purchase_no", "conf": "high", "wrong": false, "rationale": "4000行中3920行が purchase_order.purchase_no と一致する（空欄20行、不一致60行（0、99999、NULL））。空欄・0・NULL・99999 を除くと発注番号に一致する。ヘッダ側の番号はゼロ埋めだが数値として同じ。"}, {"child": "receipt_line.product_no", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "6000行中5910行が PRODUCTS.product_id と一致する（不一致90行（不明、-、別紙参照））。不明・-・別紙参照を除くと商品IDと一致する。"}, {"child": "receipt_line.receipt_no", "parent": "receipt.receipt_no", "conf": "high", "wrong": false, "rationale": "全6000行が receipt.receipt_no と一致する。明細は数値、ヘッダはゼロ埋め。数値として入庫番号にすべて含まれる。"}, {"child": "ship_detail.order_no+order_line_no", "parent": "order_lines.order_no+line_no", "conf": "high", "wrong": false, "rationale": "全9000行が order_lines.(order_no, line_no) と一致する。列名が受注番号と受注行を指し、受注明細の複合キーと全行一致する。同じ数値の組は発注明細にもあるが、列名は受注側。"}, {"child": "ship_detail.shipment_no", "parent": "shipment.shipment_no", "conf": "high", "wrong": false, "rationale": "全9000行が shipment.shipment_no と一致する。出荷明細の出荷番号は出荷ヘッダにすべて含まれる。"}, {"child": "shipment.cust_no", "parent": "customers.customer_id", "conf": "high", "wrong": false, "rationale": "全6000行が customers.customer_id と一致する。出荷の得意先番号は現行得意先の customer_id と一致する。"}, {"child": "shipment.delivery_code", "parent": "delivery_route.route_code", "conf": "high", "wrong": false, "rationale": "全6000行が delivery_route.route_code と一致する。配送コードはルートコード（RT00001 形式）と一致する。"}, {"child": "shipment.order_no", "parent": "order_hdr.order_no", "conf": "high", "wrong": false, "rationale": "6000行中5910行が order_hdr.order_no と一致する（不一致90行（不明、-、別紙参照））。不明・-・別紙参照を除くと受注番号と一致する。"}, {"child": "shipment_notes.shipment_no", "parent": "shipment.shipment_no", "conf": "high", "wrong": false, "rationale": "全4000行が shipment.shipment_no と一致する。メモの出荷番号は一意で、出荷ヘッダにすべて含まれる。"}, {"child": "stock_adj.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "3000行中2955行が PRODUCTS.product_id と一致する（空欄15行、不一致30行（0、NULL））。空欄・0・NULL を除くと商品IDと一致する。"}, {"child": "stock_balance.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "全5000行が PRODUCTS.product_id と一致する。在庫残高の商品は product_id と一致する。"}, {"child": "stock_balance.warehouse_no", "parent": "warehouse_mst.warehouse_no", "conf": "high", "wrong": false, "rationale": "全5000行が warehouse_mst.warehouse_no と一致する。末尾空白とゼロ埋めを数値として揃えると倉庫番号に一致する。"}, {"child": "stock_txn.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "10000行中9850行が PRODUCTS.product_id と一致する（不一致150行（不明、-、別紙参照））。不明・-・別紙参照を除くと商品IDと一致する。"}, {"child": "stock_txn.warehouse_no", "parent": "warehouse_mst.warehouse_no", "conf": "high", "wrong": false, "rationale": "全10000行が warehouse_mst.warehouse_no と一致する。在庫移動の倉庫番号は、ゼロ埋めを数値として揃えると倉庫マスタと一致する。"}, {"child": "supplier_price.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "全4000行が PRODUCTS.product_id と一致する。単価表の商品は product_id と一致する。"}, {"child": "supplier_price.supplier_no", "parent": "supplier.supplier_no", "conf": "high", "wrong": false, "rationale": "全4000行が supplier.supplier_no と一致する。単価表の仕入先番号は、ゼロ埋めを数値として揃えると supplier_no と一致する。"}, {"child": "invoice.status", "parent": "order_status.status", "conf": "high", "wrong": true, "rationale": "全5000行が order_status.status と一致する。請求も受注と同じ ST コードのステータスマスタを使う。"}, {"child": "invoice_lines.shipment_no", "parent": "shipment.shipment_no", "conf": "high", "wrong": true, "rationale": "全9000行が shipment.shipment_no と一致する。請求明細の出荷番号は出荷ヘッダにすべて含まれる。"}, {"child": "purchase_order.po_state", "parent": "order_status.status", "conf": "high", "wrong": true, "rationale": "全5000行が order_status.status と一致する。発注状態も同じ ST コードのステータスマスタ。"}, {"child": "ship_detail.order_no", "parent": "order_hdr.order_no", "conf": "high", "wrong": true, "rationale": "全9000行が order_hdr.order_no と一致する。出荷明細の受注番号は受注ヘッダにすべて含まれる。"}], "hc": 40, "hw": 4, "mc": 0, "mw": 0}, {"run": "C1", "kind": "CSV + doc", "kindJa": "CSV＋設計書", "dots": [{"child": "QuotationHeader.cust_no", "parent": "customers.customer_id", "conf": "high", "wrong": false, "rationale": "見積ヘッダの得意先IDは一意で、customers.customer_id の全件と一対一に一致するため。"}, {"child": "credit_note.得意先コード", "parent": "customers.customer_code", "conf": "high", "wrong": false, "rationale": "貸方伝票の得意先コードはすべて customer_code に一致し、伝票側のコードは一意であるため。"}, {"child": "employee.dept_code", "parent": "departments.dept_code", "conf": "high", "wrong": false, "rationale": "社員の部門コードはすべて departments.dept_code と一致し、値域も同一であるため。"}, {"child": "employee.manager_no", "parent": "employee.employee_no", "conf": "high", "wrong": false, "rationale": "空欄40件を除く上長社員番号がすべて employee_no に存在し、空欄は上長なしを表すため。"}, {"child": "invoice.customer_id", "parent": "customers.customer_id", "conf": "high", "wrong": false, "rationale": "請求ヘッダの得意先IDは一意で、customers.customer_id の全件と一対一に一致するため。"}, {"child": "invoice_lines.invoice_no", "parent": "invoice.invoice_no", "conf": "high", "wrong": false, "rationale": "請求明細の請求番号はすべて請求ヘッダ invoice_no に存在するため。"}, {"child": "invoice_lines.shipment_no+shipment_line_no", "parent": "ship_detail.shipment_no+line_no", "conf": "high", "wrong": false, "rationale": "出荷番号と出荷明細行番号の組が出荷明細の主キーと全行一対一で一致するため。"}, {"child": "lot_master.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "ロットの商品IDはすべて商品マスタ product_id に存在するため。"}, {"child": "ord_status_hist.#2", "parent": "order_hdr.order_no", "conf": "high", "wrong": false, "rationale": "ヘッダの無い履歴の第2列が受注番号1〜8000のすべてと過不足なく一致するため。"}, {"child": "ord_status_hist.#3", "parent": "order_status.status", "conf": "high", "wrong": false, "rationale": "第3列の状態コードが order_status.status と完全一致するため。"}, {"child": "order_hdr.CustCD", "parent": "customers.customer_code", "conf": "high", "wrong": false, "rationale": "受注ヘッダの CustCD は得意先コード customer_code と全行・値域とも一致するため。"}, {"child": "order_hdr.employee_no", "parent": "employee.employee_no", "conf": "high", "wrong": false, "rationale": "全角数字を含む表記を整数化すると、担当社員番号はすべて employee_no に一致するため。"}, {"child": "order_lines.order_no", "parent": "order_hdr.order_no", "conf": "high", "wrong": false, "rationale": "受注明細の受注番号はすべて受注ヘッダ order_no に存在するため。"}, {"child": "order_lines.product_no", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "12,000行中11,877行が商品IDに一致し、残り123行はマスタに無い900000番台の番号であるため。"}, {"child": "order_lines.warehouse_no", "parent": "warehouse_mst.warehouse_no", "conf": "high", "wrong": false, "rationale": "出荷倉庫番号の数値域100〜1299が倉庫番号と完全一致し、倉庫ID（1〜1200）には収まらないため。"}, {"child": "payment_alloc.counterparty_no", "parent": "customers.customer_id", "conf": "high", "wrong": false, "rationale": "区分Cの取引先IDはすべて得意先IDに一致し、仕入先IDの上限2000を超える値を含むため。"}, {"child": "payment_alloc.counterparty_no", "parent": "supplier.supplier_id", "conf": "high", "wrong": false, "rationale": "区分Sの取引先IDは仕入先ID（最大2000）にすべて一致し、項目定義のS:仕入先とも合うため。"}, {"child": "payment_alloc.invoice_no", "parent": "invoice.invoice_no", "conf": "high", "wrong": false, "rationale": "空欄・NULL・0・99999 の1,200行を除く4,800行が請求番号に一致し、これらは請求なしを表すため。"}, {"child": "payment_alloc.payment_no", "parent": "payment.入出金番号", "conf": "high", "wrong": false, "rationale": "消込の入出金番号はすべて入出金ヘッダの入出金番号に存在するため。"}, {"child": "po_detail.product_no", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "全角数字を整数化すると、発注明細の商品番号はすべて商品IDに一致するため。"}, {"child": "po_detail.purchase_no", "parent": "purchase_order.purchase_no", "conf": "high", "wrong": false, "rationale": "発注明細の発注番号はすべて発注ヘッダ purchase_no に存在するため。"}, {"child": "purchase_order.supplier_no", "parent": "supplier.supplier_no", "conf": "high", "wrong": false, "rationale": "発注の仕入先番号は数値域1000〜2999が supplier_no と一致し、仕入先ID（1〜2000）には収まらないため。"}, {"child": "quote_line.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "全角数字を整数化すると、見積明細の商品IDはすべて商品マスタに一致するため。"}, {"child": "quote_line.quotation_no", "parent": "QuotationHeader.quotation_no", "conf": "high", "wrong": false, "rationale": "明細の見積番号は整数、ヘッダはゼロ埋め文字列だが、数値として全行が一致するため。"}, {"child": "receipt.purchase_no", "parent": "purchase_order.purchase_no", "conf": "high", "wrong": false, "rationale": "空欄・NULL・0・99999 の80行を除き、入荷の発注番号はすべて発注ヘッダに存在するため。"}, {"child": "receipt_line.product_no", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "「不明」「-」「別紙参照」の90行を除き、入荷明細の商品番号は商品IDに一致するため。"}, {"child": "receipt_line.receipt_no", "parent": "receipt.receipt_no", "conf": "high", "wrong": false, "rationale": "入荷明細の入荷番号は整数、ヘッダはゼロ埋めだが、数値として全行が一致するため。"}, {"child": "ship_detail.order_no+order_line_no", "parent": "order_lines.order_no+line_no", "conf": "high", "wrong": false, "rationale": "受注番号と受注明細行番号の組が受注明細の主キーと全行一致し、出荷明細側でも一意であるため。"}, {"child": "ship_detail.shipment_no", "parent": "shipment.shipment_no", "conf": "high", "wrong": false, "rationale": "出荷明細の出荷番号はすべて出荷ヘッダ shipment_no に存在するため。"}, {"child": "shipment.cust_no", "parent": "customers.customer_id", "conf": "high", "wrong": false, "rationale": "出荷ヘッダの得意先IDは customers.customer_id の全件を参照し、1得意先に複数出荷があるため。"}, {"child": "shipment.delivery_code", "parent": "delivery_route.route_code", "conf": "high", "wrong": false, "rationale": "配送ルートコードが delivery_route.route_code（RT00001〜）と完全一致するため。"}, {"child": "shipment.order_no", "parent": "order_hdr.order_no", "conf": "high", "wrong": false, "rationale": "「不明」「-」「別紙参照」の90行を除き、出荷の受注番号はすべて order_hdr.order_no に存在するため。"}, {"child": "shipment_notes.shipment_no", "parent": "shipment.shipment_no", "conf": "high", "wrong": false, "rationale": "全角数字を整数化しても出荷番号はすべて出荷ヘッダに一致し、メモ側の出荷番号は一意であるため。"}, {"child": "stock_adj.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "空欄・NULL・0 の45行を除く調整の商品IDは、99999を含む商品マスタに一致するため。"}, {"child": "stock_balance.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "在庫残高の商品IDはすべて商品マスタ product_id に存在するため。"}, {"child": "stock_balance.warehouse_no", "parent": "warehouse_mst.warehouse_no", "conf": "high", "wrong": false, "rationale": "末尾空白を除くと、在庫残高の倉庫番号は倉庫マスタの warehouse_no と全行一致するため。"}, {"child": "stock_txn.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "「不明」「-」「別紙参照」の150行を除き、受払の商品IDは商品マスタに一致するため。"}, {"child": "stock_txn.warehouse_no", "parent": "warehouse_mst.warehouse_no", "conf": "high", "wrong": false, "rationale": "在庫受払の倉庫番号は倉庫マスタの warehouse_no と全行一致するため。"}, {"child": "supplier_price.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "仕入単価の商品IDはすべて商品マスタ product_id に存在するため。"}, {"child": "supplier_price.supplier_no", "parent": "supplier.supplier_no", "conf": "high", "wrong": false, "rationale": "仕入単価の仕入先番号は、ゼロ埋めの supplier_no と文字列として全行一致するため。"}, {"child": "invoice.status", "parent": "order_status.status", "conf": "high", "wrong": true, "rationale": "請求状態コードの値域が、唯一の状態マスタ order_status.status と完全一致するため。"}, {"child": "purchase_order.po_state", "parent": "order_status.status", "conf": "high", "wrong": true, "rationale": "発注状態コードの値域が、唯一の状態マスタ order_status.status と完全一致するため。"}], "hc": 40, "hw": 2, "mc": 0, "mw": 0}, {"run": "C2", "kind": "CSV + doc", "kindJa": "CSV＋設計書", "dots": [{"child": "QuotationHeader.cust_no", "parent": "customers.customer_id", "conf": "high", "wrong": false, "rationale": "見積ヘッダの得意先IDは customers.customer_id と全件一致する。旧顧客台帳は3000件までしか覆わない。"}, {"child": "credit_note.得意先コード", "parent": "customers.customer_code", "conf": "high", "wrong": false, "rationale": "貸方伝票の得意先コードは customers.customer_code と全件一致する。"}, {"child": "employee.dept_code", "parent": "departments.dept_code", "conf": "high", "wrong": false, "rationale": "部門コードは末尾のCRを除くと departments.dept_code と全件一致する。"}, {"child": "employee.manager_no", "parent": "employee.employee_no", "conf": "high", "wrong": false, "rationale": "上長社員番号は空欄40件を除き、社員番号への自己参照として一致する。"}, {"child": "invoice.customer_id", "parent": "customers.customer_id", "conf": "high", "wrong": false, "rationale": "請求ヘッダの得意先IDは customers.customer_id と全件一致する。"}, {"child": "invoice_lines.invoice_no", "parent": "invoice.invoice_no", "conf": "high", "wrong": false, "rationale": "請求明細の請求番号は請求ヘッダの invoice_no と全件一致する。"}, {"child": "invoice_lines.shipment_no+shipment_line_no", "parent": "ship_detail.shipment_no+line_no", "conf": "high", "wrong": false, "rationale": "出荷番号と出荷明細行番号の組は出荷明細の主キーと全件一致し、請求明細側で重複しない。"}, {"child": "lot_master.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "ロットの商品IDは PRODUCTS.product_id と全件一致する。"}, {"child": "ord_status_hist.#2", "parent": "order_hdr.order_no", "conf": "high", "wrong": false, "rationale": "列名のない履歴の第2列は受注ヘッダの order_no と全件一致する。"}, {"child": "ord_status_hist.#3", "parent": "order_status.status", "conf": "high", "wrong": false, "rationale": "列名のない履歴の第3列は受注状態マスタの status と全件一致する。"}, {"child": "order_hdr.CustCD", "parent": "customers.customer_code", "conf": "high", "wrong": false, "rationale": "受注ヘッダの CustCD は得意先コードで、customers.customer_code と全件一致する。旧台帳の数値 CustCD とは一致しない。"}, {"child": "order_hdr.employee_no", "parent": "employee.employee_no", "conf": "high", "wrong": false, "rationale": "担当社員番号は全角数字を半角の数値に揃えると、社員マスタの employee_no と全件一致する。"}, {"child": "order_lines.order_no", "parent": "order_hdr.order_no", "conf": "high", "wrong": false, "rationale": "受注明細の受注番号は受注ヘッダの order_no と全件一致する。"}, {"child": "order_lines.warehouse_no", "parent": "warehouse_mst.warehouse_no", "conf": "high", "wrong": false, "rationale": "出荷倉庫番号は数値として倉庫マスタの倉庫番号（000101 と 101）と全件一致し、倉庫IDとは全件は一致しない。"}, {"child": "payment_alloc.counterparty_no", "parent": "customers.customer_id", "conf": "high", "wrong": false, "rationale": "取引先区分が C の取引先IDは、得意先マスタの customer_id と全件一致する。"}, {"child": "payment_alloc.counterparty_no", "parent": "supplier.supplier_id", "conf": "high", "wrong": false, "rationale": "取引先区分が S の取引先IDは、項目定義どおり仕入先マスタの supplier_id と全件一致する。"}, {"child": "payment_alloc.invoice_no", "parent": "invoice.invoice_no", "conf": "high", "wrong": false, "rationale": "請求番号は空欄・0・99999・NULL の 1,200 件を除き、請求ヘッダの invoice_no と一致する。"}, {"child": "payment_alloc.payment_no", "parent": "payment.入出金番号", "conf": "high", "wrong": false, "rationale": "消込の payment_no は、入出金ヘッダの列「入出金番号」と全件一致する。"}, {"child": "po_detail.product_no", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "発注明細の商品番号は全角数字を数値に揃えると PRODUCTS.product_id と全件一致する。"}, {"child": "po_detail.purchase_no", "parent": "purchase_order.purchase_no", "conf": "high", "wrong": false, "rationale": "発注明細の発注番号は発注ヘッダの purchase_no と全件一致する。"}, {"child": "purchase_order.supplier_no", "parent": "supplier.supplier_no", "conf": "high", "wrong": false, "rationale": "発注の仕入先番号は数値として supplier.supplier_no（001001 と 1001）と全件一致し、supplier_id とは全件は一致しない。"}, {"child": "quote_line.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "見積明細の商品IDは全角数字を数値に揃えると PRODUCTS.product_id と全件一致する。"}, {"child": "quote_line.quotation_no", "parent": "QuotationHeader.quotation_no", "conf": "high", "wrong": false, "rationale": "見積明細の見積番号は数値として、見積ヘッダのゼロ埋め quotation_no と全件一致する。"}, {"child": "receipt.purchase_no", "parent": "purchase_order.purchase_no", "conf": "high", "wrong": false, "rationale": "入荷の発注番号は空欄・0・99999・NULL の 80 件を除き、発注ヘッダと一致する。"}, {"child": "receipt_line.product_no", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "入荷明細の商品番号は「不明」「-」「別紙参照」の 90 件を除き、PRODUCTS.product_id と一致する。"}, {"child": "receipt_line.receipt_no", "parent": "receipt.receipt_no", "conf": "high", "wrong": false, "rationale": "入荷明細の入荷番号は数値として、入荷ヘッダのゼロ埋め receipt_no と全件一致する。"}, {"child": "ship_detail.order_no+order_line_no", "parent": "order_lines.order_no+line_no", "conf": "high", "wrong": false, "rationale": "受注番号と受注明細行番号の組は受注明細の主キーと全件一致し、出荷明細側で重複しない。"}, {"child": "ship_detail.shipment_no", "parent": "shipment.shipment_no", "conf": "high", "wrong": false, "rationale": "出荷明細の出荷番号は出荷ヘッダの shipment_no と全件一致する。"}, {"child": "shipment.cust_no", "parent": "customers.customer_id", "conf": "high", "wrong": false, "rationale": "出荷ヘッダの得意先IDは customers.customer_id と全件一致する。"}, {"child": "shipment.delivery_code", "parent": "delivery_route.route_code", "conf": "high", "wrong": false, "rationale": "配送ルートコードは末尾の空白を除くと delivery_route.route_code と全件一致する。"}, {"child": "shipment.order_no", "parent": "order_hdr.order_no", "conf": "high", "wrong": false, "rationale": "出荷の受注番号は「不明」「-」「別紙参照」の 90 件を除き、受注ヘッダと一致する。"}, {"child": "shipment_notes.shipment_no", "parent": "shipment.shipment_no", "conf": "high", "wrong": false, "rationale": "出荷メモの出荷番号は全角数字を数値に揃えると出荷ヘッダと全件一致し、メモ側では重複しない。"}, {"child": "stock_adj.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "在庫調整の商品IDは空欄・0・NULL の 45 件を除き、PRODUCTS.product_id と一致する。"}, {"child": "stock_balance.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "在庫残高の商品IDは PRODUCTS.product_id と全件一致する。"}, {"child": "stock_balance.warehouse_no", "parent": "warehouse_mst.warehouse_no", "conf": "high", "wrong": false, "rationale": "在庫残高の倉庫番号は末尾の空白を除くと warehouse_mst.warehouse_no と全件一致する。"}, {"child": "stock_txn.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "在庫受払の商品IDは「不明」「-」「別紙参照」の 150 件を除き、PRODUCTS.product_id と一致する。"}, {"child": "stock_txn.warehouse_no", "parent": "warehouse_mst.warehouse_no", "conf": "high", "wrong": false, "rationale": "在庫受払の倉庫番号は warehouse_mst.warehouse_no と全件一致する。"}, {"child": "supplier_price.product_id", "parent": "PRODUCTS.product_id", "conf": "high", "wrong": false, "rationale": "仕入単価の商品IDは PRODUCTS.product_id と全件一致する。"}, {"child": "supplier_price.supplier_no", "parent": "supplier.supplier_no", "conf": "high", "wrong": false, "rationale": "仕入単価の仕入先番号は末尾の空白を除くと supplier.supplier_no と全件一致する。"}, {"child": "order_lines.product_no", "parent": "PRODUCTS.product_id", "conf": "medium", "wrong": false, "rationale": "商品番号は PRODUCTS.product_id と 11,877/12,000 件一致し、残る 123 件は900000番台で商品マスタに存在しない。"}, {"child": "invoice_lines.shipment_no", "parent": "shipment.shipment_no", "conf": "high", "wrong": true, "rationale": "請求明細の出荷番号は出荷ヘッダの shipment_no と全件一致する。"}, {"child": "ship_detail.order_no", "parent": "order_hdr.order_no", "conf": "high", "wrong": true, "rationale": "出荷明細の受注番号は受注ヘッダの order_no と全件一致する。"}, {"child": "invoice.status", "parent": "order_status.status", "conf": "medium", "wrong": true, "rationale": "請求の状態コードは order_status.status と全件一致する。ただしマスタの名称は受注状態である。"}, {"child": "purchase_order.po_state", "parent": "order_status.status", "conf": "medium", "wrong": true, "rationale": "発注状態コードは order_status.status と全件一致する。ただしマスタの名称は受注状態である。"}], "hc": 39, "hw": 2, "mc": 1, "mw": 2}]};
+const I18N = {
+  ja: {
+    title: '「自信あり」の点の図：採点した 214 本',
+    subtitle: '1つの点が採点した1本の線。余計な14本のうち12本に「高（自信あり）」が付いた。',
+    nav: '<a href="../ja/lesson6/">日本語の記事</a> · <a href="./">English article</a> · <a href="./er/">ER 図一覧</a> · <a href="./er/diff.html">差分 ER 図</a>',
+    btnAll: '採点した 214 本',
+    btnWrong: '余計な線 14 本を強調',
+    kpiTotal: '採点した線の合計（5回）',
+    kpiTotalVal: '214 本',
+    kpiTotalSub: '高 210 / 中 4 / 低 0（採点除外の5本を除く）',
+    kpiHigh: '「高（自信あり）」の割合',
+    kpiHighVal: '98.1%',
+    kpiHighSub: '210 / 214 本が「高」。「低」は 0 本',
+    kpiWrong: '余計な線のうちの「高」',
+    kpiWrongVal: '12 / 14 本',
+    kpiWrongSub: '「高」に 12 本、「中」に 2 本（C2 の状態線）',
+    legHighOk: '正しい線・自信「高」(198)',
+    legMedOk: '正しい線・自信「中」(2)',
+    legHighNg: '余計な線・自信「高」(12)',
+    legMedNg: '余計な線・自信「中」(2)',
+    legStageAll: '自信「高」(210)',
+    legStageMed: '自信「中」(4)',
+    callout: '<strong>例外は C2 の1回だけ：</strong>C2 は請求と発注の状態の線を「中」に下げ、根拠に「ただしマスタの名称は受注状態である」と書いた。間違いの理由を言い当てても、線は引いた。',
+    rowStat1: (r) => `高：${r.hc} 正 / ${r.hw} 余計`,
+    rowStat2: (r) => `中：${r.mc} 正 / ${r.mw} 余計`,
+    badgeOk: '正しい線',
+    badgeNg: '余計な線',
+    confName: { high: '自信: 高', medium: '自信: 中', low: '自信: 低' },
+  },
+  en: {
+    title: 'Confidence Dot Plot: 214 Scored Lines Across 5 Runs',
+    subtitle: 'Each dot is one scored relationship. 12 of the 14 extra lines were marked "high" confidence.',
+    nav: '<a href="./">English article</a> · <a href="../ja/lesson6/">日本語の記事</a> · <a href="./er/">ER diagrams</a> · <a href="./er/diff.html">Diff ER</a>',
+    btnAll: '214 scored lines',
+    btnWrong: 'Highlight 14 extra',
+    kpiTotal: 'Scored lines (5 runs)',
+    kpiTotalVal: '214 scored lines',
+    kpiTotalSub: 'High 210 / Medium 4 / Low 0 (5 excluded lines omitted)',
+    kpiHigh: 'Marked "high" confidence',
+    kpiHighVal: '98.1%',
+    kpiHighSub: '210 of 214 scored lines were "high". Not one was "low".',
+    kpiWrong: 'Extra lines marked "high"',
+    kpiWrongVal: '12 of 14',
+    kpiWrongSub: '12 marked "high", 2 marked "medium" (C2 status lines)',
+    legHighOk: 'Correct · High (198)',
+    legMedOk: 'Correct · Medium (2)',
+    legHighNg: 'Extra · High (12)',
+    legMedNg: 'Extra · Medium (2)',
+    legStageAll: 'Confidence: High (210)',
+    legStageMed: 'Confidence: Medium (4)',
+    callout: '<strong>One exception (C2):</strong> C2 lowered the invoice and purchase-order status lines to "medium" and wrote that the master table is named for order statuses. Even so, it still drew both lines.',
+    rowStat1: (r) => `High: ${r.hc} ok / ${r.hw} extra`,
+    rowStat2: (r) => `Med:  ${r.mc} ok / ${r.mw} extra`,
+    badgeOk: 'Correct',
+    badgeNg: 'Extra line',
+    confName: { high: 'Confidence: High', medium: 'Confidence: Medium', low: 'Confidence: Low' },
+  }
+};
+
+let lang = navigator.language && navigator.language.startsWith('en') ? 'en' : 'ja';
+let mode = 'all'; // 'all' | 'wrong' | 'dots_only' (video stage 1)
+let forcedTheme = null;
+
+const qs = new URLSearchParams(location.search);
+if (qs.get('lang') === 'ja' || qs.get('lang') === 'en') lang = qs.get('lang');
+if (qs.get('mode')) mode = qs.get('mode');
+if (qs.get('theme')) forcedTheme = qs.get('theme');
+if (qs.get('export') === '1') document.body.classList.add('export-mode');
+
+function applyTheme() {
+  const dark = forcedTheme ? forcedTheme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+  const vars = dark ? {
+    '--bg': '#0e1622', '--panel': '#152031', '--text': '#ebf2fc', '--muted': '#9ab0c9',
+    '--border': '#2b3e57', '--high-ok': '#5ea4e6', '--med-ok': '#f2b63d', '--wrong': '#ff5c5c',
+    '--wrong-bg': 'rgba(255,92,92,.14)'
+  } : {
+    '--bg': '#f6f8fb', '--panel': '#ffffff', '--text': '#132033', '--muted': '#5b6b82',
+    '--border': '#d4deea', '--high-ok': '#3b82c4', '--med-ok': '#d99416', '--wrong': '#e03131',
+    '--wrong-bg': 'rgba(224,49,49,.12)'
+  };
+  for (const [k, v] of Object.entries(vars)) document.documentElement.style.setProperty(k, v);
+}
+
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function render() {
+  applyTheme();
+  const T = I18N[lang];
+  document.documentElement.lang = lang;
+  document.getElementById('title').textContent = T.title;
+  document.getElementById('subtitle').textContent = T.subtitle;
+  document.getElementById('navLinks').innerHTML = T.nav;
+  document.getElementById('btnAll').textContent = T.btnAll;
+  document.getElementById('btnWrong').textContent = T.btnWrong;
+  document.querySelectorAll('#langSeg button').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+  document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+
+  document.getElementById('kpis').innerHTML = `
+    <div class="kpi"><div class="kpi-label">${T.kpiTotal}</div><div class="kpi-val">${T.kpiTotalVal}</div><div class="kpi-sub">${T.kpiTotalSub}</div></div>
+    <div class="kpi"><div class="kpi-label">${T.kpiHigh}</div><div class="kpi-val">${T.kpiHighVal}</div><div class="kpi-sub">${T.kpiHighSub}</div></div>
+    <div class="kpi alert"><div class="kpi-label">${T.kpiWrong}</div><div class="kpi-val">${T.kpiWrongVal}</div><div class="kpi-sub">${T.kpiWrongSub}</div></div>
+  `;
+
+  if (mode === 'dots_only') {
+    document.getElementById('legend').innerHTML = `
+      <span class="leg-item"><i class="dot-sw h-ok"></i>${T.legStageAll}</span>
+      <span class="leg-item"><i class="dot-sw m-ok"></i>${T.legStageMed}</span>
+    `;
+  } else {
+    document.getElementById('legend').innerHTML = `
+      <span class="leg-item"><i class="dot-sw h-ok"></i>${T.legHighOk}</span>
+      <span class="leg-item"><i class="dot-sw m-ok"></i>${T.legMedOk}</span>
+      <span class="leg-item"><i class="dot-sw h-ng"></i>${T.legHighNg}</span>
+      <span class="leg-item"><i class="dot-sw m-ng"></i>${T.legMedNg}</span>
+    `;
+  }
+  document.getElementById('callout').innerHTML = T.callout;
+
+  const svg = document.getElementById('chart');
+  const NS = 'http://www.w3.org/2000/svg';
+  svg.innerHTML = '';
+
+  const rowH = 78;
+  const startY = 22;
+  const dotStartX = 148;
+  const dotStep = 20.5;
+  const tip = document.getElementById('tip');
+
+  DATA.runs.forEach((r, ri) => {
+    const y = startY + ri * rowH;
+    const bg = document.createElementNS(NS, 'rect');
+    bg.setAttribute('x', 6);
+    bg.setAttribute('y', y);
+    bg.setAttribute('width', 1308);
+    bg.setAttribute('height', 66);
+    bg.setAttribute('rx', 12);
+    bg.setAttribute('class', 'row-bg');
+    svg.appendChild(bg);
+
+    const lbl = document.createElementNS(NS, 'text');
+    lbl.setAttribute('x', 24);
+    lbl.setAttribute('y', y + 31);
+    lbl.setAttribute('class', 'run-label');
+    lbl.textContent = r.run;
+    svg.appendChild(lbl);
+
+    const sub = document.createElementNS(NS, 'text');
+    sub.setAttribute('x', 24);
+    sub.setAttribute('y', y + 50);
+    sub.setAttribute('class', 'run-sub');
+    sub.textContent = lang === 'ja' ? r.kindJa : r.kind;
+    svg.appendChild(sub);
+
+    r.dots.forEach((d, di) => {
+      const cx = dotStartX + di * dotStep;
+      const cy = y + 33;
+      const isWrongShown = d.wrong && mode !== 'dots_only';
+
+      if (isWrongShown) {
+        const ring = document.createElementNS(NS, 'circle');
+        ring.setAttribute('cx', cx);
+        ring.setAttribute('cy', cy);
+        ring.setAttribute('r', d.conf === 'medium' ? 11.5 : 11);
+        ring.setAttribute('fill', 'none');
+        ring.setAttribute('stroke', d.conf === 'medium' ? 'var(--med-ok)' : 'var(--wrong)');
+        ring.setAttribute('stroke-width', d.conf === 'medium' ? 3 : 2.2);
+        ring.setAttribute('opacity', d.conf === 'medium' ? '.95' : '.42');
+        svg.appendChild(ring);
+      }
+
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', cx);
+      c.setAttribute('cy', cy);
+      c.setAttribute('r', isWrongShown ? 8.2 : 7.4);
+      const fill = isWrongShown ? 'var(--wrong)' : (d.conf === 'medium' ? 'var(--med-ok)' : 'var(--high-ok)');
+      c.setAttribute('fill', fill);
+      c.setAttribute('class', 'dot' + (mode === 'wrong' && !d.wrong ? ' dim' : ''));
+      c.addEventListener('mousemove', (ev) => {
+        const statusCls = d.wrong ? 'ng' : 'ok';
+        const statusTxt = d.wrong ? T.badgeNg : T.badgeOk;
+        const confCls = d.conf === 'medium' ? 'med' : 'ok';
+        tip.innerHTML = `<div class="t-rel">${esc(r.run)}: ${esc(d.child)} → ${esc(d.parent)}</div>` +
+          `<div><span class="t-badge ${statusCls}">${statusTxt}</span><span class="t-badge ${confCls}">${T.confName[d.conf] || d.conf}</span></div>` +
+          `<div class="t-rat">${esc(d.rationale)}</div>`;
+        tip.style.display = 'block';
+        tip.style.left = Math.min(innerWidth - 440, ev.clientX + 14) + 'px';
+        tip.style.top = Math.min(innerHeight - 150, ev.clientY + 14) + 'px';
+      });
+      c.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+      svg.appendChild(c);
+    });
+
+    const stat1 = document.createElementNS(NS, 'text');
+    stat1.setAttribute('x', 1086);
+    stat1.setAttribute('y', y + 29);
+    stat1.setAttribute('class', 'row-stat');
+    stat1.textContent = T.rowStat1(r);
+    svg.appendChild(stat1);
+
+    const stat2 = document.createElementNS(NS, 'text');
+    stat2.setAttribute('x', 1086);
+    stat2.setAttribute('y', y + 49);
+    stat2.setAttribute('class', 'run-sub');
+    stat2.style.fontSize = '13px';
+    stat2.textContent = T.rowStat2(r);
+    svg.appendChild(stat2);
+  });
+}
+
+document.querySelectorAll('#langSeg button').forEach(b => b.onclick = () => { lang = b.dataset.lang; render(); });
+document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => { mode = b.dataset.mode; render(); });
+document.getElementById('themeBtn').onclick = () => { forcedTheme = forcedTheme === 'light' ? 'dark' : forcedTheme === 'dark' ? null : 'light'; render(); };
+render();
+</script>
+</body>
+</html>

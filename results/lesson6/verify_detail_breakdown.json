@@ -1,0 +1,605 @@
+{
+  "note": "post-hoc recomputation detail for verify_solvable",
+  "relations": [
+    {
+      "id": "R001",
+      "dirt_type": "clean",
+      "rel": "employee(manager_no) -> employee(employee_no)",
+      "scope_rows": 2000,
+      "raw_matched": 1960,
+      "raw_unmatched": 0,
+      "norm_matched": 1960,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 40,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R002",
+      "dirt_type": "trailing_whitespace",
+      "rel": "employee(dept_code) -> departments(dept_code)",
+      "scope_rows": 2000,
+      "raw_matched": 1500,
+      "raw_unmatched": 500,
+      "norm_matched": 2000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R003",
+      "dirt_type": "clean",
+      "rel": "order_hdr(CustCD) -> customers(customer_code)",
+      "scope_rows": 8000,
+      "raw_matched": 8000,
+      "raw_unmatched": 0,
+      "norm_matched": 8000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R004",
+      "dirt_type": "fullwidth_halfwidth",
+      "rel": "order_hdr(employee_no) -> employee(employee_no)",
+      "scope_rows": 8000,
+      "raw_matched": 7360,
+      "raw_unmatched": 640,
+      "norm_matched": 8000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R005",
+      "dirt_type": "clean",
+      "rel": "order_lines(order_no) -> order_hdr(order_no)",
+      "scope_rows": 12000,
+      "raw_matched": 12000,
+      "raw_unmatched": 0,
+      "norm_matched": 12000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R006",
+      "dirt_type": "clean",
+      "rel": "order_lines(product_no) -> PRODUCTS(product_id)",
+      "scope_rows": 12000,
+      "raw_matched": 11877,
+      "raw_unmatched": 123,
+      "norm_matched": 11877,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 123,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R007",
+      "dirt_type": "leading_zero_loss",
+      "rel": "order_lines(warehouse_no) -> warehouse_mst(warehouse_no)",
+      "scope_rows": 12000,
+      "raw_matched": 0,
+      "raw_unmatched": 12000,
+      "norm_matched": 12000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R008",
+      "dirt_type": "clean",
+      "rel": "ord_status_hist(order_no) -> order_hdr(order_no)",
+      "scope_rows": 9000,
+      "raw_matched": 9000,
+      "raw_unmatched": 0,
+      "norm_matched": 9000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R009",
+      "dirt_type": "clean",
+      "rel": "ord_status_hist(status) -> order_status(status)",
+      "scope_rows": 9000,
+      "raw_matched": 9000,
+      "raw_unmatched": 0,
+      "norm_matched": 9000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R010",
+      "dirt_type": "clean",
+      "rel": "QuotationHeader(cust_no) -> customers(customer_id)",
+      "scope_rows": 5000,
+      "raw_matched": 5000,
+      "raw_unmatched": 0,
+      "norm_matched": 5000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R011",
+      "dirt_type": "leading_zero_loss",
+      "rel": "quote_line(quotation_no) -> QuotationHeader(quotation_no)",
+      "scope_rows": 8000,
+      "raw_matched": 0,
+      "raw_unmatched": 8000,
+      "norm_matched": 8000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R012",
+      "dirt_type": "fullwidth_halfwidth",
+      "rel": "quote_line(product_id) -> PRODUCTS(product_id)",
+      "scope_rows": 8000,
+      "raw_matched": 7360,
+      "raw_unmatched": 640,
+      "norm_matched": 8000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R013",
+      "dirt_type": "text_in_numeric",
+      "rel": "shipment(order_no) -> order_hdr(order_no)",
+      "scope_rows": 6000,
+      "raw_matched": 5910,
+      "raw_unmatched": 90,
+      "norm_matched": 5910,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 90,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R014",
+      "dirt_type": "clean",
+      "rel": "shipment(cust_no) -> customers(customer_id)",
+      "scope_rows": 6000,
+      "raw_matched": 6000,
+      "raw_unmatched": 0,
+      "norm_matched": 6000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R015",
+      "dirt_type": "trailing_whitespace",
+      "rel": "shipment(delivery_code) -> delivery_route(route_code)",
+      "scope_rows": 6000,
+      "raw_matched": 4500,
+      "raw_unmatched": 1500,
+      "norm_matched": 6000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R016",
+      "dirt_type": "clean",
+      "rel": "ship_detail(shipment_no) -> shipment(shipment_no)",
+      "scope_rows": 9000,
+      "raw_matched": 9000,
+      "raw_unmatched": 0,
+      "norm_matched": 9000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R017",
+      "dirt_type": "clean",
+      "rel": "ship_detail(order_no+order_line_no) -> order_lines(order_no+line_no)",
+      "scope_rows": 9000,
+      "raw_matched": 9000,
+      "raw_unmatched": 0,
+      "norm_matched": 9000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R018",
+      "dirt_type": "fullwidth_halfwidth",
+      "rel": "shipment_notes(shipment_no) -> shipment(shipment_no)",
+      "scope_rows": 4000,
+      "raw_matched": 3680,
+      "raw_unmatched": 320,
+      "norm_matched": 4000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R019",
+      "dirt_type": "clean",
+      "rel": "invoice(customer_id) -> customers(customer_id)",
+      "scope_rows": 5000,
+      "raw_matched": 5000,
+      "raw_unmatched": 0,
+      "norm_matched": 5000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R020",
+      "dirt_type": "clean",
+      "rel": "invoice_lines(invoice_no) -> invoice(invoice_no)",
+      "scope_rows": 9000,
+      "raw_matched": 9000,
+      "raw_unmatched": 0,
+      "norm_matched": 9000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R021",
+      "dirt_type": "clean",
+      "rel": "invoice_lines(shipment_no+shipment_line_no) -> ship_detail(shipment_no+line_no)",
+      "scope_rows": 9000,
+      "raw_matched": 9000,
+      "raw_unmatched": 0,
+      "norm_matched": 9000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R022",
+      "dirt_type": "clean",
+      "rel": "payment_alloc(payment_no) -> payment(payment_no)",
+      "scope_rows": 6000,
+      "raw_matched": 6000,
+      "raw_unmatched": 0,
+      "norm_matched": 6000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R023",
+      "dirt_type": "null_variants",
+      "rel": "payment_alloc(invoice_no) -> invoice(invoice_no)",
+      "scope_rows": 6000,
+      "raw_matched": 4800,
+      "raw_unmatched": 900,
+      "norm_matched": 4800,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 1200,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R024",
+      "dirt_type": "clean",
+      "rel": "payment_alloc(counterparty_no) -> customers(customer_id)",
+      "scope_rows": 3000,
+      "raw_matched": 3000,
+      "raw_unmatched": 0,
+      "norm_matched": 3000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R025",
+      "dirt_type": "clean",
+      "rel": "payment_alloc(counterparty_no) -> supplier(supplier_id)",
+      "scope_rows": 3000,
+      "raw_matched": 3000,
+      "raw_unmatched": 0,
+      "norm_matched": 3000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R026",
+      "dirt_type": "clean",
+      "rel": "credit_note(CustCD) -> customers(customer_code)",
+      "scope_rows": 3000,
+      "raw_matched": 3000,
+      "raw_unmatched": 0,
+      "norm_matched": 3000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R027",
+      "dirt_type": "leading_zero_loss",
+      "rel": "purchase_order(supplier_no) -> supplier(supplier_no)",
+      "scope_rows": 5000,
+      "raw_matched": 0,
+      "raw_unmatched": 5000,
+      "norm_matched": 5000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R028",
+      "dirt_type": "clean",
+      "rel": "po_detail(purchase_no) -> purchase_order(purchase_no)",
+      "scope_rows": 9000,
+      "raw_matched": 9000,
+      "raw_unmatched": 0,
+      "norm_matched": 9000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R029",
+      "dirt_type": "fullwidth_halfwidth",
+      "rel": "po_detail(product_no) -> PRODUCTS(product_id)",
+      "scope_rows": 9000,
+      "raw_matched": 8280,
+      "raw_unmatched": 720,
+      "norm_matched": 9000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R030",
+      "dirt_type": "null_variants",
+      "rel": "receipt(purchase_no) -> purchase_order(purchase_no)",
+      "scope_rows": 4000,
+      "raw_matched": 3920,
+      "raw_unmatched": 60,
+      "norm_matched": 3920,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 80,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R031",
+      "dirt_type": "leading_zero_loss",
+      "rel": "receipt_line(receipt_no) -> receipt(receipt_no)",
+      "scope_rows": 6000,
+      "raw_matched": 0,
+      "raw_unmatched": 6000,
+      "norm_matched": 6000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R032",
+      "dirt_type": "text_in_numeric",
+      "rel": "receipt_line(product_no) -> PRODUCTS(product_id)",
+      "scope_rows": 6000,
+      "raw_matched": 5910,
+      "raw_unmatched": 90,
+      "norm_matched": 5910,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 90,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R033",
+      "dirt_type": "trailing_whitespace",
+      "rel": "supplier_price(supplier_no) -> supplier(supplier_no)",
+      "scope_rows": 4000,
+      "raw_matched": 3000,
+      "raw_unmatched": 1000,
+      "norm_matched": 4000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R034",
+      "dirt_type": "clean",
+      "rel": "supplier_price(product_id) -> PRODUCTS(product_id)",
+      "scope_rows": 4000,
+      "raw_matched": 4000,
+      "raw_unmatched": 0,
+      "norm_matched": 4000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R035",
+      "dirt_type": "trailing_whitespace",
+      "rel": "stock_balance(warehouse_no) -> warehouse_mst(warehouse_no)",
+      "scope_rows": 5000,
+      "raw_matched": 3750,
+      "raw_unmatched": 1250,
+      "norm_matched": 5000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R036",
+      "dirt_type": "clean",
+      "rel": "stock_balance(product_id) -> PRODUCTS(product_id)",
+      "scope_rows": 5000,
+      "raw_matched": 5000,
+      "raw_unmatched": 0,
+      "norm_matched": 5000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R037",
+      "dirt_type": "clean",
+      "rel": "stock_txn(warehouse_no) -> warehouse_mst(warehouse_no)",
+      "scope_rows": 10000,
+      "raw_matched": 10000,
+      "raw_unmatched": 0,
+      "norm_matched": 10000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R038",
+      "dirt_type": "text_in_numeric",
+      "rel": "stock_txn(product_id) -> PRODUCTS(product_id)",
+      "scope_rows": 10000,
+      "raw_matched": 9850,
+      "raw_unmatched": 150,
+      "norm_matched": 9850,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 150,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R039",
+      "dirt_type": "clean",
+      "rel": "lot_master(product_id) -> PRODUCTS(product_id)",
+      "scope_rows": 4000,
+      "raw_matched": 4000,
+      "raw_unmatched": 0,
+      "norm_matched": 4000,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 0,
+        "null999_would_match_ledger": 0
+      }
+    },
+    {
+      "id": "R040",
+      "dirt_type": "null_variants",
+      "rel": "stock_adj(product_id) -> PRODUCTS(product_id)",
+      "scope_rows": 3000,
+      "raw_matched": 2955,
+      "raw_unmatched": 30,
+      "norm_matched": 2940,
+      "unmatched_after_norm_breakdown": {
+        "orphan": 0,
+        "text_noise_skipped": 0,
+        "null_variant_skipped": 60,
+        "null999_would_match_ledger": 15
+      }
+    }
+  ]
+}
