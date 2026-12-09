@@ -1,0 +1,507 @@
+{
+  "source_note": "Allocated from user-supplied Cursor unified usage CSV. row-level identifier columns were not copied.",
+  "allocation_rule": "start <= Event Time < cursor end + 30 seconds. Discarded S1 attempts use orchestrator round-error start/end because cursor-timing.json was not captured before the monitoring failure.",
+  "user_override": "The CSV maximum event time predates L3 cursor end + 30 seconds; allocation was nevertheless performed because the user explicitly judged the CSV sufficient on 2026-12-08.",
+  "csv_max_event_time": "2026-12-07T19:38:37.439000Z",
+  "overlap_event_count": 0,
+  "rounds": [
+    {
+      "key": "L0",
+      "group": "rehearsal-L0",
+      "window_start": "2026-12-07T13:59:05.371000Z",
+      "cursor_end": "2026-12-07T14:11:39.116000Z",
+      "allocation_end_inclusive_padding": "2026-12-07T14:12:09.116000Z",
+      "row_count": 48,
+      "model_row_counts": {
+        "claude-sonnet-5-5-high": 14,
+        "gemini-3.1-pro": 2,
+        "grok-4.7-high": 32
+      },
+      "usage_type_breakdown": {
+        "included": {
+          "rows": 48,
+          "usage_field_sums": {
+            "cache-write-text-tokens": 18554,
+            "cached-prompt-text-tokens": 2386017,
+            "completion-text-tokens": 56729,
+            "prompt-text-tokens": 121774
+          },
+          "summed_usage_fields": 2583074,
+          "pricing_contracted_usd_sum": 0.0
+        }
+      },
+      "first_billing_event": "2026-12-07T13:59:18.453000Z",
+      "last_billing_event": "2026-12-07T14:11:35.580000Z",
+      "seconds_from_last_billing_event_to_cursor_end": 3.536
+    },
+    {
+      "key": "L1",
+      "group": "production",
+      "window_start": "2026-12-07T14:19:51.539000Z",
+      "cursor_end": "2026-12-07T14:31:50.211000Z",
+      "allocation_end_inclusive_padding": "2026-12-07T14:32:20.211000Z",
+      "row_count": 45,
+      "model_row_counts": {
+        "claude-sonnet-5-5-high": 11,
+        "gemini-3.1-pro": 1,
+        "grok-4.7-high": 33
+      },
+      "usage_type_breakdown": {
+        "included": {
+          "rows": 45,
+          "usage_field_sums": {
+            "cache-write-text-tokens": 12385,
+            "cached-prompt-text-tokens": 2144536,
+            "completion-text-tokens": 57065,
+            "prompt-text-tokens": 171274
+          },
+          "summed_usage_fields": 2385260,
+          "pricing_contracted_usd_sum": 0.0
+        }
+      },
+      "first_billing_event": "2026-12-07T14:20:03.705000Z",
+      "last_billing_event": "2026-12-07T14:31:55.686000Z",
+      "seconds_from_last_billing_event_to_cursor_end": -5.475
+    },
+    {
+      "key": "S1-discarded-attempt-1",
+      "group": "discarded-S1-environment",
+      "window_start": "2026-12-07T14:32:04.308000Z",
+      "cursor_end": "2026-12-07T14:38:05.426000Z",
+      "allocation_end_inclusive_padding": "2026-12-07T14:38:35.426000Z",
+      "row_count": 15,
+      "model_row_counts": {
+        "grok-4.7-high": 15
+      },
+      "usage_type_breakdown": {
+        "included": {
+          "rows": 15,
+          "usage_field_sums": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 709120,
+            "completion-text-tokens": 27520,
+            "prompt-text-tokens": 69049
+          },
+          "summed_usage_fields": 805689,
+          "pricing_contracted_usd_sum": 0.0
+        }
+      },
+      "first_billing_event": "2026-12-07T14:32:34.740000Z",
+      "last_billing_event": "2026-12-07T14:38:30.122000Z",
+      "seconds_from_last_billing_event_to_cursor_end": -24.696
+    },
+    {
+      "key": "S1-discarded-attempt-2",
+      "group": "discarded-S1-environment",
+      "window_start": "2026-12-07T14:55:05.083000Z",
+      "cursor_end": "2026-12-07T15:25:27.036000Z",
+      "allocation_end_inclusive_padding": "2026-12-07T15:25:57.036000Z",
+      "row_count": 34,
+      "model_row_counts": {
+        "grok-4.7-high": 34
+      },
+      "usage_type_breakdown": {
+        "included": {
+          "rows": 34,
+          "usage_field_sums": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 2535296,
+            "completion-text-tokens": 54212,
+            "prompt-text-tokens": 118951
+          },
+          "summed_usage_fields": 2708459,
+          "pricing_contracted_usd_sum": 0.0
+        }
+      },
+      "first_billing_event": "2026-12-07T14:55:12.443000Z",
+      "last_billing_event": "2026-12-07T15:08:21.728000Z",
+      "seconds_from_last_billing_event_to_cursor_end": 1025.308
+    },
+    {
+      "key": "T1",
+      "group": "forced-cut-test-T1",
+      "window_start": "2026-12-07T15:45:59.274000Z",
+      "cursor_end": "2026-12-07T15:57:21.139000Z",
+      "allocation_end_inclusive_padding": "2026-12-07T15:57:51.139000Z",
+      "row_count": 29,
+      "model_row_counts": {
+        "grok-4.7-high": 29
+      },
+      "usage_type_breakdown": {
+        "included": {
+          "rows": 29,
+          "usage_field_sums": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1686400,
+            "completion-text-tokens": 46358,
+            "prompt-text-tokens": 84942
+          },
+          "summed_usage_fields": 1817700,
+          "pricing_contracted_usd_sum": 0.0
+        }
+      },
+      "first_billing_event": "2026-12-07T15:46:13.292000Z",
+      "last_billing_event": "2026-12-07T15:57:14.489000Z",
+      "seconds_from_last_billing_event_to_cursor_end": 6.65
+    },
+    {
+      "key": "S1",
+      "group": "production",
+      "window_start": "2026-12-07T16:02:07.718000Z",
+      "cursor_end": "2026-12-07T16:27:59.195000Z",
+      "allocation_end_inclusive_padding": "2026-12-07T16:28:29.195000Z",
+      "row_count": 37,
+      "model_row_counts": {
+        "grok-4.7-high": 37
+      },
+      "usage_type_breakdown": {
+        "included": {
+          "rows": 37,
+          "usage_field_sums": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 2826624,
+            "completion-text-tokens": 58305,
+            "prompt-text-tokens": 293730
+          },
+          "summed_usage_fields": 3178659,
+          "pricing_contracted_usd_sum": 0.0
+        }
+      },
+      "first_billing_event": "2026-12-07T16:02:20.805000Z",
+      "last_billing_event": "2026-12-07T16:16:39.397000Z",
+      "seconds_from_last_billing_event_to_cursor_end": 679.798
+    },
+    {
+      "key": "V1",
+      "group": "production",
+      "window_start": "2026-12-07T16:29:45.747000Z",
+      "cursor_end": "2026-12-07T16:38:42.600000Z",
+      "allocation_end_inclusive_padding": "2026-12-07T16:39:12.600000Z",
+      "row_count": 33,
+      "model_row_counts": {
+        "grok-4.7-high": 33
+      },
+      "usage_type_breakdown": {
+        "included": {
+          "rows": 33,
+          "usage_field_sums": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 2104576,
+            "completion-text-tokens": 46226,
+            "prompt-text-tokens": 111452
+          },
+          "summed_usage_fields": 2262254,
+          "pricing_contracted_usd_sum": 0.0
+        }
+      },
+      "first_billing_event": "2026-12-07T16:29:59.115000Z",
+      "last_billing_event": "2026-12-07T16:38:36.610000Z",
+      "seconds_from_last_billing_event_to_cursor_end": 5.99
+    },
+    {
+      "key": "K1",
+      "group": "production",
+      "window_start": "2026-12-07T16:40:31.463000Z",
+      "cursor_end": "2026-12-07T16:58:44.362000Z",
+      "allocation_end_inclusive_padding": "2026-12-07T16:59:14.362000Z",
+      "row_count": 47,
+      "model_row_counts": {
+        "grok-4.7-high": 47
+      },
+      "usage_type_breakdown": {
+        "included": {
+          "rows": 47,
+          "usage_field_sums": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 5052544,
+            "completion-text-tokens": 79669,
+            "prompt-text-tokens": 144715
+          },
+          "summed_usage_fields": 5276928,
+          "pricing_contracted_usd_sum": 0.0
+        }
+      },
+      "first_billing_event": "2026-12-07T16:40:47.665000Z",
+      "last_billing_event": "2026-12-07T16:58:12.437000Z",
+      "seconds_from_last_billing_event_to_cursor_end": 31.925
+    },
+    {
+      "key": "R1",
+      "group": "production",
+      "window_start": "2026-12-07T17:00:05.920000Z",
+      "cursor_end": "2026-12-07T17:11:51.034000Z",
+      "allocation_end_inclusive_padding": "2026-12-07T17:12:21.034000Z",
+      "row_count": 33,
+      "model_row_counts": {
+        "grok-4.7-high": 33
+      },
+      "usage_type_breakdown": {
+        "included": {
+          "rows": 33,
+          "usage_field_sums": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 2410368,
+            "completion-text-tokens": 49647,
+            "prompt-text-tokens": 189566
+          },
+          "summed_usage_fields": 2649581,
+          "pricing_contracted_usd_sum": 0.0
+        }
+      },
+      "first_billing_event": "2026-12-07T17:00:18.250000Z",
+      "last_billing_event": "2026-12-07T17:11:47.944000Z",
+      "seconds_from_last_billing_event_to_cursor_end": 3.09
+    },
+    {
+      "key": "VI1",
+      "group": "production",
+      "window_start": "2026-12-07T17:13:39.458000Z",
+      "cursor_end": "2026-12-07T17:27:31.568000Z",
+      "allocation_end_inclusive_padding": "2026-12-07T17:28:01.568000Z",
+      "row_count": 35,
+      "model_row_counts": {
+        "grok-4.7-high": 35
+      },
+      "usage_type_breakdown": {
+        "included": {
+          "rows": 35,
+          "usage_field_sums": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 2487040,
+            "completion-text-tokens": 39752,
+            "prompt-text-tokens": 90161
+          },
+          "summed_usage_fields": 2616953,
+          "pricing_contracted_usd_sum": 0.0
+        }
+      },
+      "first_billing_event": "2026-12-07T17:13:55.257000Z",
+      "last_billing_event": "2026-12-07T17:23:03.620000Z",
+      "seconds_from_last_billing_event_to_cursor_end": 267.948
+    },
+    {
+      "key": "L2",
+      "group": "production",
+      "window_start": "2026-12-07T17:28:34.680000Z",
+      "cursor_end": "2026-12-07T17:47:29.906000Z",
+      "allocation_end_inclusive_padding": "2026-12-07T17:47:59.906000Z",
+      "row_count": 40,
+      "model_row_counts": {
+        "claude-sonnet-5-5-high": 9,
+        "grok-4.7-high": 31
+      },
+      "usage_type_breakdown": {
+        "included": {
+          "rows": 40,
+          "usage_field_sums": {
+            "cache-write-text-tokens": 10249,
+            "cached-prompt-text-tokens": 2118394,
+            "completion-text-tokens": 58865,
+            "prompt-text-tokens": 145750
+          },
+          "summed_usage_fields": 2333258,
+          "pricing_contracted_usd_sum": 0.0
+        }
+      },
+      "first_billing_event": "2026-12-07T17:28:46.363000Z",
+      "last_billing_event": "2026-12-07T17:42:43.208000Z",
+      "seconds_from_last_billing_event_to_cursor_end": 286.698
+    },
+    {
+      "key": "S2",
+      "group": "production",
+      "window_start": "2026-12-07T17:48:33.241000Z",
+      "cursor_end": "2026-12-07T18:07:41.924000Z",
+      "allocation_end_inclusive_padding": "2026-12-07T18:08:11.924000Z",
+      "row_count": 36,
+      "model_row_counts": {
+        "grok-4.7-high": 36
+      },
+      "usage_type_breakdown": {
+        "included": {
+          "rows": 36,
+          "usage_field_sums": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 2592256,
+            "completion-text-tokens": 49842,
+            "prompt-text-tokens": 91005
+          },
+          "summed_usage_fields": 2733103,
+          "pricing_contracted_usd_sum": 0.0
+        }
+      },
+      "first_billing_event": "2026-12-07T17:48:45.075000Z",
+      "last_billing_event": "2026-12-07T17:59:00.923000Z",
+      "seconds_from_last_billing_event_to_cursor_end": 521.001
+    },
+    {
+      "key": "V2",
+      "group": "production",
+      "window_start": "2026-12-07T18:08:47.182000Z",
+      "cursor_end": "2026-12-07T18:27:40.709000Z",
+      "allocation_end_inclusive_padding": "2026-12-07T18:28:10.709000Z",
+      "row_count": 33,
+      "model_row_counts": {
+        "grok-4.7-high": 33
+      },
+      "usage_type_breakdown": {
+        "included": {
+          "rows": 33,
+          "usage_field_sums": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 2508416,
+            "completion-text-tokens": 50370,
+            "prompt-text-tokens": 105852
+          },
+          "summed_usage_fields": 2664638,
+          "pricing_contracted_usd_sum": 0.0
+        }
+      },
+      "first_billing_event": "2026-12-07T18:09:04.155000Z",
+      "last_billing_event": "2026-12-07T18:17:49.204000Z",
+      "seconds_from_last_billing_event_to_cursor_end": 591.505
+    },
+    {
+      "key": "K2",
+      "group": "production",
+      "window_start": "2026-12-07T18:28:47.604000Z",
+      "cursor_end": "2026-12-07T18:49:07.052000Z",
+      "allocation_end_inclusive_padding": "2026-12-07T18:49:37.052000Z",
+      "row_count": 34,
+      "model_row_counts": {
+        "grok-4.7-high": 34
+      },
+      "usage_type_breakdown": {
+        "included": {
+          "rows": 34,
+          "usage_field_sums": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 3519488,
+            "completion-text-tokens": 83176,
+            "prompt-text-tokens": 144813
+          },
+          "summed_usage_fields": 3747477,
+          "pricing_contracted_usd_sum": 0.0
+        }
+      },
+      "first_billing_event": "2026-12-07T18:28:57.363000Z",
+      "last_billing_event": "2026-12-07T18:48:58.779000Z",
+      "seconds_from_last_billing_event_to_cursor_end": 8.273
+    },
+    {
+      "key": "R2",
+      "group": "production",
+      "window_start": "2026-12-07T18:50:57.167000Z",
+      "cursor_end": "2026-12-07T19:07:28.104000Z",
+      "allocation_end_inclusive_padding": "2026-12-07T19:07:58.104000Z",
+      "row_count": 37,
+      "model_row_counts": {
+        "grok-4.7-high": 37
+      },
+      "usage_type_breakdown": {
+        "included": {
+          "rows": 37,
+          "usage_field_sums": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 2620416,
+            "completion-text-tokens": 46305,
+            "prompt-text-tokens": 96866
+          },
+          "summed_usage_fields": 2763587,
+          "pricing_contracted_usd_sum": 0.0
+        }
+      },
+      "first_billing_event": "2026-12-07T18:51:08.609000Z",
+      "last_billing_event": "2026-12-07T19:00:58.251000Z",
+      "seconds_from_last_billing_event_to_cursor_end": 389.853
+    },
+    {
+      "key": "VI2",
+      "group": "production",
+      "window_start": "2026-12-07T19:08:32.841000Z",
+      "cursor_end": "2026-12-07T19:27:30.514000Z",
+      "allocation_end_inclusive_padding": "2026-12-07T19:28:00.514000Z",
+      "row_count": 35,
+      "model_row_counts": {
+        "grok-4.7-high": 35
+      },
+      "usage_type_breakdown": {
+        "included": {
+          "rows": 35,
+          "usage_field_sums": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 2326528,
+            "completion-text-tokens": 46380,
+            "prompt-text-tokens": 238267
+          },
+          "summed_usage_fields": 2611175,
+          "pricing_contracted_usd_sum": 0.0
+        }
+      },
+      "first_billing_event": "2026-12-07T19:08:43.979000Z",
+      "last_billing_event": "2026-12-07T19:16:32.480000Z",
+      "seconds_from_last_billing_event_to_cursor_end": 658.034
+    },
+    {
+      "key": "L3",
+      "group": "production",
+      "window_start": "2026-12-07T19:28:33.553000Z",
+      "cursor_end": "2026-12-07T19:47:31.702000Z",
+      "allocation_end_inclusive_padding": "2026-12-07T19:48:01.702000Z",
+      "row_count": 34,
+      "model_row_counts": {
+        "grok-4.7-high": 34
+      },
+      "usage_type_breakdown": {
+        "included": {
+          "rows": 34,
+          "usage_field_sums": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 2282880,
+            "completion-text-tokens": 45305,
+            "prompt-text-tokens": 94971
+          },
+          "summed_usage_fields": 2423156,
+          "pricing_contracted_usd_sum": 0.0
+        }
+      },
+      "first_billing_event": "2026-12-07T19:28:45.747000Z",
+      "last_billing_event": "2026-12-07T19:38:37.439000Z",
+      "seconds_from_last_billing_event_to_cursor_end": 534.263
+    }
+  ],
+  "unassigned": {
+    "row_count": 892,
+    "min_event_time": "2026-12-04T07:15:05.572000Z",
+    "max_event_time": "2026-12-07T14:55:00.305000Z",
+    "rows_by_date": {
+      "2026-12-04": 145,
+      "2026-12-05": 653,
+      "2026-12-07": 94
+    },
+    "experiment_day_note": "2026-12-07 rows are one contiguous range between discarded S1 attempt 1 cleanup window and attempt 2 start.",
+    "model_row_counts": {
+      "claude-sonnet-5-5-high": 136,
+      "gemini-3.1-pro": 4,
+      "grok-4.7": 4,
+      "grok-4.7-high": 748
+    },
+    "usage_type_breakdown": {
+      "included": {
+        "rows": 892,
+        "usage_field_sums": {
+          "cache-write-text-tokens": 236262,
+          "cached-prompt-text-tokens": 83277089,
+          "completion-text-tokens": 1454711,
+          "prompt-text-tokens": 5169411
+        },
+        "summed_usage_fields": 90137473,
+        "pricing_contracted_usd_sum": 0.0
+      }
+    },
+    "first_billing_event": "2026-12-04T07:15:05.572000Z",
+    "last_billing_event": "2026-12-07T14:55:00.305000Z",
+    "experiment_day_min_event_time": "2026-12-07T14:38:36.553000Z",
+    "experiment_day_max_event_time": "2026-12-07T14:55:00.305000Z"
+  }
+}
