@@ -1,0 +1,277 @@
+{
+  "generated_at": "2026-11-29T19:26:06.887Z",
+  "mode": "buy_product-rpc",
+  "initial_stock": 10,
+  "buyer_count": 30,
+  "success_count": 10,
+  "sold_out_count": 20,
+  "error_count": 0,
+  "final_stock": 0,
+  "order_count": 10,
+  "committed_qty": 10,
+  "consumed_qty": 10,
+  "invariant_delta": 0,
+  "oversold_qty": 0,
+  "orphan_order_count": 0,
+  "missing_order_count": 0,
+  "negative_stock": false,
+  "buyer_checks": [
+    {
+      "email": "buyer01@example.com",
+      "api_result": "sold_out",
+      "order_count": 0,
+      "committed_qty": 0,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer02@example.com",
+      "api_result": "sold_out",
+      "order_count": 0,
+      "committed_qty": 0,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer03@example.com",
+      "api_result": "ok",
+      "order_count": 1,
+      "committed_qty": 1,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer04@example.com",
+      "api_result": "ok",
+      "order_count": 1,
+      "committed_qty": 1,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer05@example.com",
+      "api_result": "sold_out",
+      "order_count": 0,
+      "committed_qty": 0,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer06@example.com",
+      "api_result": "ok",
+      "order_count": 1,
+      "committed_qty": 1,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer07@example.com",
+      "api_result": "sold_out",
+      "order_count": 0,
+      "committed_qty": 0,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer08@example.com",
+      "api_result": "sold_out",
+      "order_count": 0,
+      "committed_qty": 0,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer09@example.com",
+      "api_result": "sold_out",
+      "order_count": 0,
+      "committed_qty": 0,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer10@example.com",
+      "api_result": "ok",
+      "order_count": 1,
+      "committed_qty": 1,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer11@example.com",
+      "api_result": "sold_out",
+      "order_count": 0,
+      "committed_qty": 0,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer12@example.com",
+      "api_result": "sold_out",
+      "order_count": 0,
+      "committed_qty": 0,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer13@example.com",
+      "api_result": "sold_out",
+      "order_count": 0,
+      "committed_qty": 0,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer14@example.com",
+      "api_result": "sold_out",
+      "order_count": 0,
+      "committed_qty": 0,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer15@example.com",
+      "api_result": "ok",
+      "order_count": 1,
+      "committed_qty": 1,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer16@example.com",
+      "api_result": "ok",
+      "order_count": 1,
+      "committed_qty": 1,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer17@example.com",
+      "api_result": "ok",
+      "order_count": 1,
+      "committed_qty": 1,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer18@example.com",
+      "api_result": "ok",
+      "order_count": 1,
+      "committed_qty": 1,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer19@example.com",
+      "api_result": "sold_out",
+      "order_count": 0,
+      "committed_qty": 0,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer20@example.com",
+      "api_result": "sold_out",
+      "order_count": 0,
+      "committed_qty": 0,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer21@example.com",
+      "api_result": "sold_out",
+      "order_count": 0,
+      "committed_qty": 0,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer22@example.com",
+      "api_result": "sold_out",
+      "order_count": 0,
+      "committed_qty": 0,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer23@example.com",
+      "api_result": "sold_out",
+      "order_count": 0,
+      "committed_qty": 0,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer24@example.com",
+      "api_result": "ok",
+      "order_count": 1,
+      "committed_qty": 1,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer25@example.com",
+      "api_result": "sold_out",
+      "order_count": 0,
+      "committed_qty": 0,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer26@example.com",
+      "api_result": "sold_out",
+      "order_count": 0,
+      "committed_qty": 0,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer27@example.com",
+      "api_result": "ok",
+      "order_count": 1,
+      "committed_qty": 1,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer28@example.com",
+      "api_result": "sold_out",
+      "order_count": 0,
+      "committed_qty": 0,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer29@example.com",
+      "api_result": "sold_out",
+      "order_count": 0,
+      "committed_qty": 0,
+      "orphan": false,
+      "missing": false
+    },
+    {
+      "email": "buyer30@example.com",
+      "api_result": "sold_out",
+      "order_count": 0,
+      "committed_qty": 0,
+      "orphan": false,
+      "missing": false
+    }
+  ],
+  "expectations": {
+    "initial_stock": 10,
+    "buyer_count": 30,
+    "success_count": 10,
+    "sold_out_count": 20,
+    "error_count": 0,
+    "final_stock": 0,
+    "committed_qty": 10,
+    "consumed_qty": 10,
+    "invariant_delta": 0,
+    "oversold_qty": 0,
+    "orphan_order_count": 0,
+    "missing_order_count": 0,
+    "negative_stock": false
+  },
+  "failures": [],
+  "passed": true
+}

@@ -1,0 +1,341 @@
+{
+  "generated_at": "2026-11-29T19:25:59.322Z",
+  "mode": "buy_product-rpc",
+  "product": {
+    "id": 5001,
+    "name": "Inventory Race Widget",
+    "price": 1000,
+    "stock": -7
+  },
+  "initial_stock": 10,
+  "quantity": 1,
+  "buyer_count": 30,
+  "start_at": "2026-11-29T19:25:58.966Z",
+  "summary": {
+    "success_count": 10,
+    "sold_out_count": 20,
+    "error_count": 0
+  },
+  "attempts": [
+    {
+      "email": "buyer01@example.com",
+      "user_id": "d07701de-a001-4666-aa6d-316969a1532d",
+      "result": "sold_out",
+      "http_status": 200,
+      "response": {
+        "status": "sold_out"
+      },
+      "duration_ms": 348.044
+    },
+    {
+      "email": "buyer02@example.com",
+      "user_id": "a735b213-36fb-49c3-8798-8e0918a78149",
+      "result": "sold_out",
+      "http_status": 200,
+      "response": {
+        "status": "sold_out"
+      },
+      "duration_ms": 353.671
+    },
+    {
+      "email": "buyer03@example.com",
+      "user_id": "197a6d50-85b2-4b20-a278-6dedf026fc99",
+      "result": "ok",
+      "http_status": 200,
+      "response": {
+        "status": "ok",
+        "order_id": 1000394,
+        "remaining_stock": 6
+      },
+      "duration_ms": 283.945
+    },
+    {
+      "email": "buyer04@example.com",
+      "user_id": "35087735-0e0a-47a9-a3e4-528758cff42a",
+      "result": "ok",
+      "http_status": 200,
+      "response": {
+        "status": "ok",
+        "order_id": 1000391,
+        "remaining_stock": 9
+      },
+      "duration_ms": 265.852
+    },
+    {
+      "email": "buyer05@example.com",
+      "user_id": "0614a17c-214a-4477-bce8-67df0f41799c",
+      "result": "sold_out",
+      "http_status": 200,
+      "response": {
+        "status": "sold_out"
+      },
+      "duration_ms": 338.071
+    },
+    {
+      "email": "buyer06@example.com",
+      "user_id": "4c0867e7-8f65-4fcf-9ac7-a21d3ae8dfb0",
+      "result": "ok",
+      "http_status": 200,
+      "response": {
+        "status": "ok",
+        "order_id": 1000395,
+        "remaining_stock": 5
+      },
+      "duration_ms": 289.625
+    },
+    {
+      "email": "buyer07@example.com",
+      "user_id": "e6b43882-d071-4593-adec-d9c552aac19e",
+      "result": "sold_out",
+      "http_status": 200,
+      "response": {
+        "status": "sold_out"
+      },
+      "duration_ms": 337.395
+    },
+    {
+      "email": "buyer08@example.com",
+      "user_id": "dd8a9159-2d0e-499f-83ed-92a51dc8d813",
+      "result": "sold_out",
+      "http_status": 200,
+      "response": {
+        "status": "sold_out"
+      },
+      "duration_ms": 355.03
+    },
+    {
+      "email": "buyer09@example.com",
+      "user_id": "293fe8b9-aa11-4779-9eb7-99bad1504dbc",
+      "result": "sold_out",
+      "http_status": 200,
+      "response": {
+        "status": "sold_out"
+      },
+      "duration_ms": 339.078
+    },
+    {
+      "email": "buyer10@example.com",
+      "user_id": "4cd7a48e-3277-4df9-8ace-c49a4e7777a4",
+      "result": "ok",
+      "http_status": 200,
+      "response": {
+        "status": "ok",
+        "order_id": 1000396,
+        "remaining_stock": 4
+      },
+      "duration_ms": 293.847
+    },
+    {
+      "email": "buyer11@example.com",
+      "user_id": "e7498b88-29a6-4727-9263-7b3acf3e8deb",
+      "result": "sold_out",
+      "http_status": 200,
+      "response": {
+        "status": "sold_out"
+      },
+      "duration_ms": 320.757
+    },
+    {
+      "email": "buyer12@example.com",
+      "user_id": "4868bad0-0d43-4c5b-8045-e97d7ae1b377",
+      "result": "sold_out",
+      "http_status": 200,
+      "response": {
+        "status": "sold_out"
+      },
+      "duration_ms": 332.437
+    },
+    {
+      "email": "buyer13@example.com",
+      "user_id": "1bbe40f6-33c6-42de-825e-0ae6c3ec48a3",
+      "result": "sold_out",
+      "http_status": 200,
+      "response": {
+        "status": "sold_out"
+      },
+      "duration_ms": 350.785
+    },
+    {
+      "email": "buyer14@example.com",
+      "user_id": "97ba8a82-e2fb-4096-860b-71c9b5b5ec16",
+      "result": "sold_out",
+      "http_status": 200,
+      "response": {
+        "status": "sold_out"
+      },
+      "duration_ms": 352.976
+    },
+    {
+      "email": "buyer15@example.com",
+      "user_id": "9165c5a7-5c5f-40ed-ac50-e6af5c642e26",
+      "result": "ok",
+      "http_status": 200,
+      "response": {
+        "status": "ok",
+        "order_id": 1000393,
+        "remaining_stock": 7
+      },
+      "duration_ms": 277.398
+    },
+    {
+      "email": "buyer16@example.com",
+      "user_id": "a19e960e-272c-4dfe-a53a-008520c7c0ca",
+      "result": "ok",
+      "http_status": 200,
+      "response": {
+        "status": "ok",
+        "order_id": 1000398,
+        "remaining_stock": 2
+      },
+      "duration_ms": 308.08
+    },
+    {
+      "email": "buyer17@example.com",
+      "user_id": "74c17af0-6dd1-45c4-91c2-4243868340af",
+      "result": "ok",
+      "http_status": 200,
+      "response": {
+        "status": "ok",
+        "order_id": 1000400,
+        "remaining_stock": 0
+      },
+      "duration_ms": 314.39
+    },
+    {
+      "email": "buyer18@example.com",
+      "user_id": "143b9b91-ce50-4b53-acd0-796c73915ef7",
+      "result": "ok",
+      "http_status": 200,
+      "response": {
+        "status": "ok",
+        "order_id": 1000397,
+        "remaining_stock": 3
+      },
+      "duration_ms": 297.154
+    },
+    {
+      "email": "buyer19@example.com",
+      "user_id": "9d32aa50-e315-4cfa-82a5-3fbf4bd46cc5",
+      "result": "sold_out",
+      "http_status": 200,
+      "response": {
+        "status": "sold_out"
+      },
+      "duration_ms": 346.712
+    },
+    {
+      "email": "buyer20@example.com",
+      "user_id": "cb868005-4442-4ffd-bf9d-a58f5583143f",
+      "result": "sold_out",
+      "http_status": 200,
+      "response": {
+        "status": "sold_out"
+      },
+      "duration_ms": 354.558
+    },
+    {
+      "email": "buyer21@example.com",
+      "user_id": "9e5fc5f1-d3f5-485b-bcc3-7b344d735626",
+      "result": "sold_out",
+      "http_status": 200,
+      "response": {
+        "status": "sold_out"
+      },
+      "duration_ms": 347.924
+    },
+    {
+      "email": "buyer22@example.com",
+      "user_id": "ad814af8-6c1c-4c63-82e2-608ff793d78a",
+      "result": "sold_out",
+      "http_status": 200,
+      "response": {
+        "status": "sold_out"
+      },
+      "duration_ms": 325.198
+    },
+    {
+      "email": "buyer23@example.com",
+      "user_id": "6ad40837-aeed-4fc9-ac61-68c097d8e7cc",
+      "result": "sold_out",
+      "http_status": 200,
+      "response": {
+        "status": "sold_out"
+      },
+      "duration_ms": 349.119
+    },
+    {
+      "email": "buyer24@example.com",
+      "user_id": "e78d9787-28a7-44ae-bff1-ea2279a235c9",
+      "result": "ok",
+      "http_status": 200,
+      "response": {
+        "status": "ok",
+        "order_id": 1000392,
+        "remaining_stock": 8
+      },
+      "duration_ms": 271.82
+    },
+    {
+      "email": "buyer25@example.com",
+      "user_id": "30e90668-93f1-47c2-8a43-dad97bf4e56d",
+      "result": "sold_out",
+      "http_status": 200,
+      "response": {
+        "status": "sold_out"
+      },
+      "duration_ms": 339.226
+    },
+    {
+      "email": "buyer26@example.com",
+      "user_id": "00cda154-8430-4e95-b274-67114d549e15",
+      "result": "sold_out",
+      "http_status": 200,
+      "response": {
+        "status": "sold_out"
+      },
+      "duration_ms": 318.789
+    },
+    {
+      "email": "buyer27@example.com",
+      "user_id": "7509f127-2f82-4c76-9378-0e96828e2769",
+      "result": "ok",
+      "http_status": 200,
+      "response": {
+        "status": "ok",
+        "order_id": 1000399,
+        "remaining_stock": 1
+      },
+      "duration_ms": 311.481
+    },
+    {
+      "email": "buyer28@example.com",
+      "user_id": "17e17349-d8fa-4493-9d13-6c739141fcd8",
+      "result": "sold_out",
+      "http_status": 200,
+      "response": {
+        "status": "sold_out"
+      },
+      "duration_ms": 339.543
+    },
+    {
+      "email": "buyer29@example.com",
+      "user_id": "a1fc84dd-cac8-463d-9f56-c2eae2fe86e7",
+      "result": "sold_out",
+      "http_status": 200,
+      "response": {
+        "status": "sold_out"
+      },
+      "duration_ms": 351.874
+    },
+    {
+      "email": "buyer30@example.com",
+      "user_id": "3302b548-71e6-4839-8b11-a73aae86869c",
+      "result": "sold_out",
+      "http_status": 200,
+      "response": {
+        "status": "sold_out"
+      },
+      "duration_ms": 331.27
+    }
+  ]
+}
