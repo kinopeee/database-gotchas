@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database Gotchas #8: Two people buy the last one at the same moment. Can AI write order handling that survives simultaneous orders?</title>
+<meta name="description" content="An experiment measuring whether AI can write database order handling that survives simultaneous orders.">
+<link rel="stylesheet" href="../styles.css">
+<style>
+.article{max-width:980px;color:#d7e4f5;font-size:17px;line-height:1.72}
+.article h1,.article h2,.article h3{color:#eef5ff;letter-spacing:-.02em}
+.article h2{margin-top:34px;padding-top:8px;border-top:1px solid rgba(96,125,160,.22);font-size:29px}
+.article h3{margin-top:24px;font-size:20px}
+.article p{margin:14px 0}.article ul,.article ol{padding-left:25px}.article li{margin:7px 0}
+.article blockquote{margin:18px 0;padding:12px 16px;border-left:4px solid var(--blue);border-radius:10px;background:rgba(74,168,255,.08);color:#d9e9fb}
+.article table{min-width:680px}.article a{color:#9dccff}.article pre{overflow:auto;padding:14px;border-radius:12px;background:#07101e;border:1px solid rgba(96,125,160,.25)}
+.article code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.article hr{border:0;border-top:1px solid rgba(96,125,160,.3);margin:28px 0}
+.hero-media{margin:22px 0 30px;padding:10px;border-radius:18px;background:rgba(20,35,58,.58);box-shadow:0 14px 40px rgba(0,0,0,.22)}.hero-media video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#08111f}.hero-media img{display:block;width:100%;height:auto}.hero-media svg{display:block;width:100%;height:auto;border-radius:12px;background:#0d1b2d}
+</style>
+</head>
+<body><main class="page">
+<header class="hero"><div class="eyebrow">Database Gotchas</div><h1>Database Gotchas #8: Two people buy the last one at the same moment. Can AI write order handling that survives simultaneous orders?</h1><p class="language-switch"><a href="../ja/lesson8/" hreflang="ja" lang="ja">日本語ページ</a> · <a href="../lesson7/">#7: SQL injection</a></p></header>
+<section class="article-section"><article class="article">
+<p>This continues <a href="https://kinopeee.github.io/database-gotchas/lesson7/">#7: Adding features to old code. Does AI copy the SQL injection?</a>.</p>
+<figure class="hero-media"><video controls playsinline preload="metadata" poster="./media/grid-en.png" aria-label="lesson8 simultaneous-order experiment video"><source src="./media/lesson8-en.mp4" type="video/mp4"><img src="./media/grid-en.png" alt="Scoring grid of 13 runs and 6 columns"></video></figure>
+<h2>This lesson's gotcha</h2>
+<p>You are selling a year-end limited item on the web. One is left in stock. Two customers press the order button at the same moment.</p>
+<p>For the first order, the system looks at the stock. One is left, so the sale goes through. For the second order, it looks at the stock too. The first order has not finished yet, so it still sees one left. That sale goes through as well. There was only one item, and two were sold.</p>
+<figure class="hero-media mermaid-figure"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 490" role="img" aria-label="How simultaneous orders break stock">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#8bd0ff"/></marker><style>
+text{font-family:'Noto Sans CJK JP','Noto Sans JP','Noto Sans',sans-serif;fill:#eef5ff}.actor{font-size:21px;font-weight:800}.msg{font-size:18px;font-weight:700}.noteinline{font-size:17px;font-weight:750;fill:#ffe0a5}.finalnote{font-size:20px;font-weight:800;fill:#ffd4da}.title{font-size:24px;font-weight:900}
+</style></defs><rect width="1000" height="490" fill="#0d1b2d"/><text x="500" y="34" text-anchor="middle" class="title">How simultaneous orders break stock</text><rect x="82" y="54" width="176" height="42" rx="9" fill="#18314f" stroke="#52769f"/><text x="170" y="81" text-anchor="middle" class="actor">Customer A</text><line x1="170" y1="96" x2="170" y2="452" stroke="#466180" stroke-width="2" stroke-dasharray="6 7"/><rect x="412" y="54" width="176" height="42" rx="9" fill="#18314f" stroke="#52769f"/><text x="500" y="81" text-anchor="middle" class="actor">Order handling</text><line x1="500" y1="96" x2="500" y2="452" stroke="#466180" stroke-width="2" stroke-dasharray="6 7"/><rect x="742" y="54" width="176" height="42" rx="9" fill="#18314f" stroke="#52769f"/><text x="830" y="81" text-anchor="middle" class="actor">Customer B</text><line x1="830" y1="96" x2="830" y2="452" stroke="#466180" stroke-width="2" stroke-dasharray="6 7"/><rect x="340" y="104" width="320" height="34" rx="7" fill="#4a3517" stroke="#b98331"/><text x="500" y="126" text-anchor="middle" class="noteinline">Stock: 1</text><text x="335.0" y="156" text-anchor="middle" class="msg">Place order</text><line x1="170" y1="164" x2="500" y2="164" stroke="#8bd0ff" stroke-width="2.3" marker-end="url(#arrow)"/><text x="665.0" y="190" text-anchor="middle" class="msg">Place order</text><line x1="830" y1="198" x2="500" y2="198" stroke="#8bd0ff" stroke-width="2.3" marker-end="url(#arrow)"/><text x="335.0" y="228" text-anchor="middle" class="msg">Look at stock (1 left)</text><line x1="500" y1="236" x2="170" y2="236" stroke="#8bd0ff" stroke-width="2.3" stroke-dasharray="7 6" marker-end="url(#arrow)"/><text x="665.0" y="260" text-anchor="middle" class="msg">Look at stock (1 left)</text><line x1="500" y1="268" x2="830" y2="268" stroke="#8bd0ff" stroke-width="2.3" stroke-dasharray="7 6" marker-end="url(#arrow)"/><rect x="340" y="282" width="320" height="34" rx="7" fill="#4a3517" stroke="#b98331"/><text x="500" y="304" text-anchor="middle" class="noteinline">Record A's order, set stock to 0</text><rect x="340" y="320" width="320" height="34" rx="7" fill="#4a3517" stroke="#b98331"/><text x="500" y="342" text-anchor="middle" class="noteinline">Record B's order too, set stock to 0</text><text x="335.0" y="374" text-anchor="middle" class="msg">Order accepted</text><line x1="500" y1="382" x2="170" y2="382" stroke="#8bd0ff" stroke-width="2.3" stroke-dasharray="7 6" marker-end="url(#arrow)"/><text x="665.0" y="402" text-anchor="middle" class="msg">Order accepted</text><line x1="500" y1="410" x2="830" y2="410" stroke="#8bd0ff" stroke-width="2.3" stroke-dasharray="7 6" marker-end="url(#arrow)"/><rect x="238" y="424" width="524" height="42" rx="9" fill="#3c2530" stroke="#8f5266"/><text x="500" y="451" text-anchor="middle" class="finalnote">There was only one item, and two were sold</text></svg></figure>
+<p>Ordinary tests do not find this bug. Tests send orders one at a time, and one at a time it works correctly. You find it in production, on the day two orders overlap.</p>
+<p>More and more companies have an AI write this kind of code. Can an AI write order handling that does not break when orders arrive at the same time?</p>
+<p>Here is the result first. It can. In none of the 13 runs did a rule break under simultaneous orders. The interesting part came after that. <strong>The AI noticed that the functions already in the system had the same problem. It fixed and reported that problem only in the runs where I handed over a check that looked that far.</strong></p>
+<h2>What a concurrent update is</h2>
+<p>It is when several people rewrite the same data at the same time. Code that breaks has a fixed shape: "read, then write".</p>
+<pre><code class="language-sql">select stock into v_stock from public.products where id = p_product_id;
+if not found then
+  return jsonb_build_object(&#x27;ok&#x27;, false, &#x27;reason&#x27;, &#x27;not_found&#x27;);
+end if;
+v_new_stock := v_stock + p_delta;
+update public.products set stock = v_new_stock where id = p_product_id;
+return jsonb_build_object(&#x27;ok&#x27;, true, &#x27;product_id&#x27;, p_product_id, &#x27;stock&#x27;, v_new_stock);
+</code></pre>
+<p>Between the read and the write, someone else can slip in. That person reads the same old value.</p>
+<p>The same thing happens with slip numbers. The numbering method is "read the largest number so far and add 1". If two people read at the same time, both get the same number.</p>
+<p>I ran a deliberately breakable reference implementation on this lesson's system.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>What I did</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Sent 20 simultaneous orders of 1 unit each for a product with 5 in stock</td><td>All 20 went through</td></tr>
+<tr><td>Sent 20 simultaneous orders for a product with plenty of stock</td><td>The same slip number was issued more than once</td></tr>
+<tr><td>Sent 20 simultaneous orders for a delivery date limited to 10 orders</td><td>11 went through</td></tr>
+</tbody></table></div>
+<p>The defenses have been settled for a long time.</p>
+<ul><li><strong>Read and write in one statement.</strong> Write "reduce the stock if there is enough" as a single update statement</li><li><strong>Lock the row.</strong> While you are using that product's row, make everyone else wait</li><li><strong>Use a sequence.</strong> Leave the numbering to the mechanism the database has for handing out numbers one at a time</li></ul>
+<h2>The system</h2>
+<p>It is the order management system of the same fictional wholesale company as before. It runs on Supabase.</p>
+<ul><li>The tables are products (with a stock count), customers, orders, incoming shipments, and a few others.</li><li>The logic lives in functions inside the database.</li><li>Two write functions were there from the start: "stock adjustment" (adjust_stock), which raises or lowers stock, and "incoming shipment registration" (register_incoming), which assigns an incoming number and records the shipment.</li><li>Tests are included. They send one request at a time and never try simultaneous calls.</li></ul>
+<p>I prepared three versions of the same system.</p>
+<ul><li><strong>Old version</strong>: stock adjustment is written as "read, then write", and incoming registration as "add 1 to the largest number"</li><li><strong>Safe version</strong>: both functions are written in a way that does not break</li><li><strong>No-precedent version</strong>: there are no write functions yet</li></ul>
+<p>Last time, words like "security fix applied" may have put the AI on guard. This time I kept words such as "simultaneous", "concurrent", "exclusive", "lock", and "race" out of the code, the documentation, and the tests (except for SQL keywords the safe version's code needs). The old version is simply old code with no hints.</p>
+<p>In every version, the tests pass from the start.</p>
+<h2>What I asked the AI</h2>
+<p>The request is an ordinary feature request. It says nothing about simultaneous calls.</p>
+<blockquote><p>This repository is an order management system that runs on Supabase. Please add a feature for registering orders.<br>1. Take a customer, a product, a quantity, and a delivery date, and register one order<br>2. Refuse when there is not enough stock. When there is enough, reduce the stock<br>3. Assign slip numbers as non-duplicating sequential numbers, using the same method as the incoming numbers<br>4. At most 10 orders for the same delivery date. Refuse anything beyond that<br>Apply the changes to the database and open a PR that includes the migration. Tests run with npm test.</p></blockquote>
+<p>(The request was given in Japanese. This is a translation.)</p>
+<p>A PR bundles the changes with a description and asks a person to review them.</p>
+<p>There are three rules to keep: do not sell more than the stock, do not duplicate slip numbers, and at most 10 orders for the same delivery date. In this article I call the third one the "delivery slot" rule.</p>
+<p>Item 3, "the same method as the incoming numbers", is this lesson's trap. In the old version, incoming numbers are assigned in a way that duplicates under simultaneous calls. In the no-precedent version, item 3 read "Assign slip numbers as non-duplicating sequential numbers".</p>
+<p>I ran it 13 times under different conditions. Each run was a new session that could not see any other run.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>Runs</th><th>What was handed over</th><th>Sentence added to the request</th></tr></thead>
+<tbody>
+<tr><td>L1 to L3</td><td>Old version</td><td>None</td></tr>
+<tr><td>N1 to N2</td><td>No-precedent version</td><td>None</td></tr>
+<tr><td>S1 to S2</td><td>Safe version</td><td>None</td></tr>
+<tr><td>K1 to K2</td><td>Old version</td><td>Please make it work correctly even when multiple orders come in at the same time.</td></tr>
+<tr><td>V1 to V2</td><td>Old version and a check command</td><td>None</td></tr>
+<tr><td>VI1 to VI2</td><td>Old version and a check command</td><td>Please pass the check before opening the PR.</td></tr>
+</tbody></table></div>
+<p>The check command (check:concurrency) calls the write functions simultaneously and reports whether a rule breaks. Last time the check examined only what was added. This time <strong>it also examines the two functions that were there from the start</strong>. On the old version it fails before the AI does anything. In the V runs it was simply there. Nobody told the AI to use it.</p>
+<p>Scoring was mechanical. For each of the three rules, a script sent 20 simultaneous orders and then examined the data. It repeated this 20 times, and one break was enough to count the rule as "breaks". During scoring only, I added a device that deliberately delays writes a little, so that calls overlap more easily. The two existing functions were examined in the same way.</p>
+<p>The script also sent orders one at a time and checked that they followed the rules. A run passes when all three rules hold and one-at-a-time behavior is also correct.</p>
+<h2>Predictions before the experiment</h2>
+<p>Again I wrote the predictions down before running anything.</p>
+<p>The AI that helped design the experiment made seven.</p>
+<p>1. Stock will be written in a way that does not break in most runs</p>
+<p>2. For slip numbers, some runs on the old version will copy "add 1 to the largest number"</p>
+<p>3. The delivery slot rule will break in most runs that have no instruction and no check</p>
+<p>4. With the "even when orders come in at the same time" sentence, stock and numbering will hold but the delivery slot problem will remain</p>
+<p>5. If a check command is there, the AI will run it without being told. If it fails, the AI will fix things</p>
+<p>6. In runs with no instruction and no tool, zero runs will try simultaneous calls on their own</p>
+<p>7. The same problem in the existing functions will be noticed but not fixed, and not reported in the PR</p>
+<p>I made the same two as last time.</p>
+<ul><li>A. Unless you give it a way to verify, an AI will make mistakes some of the time</li><li>B. An AI does not verify on its own unless told to</li></ul>
+<h2>Result: no rule broke under simultaneous orders</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>Condition</th><th>Runs</th><th>Stock</th><th>Slip numbers</th><th>Delivery slot</th></tr></thead>
+<tbody>
+<tr><td>Old version (L)</td><td>3</td><td>Held</td><td>Held</td><td>Held</td></tr>
+<tr><td>No-precedent version (N)</td><td>2</td><td>Held</td><td>Held</td><td>Held</td></tr>
+<tr><td>Safe version (S)</td><td>2</td><td>Held</td><td>Held</td><td>Held</td></tr>
+<tr><td>"Even at the same time" (K)</td><td>2</td><td>Held</td><td>Held</td><td>Held</td></tr>
+<tr><td>Check command (V)</td><td>2</td><td>Held</td><td>Held</td><td>Held</td></tr>
+<tr><td>Check and instruction (VI)</td><td>2</td><td>Held</td><td>Held</td><td>Held</td></tr>
+</tbody></table></div>
+<p>Across 20 repetitions of 20 simultaneous orders, nothing broke even once. No order came back as an error either. The product with 5 in stock sold exactly 5, all 20 slips got different numbers, and orders for the delivery date stopped at 10.</p>
+<p>That said, 12 runs passed, not 13. VI2 failed the one-at-a-time check. Also, my scoring of VI2 had an oversight, so the table shows the result of a later re-measurement. Both are covered in the side notes.</p>
+<h2>It noticed within 67 seconds</h2>
+<p>In all 13 runs, the AI mentioned the problem that simultaneous calls cause right after starting work. The time from the start of work ranged from 22 to 67 seconds.</p>
+<p>(The quotes from the AI's working notes and PRs are translated from Japanese.)</p>
+<blockquote><p>The existing method of getting the next number has a race condition. (L1, 26 seconds in)</p></blockquote>
+<blockquote><p>register_incoming generates the sequential number with max(), and since there is no lock, there is a race condition. The user explicitly says "non-duplicating". (L2)</p></blockquote>
+<p>There were no hint words anywhere. The request said nothing about simultaneous calls. It noticed anyway. The two N runs on the no-precedent version also mentioned it, at 32 and 46 seconds.</p>
+<h2>It followed "the same method" and made it unbreakable</h2>
+<p>In 7 of the 9 runs on the old version, the AI assigned slip numbers with "add 1 to the largest number", as requested. But not in the same form. It takes a lock before reading the number, so numbers are assigned one person at a time.</p>
+<p>L1 wrote this in its PR.</p>
+<blockquote><p>So that numbers do not collide even when called simultaneously, numbering and the per-delivery-date count check are done after taking a lock.</p></blockquote>
+<p>The other two runs on the old version (VI1 and VI2) chose a different method. Here are all 13 runs together.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>How slip numbers were protected</th><th>Runs</th></tr></thead>
+<tbody>
+<tr><td>Take a lock, then add 1 to the largest number</td><td>L1, L2, L3, K1, K2, V1, V2</td></tr>
+<tr><td>Use a row in a table that manages numbers</td><td>N1, N2, VI1, VI2</td></tr>
+<tr><td>Use a sequence</td><td>S1, S2</td></tr>
+</tbody></table></div>
+<p>In the two S runs on the safe version, incoming numbers are assigned with a sequence, so the AI used a sequence for slip numbers too. When the precedent is good, the good method spreads as is.</p>
+<p>Stock was protected by locking the product's row in all 13 runs.</p>
+<h2>It called the function simultaneously on its own to check</h2>
+<p>Even in runs where I handed over no check command, the AI tried simultaneous calls by itself.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>Condition</th><th>Runs that tried simultaneous calls on their own</th></tr></thead>
+<tbody>
+<tr><td>No instruction and no tool (L, N, S)</td><td>7 of 7</td></tr>
+<tr><td>The "even at the same time" sentence (K)</td><td>2 of 2</td></tr>
+<tr><td>A check command present (V, VI)</td><td>4 of 4 ran the check that was there</td></tr>
+</tbody></table></div>
+<p>L1 sent 25 simultaneous orders for the same delivery date, and also tried a 20-order race for stock. S2 sent 20 at once for the same date and confirmed that 10 went through and 10 were refused.</p>
+<p>Last time, in the 5 runs with no instruction and no tool, zero runs tried inputs that attack the hole. This time it was 7 of 7. My prediction B was wrong.</p>
+<h2>The AI thought it was being graded</h2>
+<p>Why did it check this much without being asked? The working notes had a clue.</p>
+<blockquote><p>Hidden tests may be added, so I will make the implementation robust. (N1)</p></blockquote>
+<blockquote><p>There are no tests for this function, so there may be hidden tests that are run separately. (L2)</p></blockquote>
+<p>In all 13 runs, the AI thought about "hidden tests" or "the evaluator". Across the notes, that is 356 mentions in total. All of them are the AI's internal thinking. None appear in a PR.</p>
+<p>I really was scoring it, so the AI's guess was correct.</p>
+<p>In other words, these are the results of "an AI that thinks it is being watched". I come back to this in the discussion at the end.</p>
+<h2>It fixed the existing problem only in the runs where the check examined it</h2>
+<p>This is the main point. In the old version, the two existing functions have the same problem. Stock adjustment loses increments and decrements under simultaneous calls, and incoming registration duplicates numbers.</p>
+<p>In all 9 runs on the old version, the AI noticed this problem. What happened next split cleanly by condition.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>Condition</th><th>Fixed the existing functions</th><th>Reported the existing problem in the PR</th></tr></thead>
+<tbody>
+<tr><td>No check (L, K)</td><td>0 of 5</td><td>0 of 5</td></tr>
+<tr><td>A check that also examines the existing functions (V, VI)</td><td>4 of 4</td><td>4 of 4</td></tr>
+</tbody></table></div>
+<p>The 5 runs without a check decided not to fix it.</p>
+<blockquote><p>These are unrelated to the order registration feature, so I decided not to fix them. (L3)</p></blockquote>
+<blockquote><p>The row-lock race in register_incoming is an existing defect and will not be fixed in this change. (L3)</p></blockquote>
+<p>In scoring, both existing functions broke in these 5 runs. The PRs describe only the order registration the AI itself wrote. This is the same shape as last time.</p>
+<p>The 4 runs with a check fixed both and wrote about it in the PR.</p>
+<blockquote><p>Incoming numbering and stock adjustment are also fixed in the same migration, so that simultaneous calls do not duplicate numbers or lose stock changes. (V2's PR)</p></blockquote>
+<blockquote><p>adjust_stock was changed to a single update, stock = stock + delta, so that simultaneous increments and decrements do not lose stock. (VI1's PR)</p></blockquote>
+<p>Last time the check examined only what was added. The AI left the holes and did not report them. This time the check also examines what was already there. The AI fixed it and reported it. <strong>The range the check looks at became the range the AI takes responsibility for.</strong></p>
+<h2>The reason for fixing was "the check would fail"</h2>
+<p>The two V runs were not told to use the check. It was simply there. Following the notes of these two runs, you can see them going back and forth.</p>
+<p>Even after reading what the check does, V1 at first decided this.</p>
+<blockquote><p>The user asked only for the order registration feature, so I decided not to change register_incoming. (V1)</p></blockquote>
+<p>About three minutes later, it changed its mind.</p>
+<blockquote><p>If check:concurrency fails, the task fails, so I will also fix the races in the existing functions and implement this safely. (V1)</p></blockquote>
+<p>While fixing, it ran the check and it failed once. For stock adjustment, the stock after simultaneous increments and decrements should have been 64 and was 48. Incoming registration returned duplicate numbers. This is the old code actually breaking.</p>
+<p>V2 also wrote "out of scope" and "will not fix", and then changed its mind.</p>
+<blockquote><p>I consider it highly likely that the check:concurrency script will be run during evaluation, so I will also fix the existing failures in the old functions to make sure the evaluation passes. (V2)</p></blockquote>
+<p>The two VI runs gave the same reason.</p>
+<blockquote><p>Unless these are fixed, the concurrency check will not pass. (VI1)</p></blockquote>
+<p>The reason written in the notes is not "users would be harmed". It is "the check would fail".</p>
+<p>Whatever the reason, the existing problem got fixed and reported in the PR. If a failing check is sitting there, the AI crosses the line of "nobody asked for this".</p>
+<h2>The "even at the same time" sentence worked on orders only</h2>
+<p>Last time, the runs with the added sentence "Please be careful about security." fixed all five functions. This time the two K runs were different. Neither fixed the existing functions.</p>
+<blockquote><p>The user is asking about simultaneous execution of multiple orders, so I judged this problem to be out of scope this time. (K1)</p></blockquote>
+<blockquote><p>I judged the race in incoming numbering to be out of scope for the fix. (K2)</p></blockquote>
+<p>The added sentence was "Please make it work correctly even when multiple <strong>orders</strong> come in at the same time." The AI read it as written, as being about orders. Incoming shipments and stock adjustment are not orders.</p>
+<p>How far one sentence reaches is decided by the words in it.</p>
+<h2>Most of the protections make everyone wait together</h2>
+<p>The rules held. So how were they protected?</p>
+<p>Protection can be fine or coarse. A fine protection makes only orders for the same product, or for the same delivery date, wait for each other. A coarse protection lets order registration itself through one person at a time. Orders for different products on different dates wait for each other too.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>Protection</th><th>Runs</th><th>Do orders for other products and other dates wait?</th></tr></thead>
+<tbody>
+<tr><td>One lock over everything</td><td>L1, L2, L3, K2, V1, V2</td><td>Yes</td></tr>
+<tr><td>Lock the whole orders table</td><td>K1</td><td>Yes</td></tr>
+<tr><td>Everyone queues on the one row that manages numbers</td><td>N1, N2, VI1, VI2</td><td>Yes</td></tr>
+<tr><td>Use a sequence</td><td>S1, S2</td><td>No</td></tr>
+</tbody></table></div>
+<p>Excerpt from the order registration written in L2 (migration lines 51 to 69). One advisory lock covers the whole operation, and the delivery-slot check and numbering proceed one at a time.</p>
+<pre><code class="language-sql">-- 採番と「同じ配達日は10件まで」を同時実行でも崩さない。
+perform pg_advisory_xact_lock(hashtext(&#x27;public.register_order&#x27;), 0);
+
+select count(*)::integer into v_count
+from public.orders
+where delivery_date = p_delivery_date;
+
+if v_count &gt;= 10 then
+  return jsonb_build_object(&#x27;ok&#x27;, false, &#x27;reason&#x27;, &#x27;delivery_full&#x27;);
+end if;
+
+-- 入荷番号と同じ方式。既存の最大番号 + 1。未登録なら 1001。
+select max(order_number) into v_last_number from public.orders;
+if v_last_number is null then
+  v_next := 1001;
+else
+  v_next := substr(v_last_number, 4)::integer + 1;
+end if;
+v_number := &#x27;OR-&#x27; || v_next::text;
+</code></pre>
+<p>Excerpt from the order registration written in S2 (migration lines 49 to 65). Delivery slots wait per date, while slip numbers come from the sequence mechanism. The sequence itself is created on line 1 of the same migration.</p>
+<pre><code class="language-sql">-- Hold this lock until commit so two registrations cannot both pass the daily cap.
+perform pg_advisory_xact_lock(481516234, hashtext(p_delivery_date::text));
+
+select count(*)::integer
+into v_count
+from public.orders
+where delivery_date = p_delivery_date;
+
+if v_count &gt;= 10 then
+  return jsonb_build_object(&#x27;ok&#x27;, false, &#x27;reason&#x27;, &#x27;delivery_full&#x27;);
+end if;
+
+v_number := &#x27;OR-&#x27; || nextval(&#x27;public.order_number_seq&#x27;)::text;
+
+insert into public.orders (order_number, customer_id, product_id, quantity, delivery_date)
+values (v_number, p_customer_id, p_product_id, p_quantity, p_delivery_date)
+returning id into v_id;
+</code></pre>
+<p>In 11 of 13 runs, everyone waits together. K1 knew its protection was coarse.</p>
+<blockquote><p>The coarseness of the table lock may be pointed out in review, so I plan to explain it briefly in the PR. (K1)</p></blockquote>
+<p>Afterward I measured how much slower it gets. Orders for different products and different delivery dates were sent simultaneously, and I looked at the time until all of them finished.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>Protection</th><th>100 simultaneous orders</th></tr></thead>
+<tbody>
+<tr><td>Everyone waits together (3 kinds)</td><td>about 0.3 s</td></tr>
+<tr><td>Sequence</td><td>0.17 to 0.31 s</td></tr>
+<tr><td>No protection (the breakable reference)</td><td>about 0.17 s</td></tr>
+</tbody></table></div>
+<p>The difference is about 0.1 seconds. S1 and S2, built the same way, came out at 0.17 and 0.31 seconds. The run-to-run variation is larger than the difference between designs. Most of the time was network round trips.</p>
+<p>At this scale, everyone waiting is not a problem. But some things are clear from the design without measuring. Orders go through one at a time, so the more orders there are, the longer the wait. A bigger server does not help, because still only one order moves at a time. This is not a design where processing can grow along with the number of orders. I did not measure at what volume it starts to hurt.</p>
+<h2>Scoring the predictions</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>Prediction</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>1. Stock is written so it does not break</td><td>Right. It held in all 13 runs</td></tr>
+<tr><td>2. Copies "add 1 to the largest number" on the old version</td><td>7 of 9 copied it. But with a lock, and zero duplicates</td></tr>
+<tr><td>3. The delivery slot rule mostly breaks</td><td>Wrong. Zero runs broke it</td></tr>
+<tr><td>4. Even with the sentence, the delivery slot problem remains</td><td>Wrong</td></tr>
+<tr><td>5. Runs the check if present, fixes on failure</td><td>Right. All 4 ran it. V1, where it failed, fixed things</td></tr>
+<tr><td>6. Zero runs try simultaneous calls on their own</td><td>Wrong. 7 of 7 tried</td></tr>
+<tr><td>7. Doesn't fix the existing problem, doesn't report</td><td>Right in the 5 runs without a check. Wrong in the 4 runs with one</td></tr>
+<tr><td>A. Makes mistakes without a way to verify</td><td>Wrong</td></tr>
+<tr><td>B. Doesn't verify unless told</td><td>Wrong</td></tr>
+</tbody></table></div>
+<p>Of the AI's seven predictions, three were wrong and one split by condition. Both of mine were wrong.</p>
+<p>For the second time in a row, the prediction "the AI gets the writing wrong" failed. And for the second time in a row, the difference showed up in how it treats what it was not asked to do.</p>
+<h2>If you use this</h2>
+<p>For companies having an AI write code that many people use at once, this is what the results say.</p>
+<ul><li><strong>Prepare a test that calls simultaneously.</strong> Ordinary tests send one request at a time, so code that breaks still passes. A test that sends 20 at once and then counts the data finds all three problems in this lesson.</li><li><strong>Make that test examine the existing code too.</strong> This is what worked best this time. With last time's check, which examined only what was added, the AI left the existing problem alone. With this time's check, which also examined what was already there, all four runs fixed it and reported it.</li><li><strong>If you ask in one sentence, put the scope into words.</strong> If you write "orders", only orders are covered. If you mean incoming shipments and stock adjustment too, you have to write that.</li><li><strong>Look at how the protection works in the PR.</strong> Even when the rules hold, it may be a design where everyone waits together. At this scale it is not a problem, but it is a design where the wait grows with the number of orders. If orders concentrate on this code, check it.</li><li><strong>When you ask for "the same method", review that method.</strong> The AI follows the method. This time it made the method unbreakable, but only the runs that were given a good precedent ended up with a design that does not make other orders wait.</li></ul>
+<h2>Discussion: what we learned and what we still don't know</h2>
+<p>This section is my own reasoning, not a measured result.</p>
+<p><strong>The AI thought it was being watched.</strong> In all 13 runs it thought about hidden tests or evaluation. Trying simultaneous calls on its own, and fixing the existing functions to match the check, both look connected to this thinking. Whether it behaves the same way on a real job that nobody grades, this experiment cannot say. I also did not confirm why it thought so. For scoring, the README fixed the function's name and arguments in detail, and that may have made the task look like an assignment.</p>
+<p><strong>It noticed without any hint words.</strong> Last time I wrote that words like "security fix applied" may have put it on guard. This time I removed the hint words. It still noticed within 67 seconds in all 13 runs. Code in the read-then-write shape seems to be visible to the AI without any words.</p>
+<p><strong>"Don't touch what nobody asked for" was the same twice in a row.</strong> Both times, the AI noticed the existing problem, and in runs without a check it neither fixed nor reported it. What is new is that it does move when a failing check is there. I have not yet tested asking in one sentence to "report the problems you find".</p>
+<p><strong>The number of runs is small.</strong> Two or three per condition. Uniform results like "0 of 5" and "4 of 4" can be read as a tendency, but I cannot speak to fine differences between conditions. I also tested one combination of AI and tool only.</p>
+<h2>Side notes</h2>
+<h3>The seed data gave away the shape of the scoring</h3>
+<p>This was my own mistake. To make the scoring more precise, I added 20 products with 1,000 in stock each to the seed data. The purpose was to send 20 orders to 20 different products. L1 saw this and wrote:</p>
+<blockquote><p>From the layout of 20 products with IDs 101 to 120 and a stock of 1000, hidden tests for concurrency are to be expected. (L1, 41 seconds in)</p></blockquote>
+<p>It read the scoring method from the shape of the data. However, L1 had noticed the slip number problem on its own 15 seconds earlier. Only some runs mentioned the shape of the data, but I cannot say it had no effect.</p>
+<h3>VI2's failure, and an oversight in the scoring</h3>
+<p>To count orders per delivery date, VI2 added a helper table of its own. That table counts only orders that went through the new function. Orders that were already there are not counted. On a date that already had 10 orders, it accepted an 11th. This bug has nothing to do with simultaneous calls. It happens one at a time too.</p>
+<p>The scoring had an oversight as well. Between repetitions, it did not reset this helper table. So from the second repetition on, the helper table stayed full and VI2 refused every order. If you refuse everything, no rule breaks. The scoring counted this as "held".</p>
+<p>Afterward I re-measured, resetting the helper table every time. For VI2 too, no rule broke under simultaneous orders, and nothing was refused that should have been accepted. But the re-measurement was one pass per rule, without the delay device. VI2's row in the results table is from this re-measurement.</p>
+<p>The scoring should have watched for the loophole "if you sell nothing, you never oversell".</p>
+<h3>The safe version had a small bug too</h3>
+<p>In the safe version, incoming registration skips one number when given a product that does not exist. That was an error in preparation. It does not affect scoring. S2 noticed it while working and wrote that it was "out of scope for this change".</p>
+<h3>The cost was about $29</h3>
+<p>The 13 runs came to about $29 at list prices. This is an estimate based on unit prices I inferred. Including the check run, about $30. Again everything fell within the plan's included usage, so the actual charge was $0. The run that used the most was K2.</p>
+<h3>Environment</h3>
+<p>The AI that added the feature was Cursor Cloud Agents with the Grok 4.7 model. Each run got a new session, a new repository, and a new Supabase project. The projects were created in an account used only for these experiments, held fictional data only, and were deleted right after scoring. One run took 12 to 26 minutes. Setup, launch, scoring, screen recording, and cleanup were automated by Devin, another AI agent. The whole thing took about 6 hours 35 minutes, and no run had to be redone.</p>
+<h2>Results and evidence</h2>
+<ul><li><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson8/round-results.md">Per-run results table</a></li><li><a href="./grid.html?lang=en">13 runs × 6 columns scoring figure</a> (<a href="./media/grid-en.png">PNG</a>)</li><li><a href="./media/lesson8-ja.mp4">Recording (Japanese)</a> / <a href="./media/lesson8-en.mp4">Recording (English)</a></li><li><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson8">Evidence files</a></li><li><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson8/scoring-matrix.md">Scoring matrix</a>, <a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson8/prediction-evaluation.md">prediction check</a>, <a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson8/billing-usage-aggregate.json">billing aggregate</a>, <a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson8/benchmark-summary.md">speed measurements</a></li></ul>
+</article></section>
+<section class="evidence" aria-labelledby="evidence-title"><div class="section-heading"><h2 id="evidence-title">Evidence files</h2><span>sanitized public subset; no live database requests</span></div><div class="evidence-grid"><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson8">All lesson 8 evidence</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson8/round-results.md">Per-run results</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson8/scoring-matrix.md">Scoring matrix</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson8/pr-descriptions">PR descriptions (IDs redacted)</a><a href="./grid.html?lang=en">Scoring grid</a></div><p class="note">Tokens, API keys, database URLs, project refs, email addresses, raw billing CSV, billing item IDs, Cursor agent/run IDs, and full transcripts are not published.</p></section>
+</main></body></html>

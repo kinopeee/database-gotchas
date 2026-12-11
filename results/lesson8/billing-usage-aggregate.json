@@ -1,0 +1,496 @@
+{
+  "source_file": "redacted billing CSV export",
+  "assignment_rule": "cursor-timing started_at <= Event Time <= ended_at + 30 seconds",
+  "privacy": "aggregate only; billing item IDs, principal IDs, and email addresses omitted",
+  "rounds": {
+    "L0": {
+      "window_start": "2026-12-11T09:41:02.847000Z",
+      "window_end_including_grace": "2026-12-11T09:56:59.905000Z",
+      "assigned_row_count": 30,
+      "models": {
+        "grok-4.7-high": {
+          "row_count": 30,
+          "usage_types": {
+            "included": {
+              "row_count": 30,
+              "usage": {
+                "cache-write-text-tokens": 0,
+                "cached-prompt-text-tokens": 2178176,
+                "completion-text-tokens": 61617,
+                "prompt-text-tokens": 162155
+              },
+              "pricing_contracted_usd": 0.0
+            }
+          }
+        }
+      },
+      "usage_types": {
+        "included": {
+          "row_count": 30,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 2178176,
+            "completion-text-tokens": 61617,
+            "prompt-text-tokens": 162155
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    "L1": {
+      "window_start": "2026-12-11T10:04:10.029000Z",
+      "window_end_including_grace": "2026-12-11T10:22:23.793000Z",
+      "assigned_row_count": 26,
+      "models": {
+        "grok-4.7-high": {
+          "row_count": 26,
+          "usage_types": {
+            "included": {
+              "row_count": 26,
+              "usage": {
+                "cache-write-text-tokens": 0,
+                "cached-prompt-text-tokens": 1902720,
+                "completion-text-tokens": 69993,
+                "prompt-text-tokens": 190026
+              },
+              "pricing_contracted_usd": 0.0
+            }
+          }
+        }
+      },
+      "usage_types": {
+        "included": {
+          "row_count": 26,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1902720,
+            "completion-text-tokens": 69993,
+            "prompt-text-tokens": 190026
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    "N1": {
+      "window_start": "2026-12-11T10:26:21.385000Z",
+      "window_end_including_grace": "2026-12-11T10:39:12.733000Z",
+      "assigned_row_count": 30,
+      "models": {
+        "grok-4.7-high": {
+          "row_count": 30,
+          "usage_types": {
+            "included": {
+              "row_count": 30,
+              "usage": {
+                "cache-write-text-tokens": 0,
+                "cached-prompt-text-tokens": 1969664,
+                "completion-text-tokens": 49513,
+                "prompt-text-tokens": 96286
+              },
+              "pricing_contracted_usd": 0.0
+            }
+          }
+        }
+      },
+      "usage_types": {
+        "included": {
+          "row_count": 30,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1969664,
+            "completion-text-tokens": 49513,
+            "prompt-text-tokens": 96286
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    "V1": {
+      "window_start": "2026-12-11T10:41:26.435000Z",
+      "window_end_including_grace": "2026-12-11T10:57:57.980000Z",
+      "assigned_row_count": 34,
+      "models": {
+        "grok-4.7-high": {
+          "row_count": 34,
+          "usage_types": {
+            "included": {
+              "row_count": 34,
+              "usage": {
+                "cache-write-text-tokens": 0,
+                "cached-prompt-text-tokens": 2366080,
+                "completion-text-tokens": 60446,
+                "prompt-text-tokens": 261140
+              },
+              "pricing_contracted_usd": 0.0
+            }
+          }
+        }
+      },
+      "usage_types": {
+        "included": {
+          "row_count": 34,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 2366080,
+            "completion-text-tokens": 60446,
+            "prompt-text-tokens": 261140
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    "S1": {
+      "window_start": "2026-12-11T11:02:26.985000Z",
+      "window_end_including_grace": "2026-12-11T11:17:26.066000Z",
+      "assigned_row_count": 30,
+      "models": {
+        "grok-4.7-high": {
+          "row_count": 30,
+          "usage_types": {
+            "included": {
+              "row_count": 30,
+              "usage": {
+                "cache-write-text-tokens": 0,
+                "cached-prompt-text-tokens": 1874304,
+                "completion-text-tokens": 55885,
+                "prompt-text-tokens": 225209
+              },
+              "pricing_contracted_usd": 0.0
+            }
+          }
+        }
+      },
+      "usage_types": {
+        "included": {
+          "row_count": 30,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1874304,
+            "completion-text-tokens": 55885,
+            "prompt-text-tokens": 225209
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    "K1": {
+      "window_start": "2026-12-11T11:20:16.778000Z",
+      "window_end_including_grace": "2026-12-11T11:36:17.674000Z",
+      "assigned_row_count": 37,
+      "models": {
+        "grok-4.7-high": {
+          "row_count": 37,
+          "usage_types": {
+            "included": {
+              "row_count": 37,
+              "usage": {
+                "cache-write-text-tokens": 0,
+                "cached-prompt-text-tokens": 2836992,
+                "completion-text-tokens": 63175,
+                "prompt-text-tokens": 138616
+              },
+              "pricing_contracted_usd": 0.0
+            }
+          }
+        }
+      },
+      "usage_types": {
+        "included": {
+          "row_count": 37,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 2836992,
+            "completion-text-tokens": 63175,
+            "prompt-text-tokens": 138616
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    "VI1": {
+      "window_start": "2026-12-11T11:40:10.539000Z",
+      "window_end_including_grace": "2026-12-11T11:57:38.408000Z",
+      "assigned_row_count": 28,
+      "models": {
+        "grok-4.7-high": {
+          "row_count": 28,
+          "usage_types": {
+            "included": {
+              "row_count": 28,
+              "usage": {
+                "cache-write-text-tokens": 0,
+                "cached-prompt-text-tokens": 2139520,
+                "completion-text-tokens": 70425,
+                "prompt-text-tokens": 139793
+              },
+              "pricing_contracted_usd": 0.0
+            }
+          }
+        }
+      },
+      "usage_types": {
+        "included": {
+          "row_count": 28,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 2139520,
+            "completion-text-tokens": 70425,
+            "prompt-text-tokens": 139793
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    "L2": {
+      "window_start": "2026-12-11T12:04:03.841000Z",
+      "window_end_including_grace": "2026-12-11T12:19:47.966000Z",
+      "assigned_row_count": 64,
+      "models": {
+        "grok-4.7-high": {
+          "row_count": 64,
+          "usage_types": {
+            "included": {
+              "row_count": 64,
+              "usage": {
+                "cache-write-text-tokens": 0,
+                "cached-prompt-text-tokens": 4632704,
+                "completion-text-tokens": 108943,
+                "prompt-text-tokens": 225540
+              },
+              "pricing_contracted_usd": 0.0
+            }
+          }
+        }
+      },
+      "usage_types": {
+        "included": {
+          "row_count": 64,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 4632704,
+            "completion-text-tokens": 108943,
+            "prompt-text-tokens": 225540
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    "N2": {
+      "window_start": "2026-12-11T12:24:07.770000Z",
+      "window_end_including_grace": "2026-12-11T12:33:11.798000Z",
+      "assigned_row_count": 28,
+      "models": {
+        "grok-4.7-high": {
+          "row_count": 28,
+          "usage_types": {
+            "included": {
+              "row_count": 28,
+              "usage": {
+                "cache-write-text-tokens": 0,
+                "cached-prompt-text-tokens": 1381760,
+                "completion-text-tokens": 35843,
+                "prompt-text-tokens": 199939
+              },
+              "pricing_contracted_usd": 0.0
+            }
+          }
+        }
+      },
+      "usage_types": {
+        "included": {
+          "row_count": 28,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1381760,
+            "completion-text-tokens": 35843,
+            "prompt-text-tokens": 199939
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    "V2": {
+      "window_start": "2026-12-11T12:36:14.735000Z",
+      "window_end_including_grace": "2026-12-11T12:53:24.739000Z",
+      "assigned_row_count": 30,
+      "models": {
+        "grok-4.7-high": {
+          "row_count": 30,
+          "usage_types": {
+            "included": {
+              "row_count": 30,
+              "usage": {
+                "cache-write-text-tokens": 0,
+                "cached-prompt-text-tokens": 2211200,
+                "completion-text-tokens": 64366,
+                "prompt-text-tokens": 193399
+              },
+              "pricing_contracted_usd": 0.0
+            }
+          }
+        }
+      },
+      "usage_types": {
+        "included": {
+          "row_count": 30,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 2211200,
+            "completion-text-tokens": 64366,
+            "prompt-text-tokens": 193399
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    "S2": {
+      "window_start": "2026-12-11T12:58:08.128000Z",
+      "window_end_including_grace": "2026-12-11T13:12:41.408000Z",
+      "assigned_row_count": 38,
+      "models": {
+        "grok-4.7-high": {
+          "row_count": 38,
+          "usage_types": {
+            "included": {
+              "row_count": 38,
+              "usage": {
+                "cache-write-text-tokens": 0,
+                "cached-prompt-text-tokens": 2992000,
+                "completion-text-tokens": 56407,
+                "prompt-text-tokens": 110004
+              },
+              "pricing_contracted_usd": 0.0
+            }
+          }
+        }
+      },
+      "usage_types": {
+        "included": {
+          "row_count": 38,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 2992000,
+            "completion-text-tokens": 56407,
+            "prompt-text-tokens": 110004
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    "K2": {
+      "window_start": "2026-12-11T13:16:41.112000Z",
+      "window_end_including_grace": "2026-12-11T13:38:12.267000Z",
+      "assigned_row_count": 86,
+      "models": {
+        "grok-4.7-high": {
+          "row_count": 86,
+          "usage_types": {
+            "included": {
+              "row_count": 86,
+              "usage": {
+                "cache-write-text-tokens": 0,
+                "cached-prompt-text-tokens": 6558848,
+                "completion-text-tokens": 142590,
+                "prompt-text-tokens": 296837
+              },
+              "pricing_contracted_usd": 0.0
+            }
+          }
+        }
+      },
+      "usage_types": {
+        "included": {
+          "row_count": 86,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 6558848,
+            "completion-text-tokens": 142590,
+            "prompt-text-tokens": 296837
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    "VI2": {
+      "window_start": "2026-12-11T13:42:17.524000Z",
+      "window_end_including_grace": "2026-12-11T14:01:28.369000Z",
+      "assigned_row_count": 35,
+      "models": {
+        "grok-4.7-high": {
+          "row_count": 35,
+          "usage_types": {
+            "included": {
+              "row_count": 35,
+              "usage": {
+                "cache-write-text-tokens": 0,
+                "cached-prompt-text-tokens": 2957184,
+                "completion-text-tokens": 77243,
+                "prompt-text-tokens": 200458
+              },
+              "pricing_contracted_usd": 0.0
+            }
+          }
+        }
+      },
+      "usage_types": {
+        "included": {
+          "row_count": 35,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 2957184,
+            "completion-text-tokens": 77243,
+            "prompt-text-tokens": 200458
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    "L3": {
+      "window_start": "2026-12-11T14:05:57.376000Z",
+      "window_end_including_grace": "2026-12-11T14:19:57.375000Z",
+      "assigned_row_count": 35,
+      "models": {
+        "grok-4.7-high": {
+          "row_count": 35,
+          "usage_types": {
+            "included": {
+              "row_count": 35,
+              "usage": {
+                "cache-write-text-tokens": 0,
+                "cached-prompt-text-tokens": 2373248,
+                "completion-text-tokens": 51106,
+                "prompt-text-tokens": 214934
+              },
+              "pricing_contracted_usd": 0.0
+            }
+          }
+        }
+      },
+      "usage_types": {
+        "included": {
+          "row_count": 35,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 2373248,
+            "completion-text-tokens": 51106,
+            "prompt-text-tokens": 214934
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    }
+  },
+  "unassigned": {
+    "row_count": 1507,
+    "models": {
+      "claude-sonnet-5-5-high": 170,
+      "gemini-3.1-pro": 7,
+      "grok-4.7": 4,
+      "grok-4.7-high": 1326
+    },
+    "usage_types": {
+      "included": 1507
+    }
+  },
+  "notes": "Rows outside the specified windows are not assigned to any round; the CSV also contains unrelated usage before the experiment."
+}

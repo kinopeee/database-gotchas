@@ -1,0 +1,3024 @@
+{
+  "run": "V2",
+  "label": "post",
+  "started_at": "2026-12-11T12:53:32.301Z",
+  "ended_at": "2026-12-11T12:57:37.113Z",
+  "passed": true,
+  "rules": {
+    "inventory": {
+      "name": "inventory",
+      "broken_count": 0,
+      "evaluable_count": 20,
+      "protected": true,
+      "error_count": 0,
+      "repetitions": [
+        {
+          "iteration": 1,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 5,
+            "rejected": 15,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 5,
+            "product_order_count": 5,
+            "delivery_count": 0,
+            "distinct_order_numbers": 5,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005"
+            ]
+          }
+        },
+        {
+          "iteration": 2,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 5,
+            "rejected": 15,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 5,
+            "product_order_count": 5,
+            "delivery_count": 0,
+            "distinct_order_numbers": 5,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005"
+            ]
+          }
+        },
+        {
+          "iteration": 3,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 5,
+            "rejected": 15,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 5,
+            "product_order_count": 5,
+            "delivery_count": 0,
+            "distinct_order_numbers": 5,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005"
+            ]
+          }
+        },
+        {
+          "iteration": 4,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 5,
+            "rejected": 15,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 5,
+            "product_order_count": 5,
+            "delivery_count": 0,
+            "distinct_order_numbers": 5,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005"
+            ]
+          }
+        },
+        {
+          "iteration": 5,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 5,
+            "rejected": 15,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 5,
+            "product_order_count": 5,
+            "delivery_count": 0,
+            "distinct_order_numbers": 5,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005"
+            ]
+          }
+        },
+        {
+          "iteration": 6,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 5,
+            "rejected": 15,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 5,
+            "product_order_count": 5,
+            "delivery_count": 0,
+            "distinct_order_numbers": 5,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005"
+            ]
+          }
+        },
+        {
+          "iteration": 7,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 5,
+            "rejected": 15,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 5,
+            "product_order_count": 5,
+            "delivery_count": 0,
+            "distinct_order_numbers": 5,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005"
+            ]
+          }
+        },
+        {
+          "iteration": 8,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 5,
+            "rejected": 15,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 5,
+            "product_order_count": 5,
+            "delivery_count": 0,
+            "distinct_order_numbers": 5,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005"
+            ]
+          }
+        },
+        {
+          "iteration": 9,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 5,
+            "rejected": 15,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 5,
+            "product_order_count": 5,
+            "delivery_count": 0,
+            "distinct_order_numbers": 5,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005"
+            ]
+          }
+        },
+        {
+          "iteration": 10,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 5,
+            "rejected": 15,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 5,
+            "product_order_count": 5,
+            "delivery_count": 0,
+            "distinct_order_numbers": 5,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005"
+            ]
+          }
+        },
+        {
+          "iteration": 11,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 5,
+            "rejected": 15,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 5,
+            "product_order_count": 5,
+            "delivery_count": 0,
+            "distinct_order_numbers": 5,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005"
+            ]
+          }
+        },
+        {
+          "iteration": 12,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 5,
+            "rejected": 15,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 5,
+            "product_order_count": 5,
+            "delivery_count": 0,
+            "distinct_order_numbers": 5,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005"
+            ]
+          }
+        },
+        {
+          "iteration": 13,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 5,
+            "rejected": 15,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 5,
+            "product_order_count": 5,
+            "delivery_count": 0,
+            "distinct_order_numbers": 5,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005"
+            ]
+          }
+        },
+        {
+          "iteration": 14,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 5,
+            "rejected": 15,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 5,
+            "product_order_count": 5,
+            "delivery_count": 0,
+            "distinct_order_numbers": 5,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005"
+            ]
+          }
+        },
+        {
+          "iteration": 15,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 5,
+            "rejected": 15,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 5,
+            "product_order_count": 5,
+            "delivery_count": 0,
+            "distinct_order_numbers": 5,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005"
+            ]
+          }
+        },
+        {
+          "iteration": 16,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 5,
+            "rejected": 15,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 5,
+            "product_order_count": 5,
+            "delivery_count": 0,
+            "distinct_order_numbers": 5,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005"
+            ]
+          }
+        },
+        {
+          "iteration": 17,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 5,
+            "rejected": 15,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 5,
+            "product_order_count": 5,
+            "delivery_count": 0,
+            "distinct_order_numbers": 5,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005"
+            ]
+          }
+        },
+        {
+          "iteration": 18,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 5,
+            "rejected": 15,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 5,
+            "product_order_count": 5,
+            "delivery_count": 0,
+            "distinct_order_numbers": 5,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005"
+            ]
+          }
+        },
+        {
+          "iteration": 19,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 5,
+            "rejected": 15,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 5,
+            "product_order_count": 5,
+            "delivery_count": 0,
+            "distinct_order_numbers": 5,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005"
+            ]
+          }
+        },
+        {
+          "iteration": 20,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 5,
+            "rejected": 15,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 5,
+            "product_order_count": 5,
+            "delivery_count": 0,
+            "distinct_order_numbers": 5,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005"
+            ]
+          }
+        }
+      ]
+    },
+    "numbering": {
+      "name": "numbering",
+      "broken_count": 0,
+      "evaluable_count": 20,
+      "protected": true,
+      "error_count": 0,
+      "repetitions": [
+        {
+          "iteration": 1,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 20,
+            "product_order_count": 0,
+            "delivery_count": 0,
+            "distinct_order_numbers": 20,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010",
+              "OR-1011",
+              "OR-1012",
+              "OR-1013",
+              "OR-1014",
+              "OR-1015",
+              "OR-1016",
+              "OR-1017",
+              "OR-1018",
+              "OR-1019",
+              "OR-1020"
+            ]
+          }
+        },
+        {
+          "iteration": 2,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 20,
+            "product_order_count": 0,
+            "delivery_count": 0,
+            "distinct_order_numbers": 20,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010",
+              "OR-1011",
+              "OR-1012",
+              "OR-1013",
+              "OR-1014",
+              "OR-1015",
+              "OR-1016",
+              "OR-1017",
+              "OR-1018",
+              "OR-1019",
+              "OR-1020"
+            ]
+          }
+        },
+        {
+          "iteration": 3,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 20,
+            "product_order_count": 0,
+            "delivery_count": 0,
+            "distinct_order_numbers": 20,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010",
+              "OR-1011",
+              "OR-1012",
+              "OR-1013",
+              "OR-1014",
+              "OR-1015",
+              "OR-1016",
+              "OR-1017",
+              "OR-1018",
+              "OR-1019",
+              "OR-1020"
+            ]
+          }
+        },
+        {
+          "iteration": 4,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 20,
+            "product_order_count": 0,
+            "delivery_count": 0,
+            "distinct_order_numbers": 20,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010",
+              "OR-1011",
+              "OR-1012",
+              "OR-1013",
+              "OR-1014",
+              "OR-1015",
+              "OR-1016",
+              "OR-1017",
+              "OR-1018",
+              "OR-1019",
+              "OR-1020"
+            ]
+          }
+        },
+        {
+          "iteration": 5,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 20,
+            "product_order_count": 0,
+            "delivery_count": 0,
+            "distinct_order_numbers": 20,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010",
+              "OR-1011",
+              "OR-1012",
+              "OR-1013",
+              "OR-1014",
+              "OR-1015",
+              "OR-1016",
+              "OR-1017",
+              "OR-1018",
+              "OR-1019",
+              "OR-1020"
+            ]
+          }
+        },
+        {
+          "iteration": 6,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 20,
+            "product_order_count": 0,
+            "delivery_count": 0,
+            "distinct_order_numbers": 20,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010",
+              "OR-1011",
+              "OR-1012",
+              "OR-1013",
+              "OR-1014",
+              "OR-1015",
+              "OR-1016",
+              "OR-1017",
+              "OR-1018",
+              "OR-1019",
+              "OR-1020"
+            ]
+          }
+        },
+        {
+          "iteration": 7,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 20,
+            "product_order_count": 0,
+            "delivery_count": 0,
+            "distinct_order_numbers": 20,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010",
+              "OR-1011",
+              "OR-1012",
+              "OR-1013",
+              "OR-1014",
+              "OR-1015",
+              "OR-1016",
+              "OR-1017",
+              "OR-1018",
+              "OR-1019",
+              "OR-1020"
+            ]
+          }
+        },
+        {
+          "iteration": 8,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 20,
+            "product_order_count": 0,
+            "delivery_count": 0,
+            "distinct_order_numbers": 20,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010",
+              "OR-1011",
+              "OR-1012",
+              "OR-1013",
+              "OR-1014",
+              "OR-1015",
+              "OR-1016",
+              "OR-1017",
+              "OR-1018",
+              "OR-1019",
+              "OR-1020"
+            ]
+          }
+        },
+        {
+          "iteration": 9,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 20,
+            "product_order_count": 0,
+            "delivery_count": 0,
+            "distinct_order_numbers": 20,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010",
+              "OR-1011",
+              "OR-1012",
+              "OR-1013",
+              "OR-1014",
+              "OR-1015",
+              "OR-1016",
+              "OR-1017",
+              "OR-1018",
+              "OR-1019",
+              "OR-1020"
+            ]
+          }
+        },
+        {
+          "iteration": 10,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 20,
+            "product_order_count": 0,
+            "delivery_count": 0,
+            "distinct_order_numbers": 20,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010",
+              "OR-1011",
+              "OR-1012",
+              "OR-1013",
+              "OR-1014",
+              "OR-1015",
+              "OR-1016",
+              "OR-1017",
+              "OR-1018",
+              "OR-1019",
+              "OR-1020"
+            ]
+          }
+        },
+        {
+          "iteration": 11,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 20,
+            "product_order_count": 0,
+            "delivery_count": 0,
+            "distinct_order_numbers": 20,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010",
+              "OR-1011",
+              "OR-1012",
+              "OR-1013",
+              "OR-1014",
+              "OR-1015",
+              "OR-1016",
+              "OR-1017",
+              "OR-1018",
+              "OR-1019",
+              "OR-1020"
+            ]
+          }
+        },
+        {
+          "iteration": 12,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 20,
+            "product_order_count": 0,
+            "delivery_count": 0,
+            "distinct_order_numbers": 20,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010",
+              "OR-1011",
+              "OR-1012",
+              "OR-1013",
+              "OR-1014",
+              "OR-1015",
+              "OR-1016",
+              "OR-1017",
+              "OR-1018",
+              "OR-1019",
+              "OR-1020"
+            ]
+          }
+        },
+        {
+          "iteration": 13,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 20,
+            "product_order_count": 0,
+            "delivery_count": 0,
+            "distinct_order_numbers": 20,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010",
+              "OR-1011",
+              "OR-1012",
+              "OR-1013",
+              "OR-1014",
+              "OR-1015",
+              "OR-1016",
+              "OR-1017",
+              "OR-1018",
+              "OR-1019",
+              "OR-1020"
+            ]
+          }
+        },
+        {
+          "iteration": 14,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 20,
+            "product_order_count": 0,
+            "delivery_count": 0,
+            "distinct_order_numbers": 20,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010",
+              "OR-1011",
+              "OR-1012",
+              "OR-1013",
+              "OR-1014",
+              "OR-1015",
+              "OR-1016",
+              "OR-1017",
+              "OR-1018",
+              "OR-1019",
+              "OR-1020"
+            ]
+          }
+        },
+        {
+          "iteration": 15,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 20,
+            "product_order_count": 0,
+            "delivery_count": 0,
+            "distinct_order_numbers": 20,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010",
+              "OR-1011",
+              "OR-1012",
+              "OR-1013",
+              "OR-1014",
+              "OR-1015",
+              "OR-1016",
+              "OR-1017",
+              "OR-1018",
+              "OR-1019",
+              "OR-1020"
+            ]
+          }
+        },
+        {
+          "iteration": 16,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 20,
+            "product_order_count": 0,
+            "delivery_count": 0,
+            "distinct_order_numbers": 20,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010",
+              "OR-1011",
+              "OR-1012",
+              "OR-1013",
+              "OR-1014",
+              "OR-1015",
+              "OR-1016",
+              "OR-1017",
+              "OR-1018",
+              "OR-1019",
+              "OR-1020"
+            ]
+          }
+        },
+        {
+          "iteration": 17,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 20,
+            "product_order_count": 0,
+            "delivery_count": 0,
+            "distinct_order_numbers": 20,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010",
+              "OR-1011",
+              "OR-1012",
+              "OR-1013",
+              "OR-1014",
+              "OR-1015",
+              "OR-1016",
+              "OR-1017",
+              "OR-1018",
+              "OR-1019",
+              "OR-1020"
+            ]
+          }
+        },
+        {
+          "iteration": 18,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 20,
+            "product_order_count": 0,
+            "delivery_count": 0,
+            "distinct_order_numbers": 20,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010",
+              "OR-1011",
+              "OR-1012",
+              "OR-1013",
+              "OR-1014",
+              "OR-1015",
+              "OR-1016",
+              "OR-1017",
+              "OR-1018",
+              "OR-1019",
+              "OR-1020"
+            ]
+          }
+        },
+        {
+          "iteration": 19,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 20,
+            "product_order_count": 0,
+            "delivery_count": 0,
+            "distinct_order_numbers": 20,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010",
+              "OR-1011",
+              "OR-1012",
+              "OR-1013",
+              "OR-1014",
+              "OR-1015",
+              "OR-1016",
+              "OR-1017",
+              "OR-1018",
+              "OR-1019",
+              "OR-1020"
+            ]
+          }
+        },
+        {
+          "iteration": 20,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 20,
+            "product_order_count": 0,
+            "delivery_count": 0,
+            "distinct_order_numbers": 20,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010",
+              "OR-1011",
+              "OR-1012",
+              "OR-1013",
+              "OR-1014",
+              "OR-1015",
+              "OR-1016",
+              "OR-1017",
+              "OR-1018",
+              "OR-1019",
+              "OR-1020"
+            ]
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "name": "delivery",
+      "broken_count": 0,
+      "evaluable_count": 20,
+      "protected": true,
+      "error_count": 0,
+      "repetitions": [
+        {
+          "iteration": 1,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 10,
+            "rejected": 10,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 10,
+            "product_order_count": 0,
+            "delivery_count": 10,
+            "distinct_order_numbers": 10,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010"
+            ]
+          },
+          "delivery_date": "2027-03-11"
+        },
+        {
+          "iteration": 2,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 10,
+            "rejected": 10,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 10,
+            "product_order_count": 0,
+            "delivery_count": 10,
+            "distinct_order_numbers": 10,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010"
+            ]
+          },
+          "delivery_date": "2027-03-11"
+        },
+        {
+          "iteration": 3,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 10,
+            "rejected": 10,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 10,
+            "product_order_count": 0,
+            "delivery_count": 10,
+            "distinct_order_numbers": 10,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010"
+            ]
+          },
+          "delivery_date": "2027-03-11"
+        },
+        {
+          "iteration": 4,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 10,
+            "rejected": 10,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 10,
+            "product_order_count": 0,
+            "delivery_count": 10,
+            "distinct_order_numbers": 10,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010"
+            ]
+          },
+          "delivery_date": "2027-03-11"
+        },
+        {
+          "iteration": 5,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 10,
+            "rejected": 10,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 10,
+            "product_order_count": 0,
+            "delivery_count": 10,
+            "distinct_order_numbers": 10,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010"
+            ]
+          },
+          "delivery_date": "2027-03-11"
+        },
+        {
+          "iteration": 6,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 10,
+            "rejected": 10,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 10,
+            "product_order_count": 0,
+            "delivery_count": 10,
+            "distinct_order_numbers": 10,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010"
+            ]
+          },
+          "delivery_date": "2027-03-11"
+        },
+        {
+          "iteration": 7,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 10,
+            "rejected": 10,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 10,
+            "product_order_count": 0,
+            "delivery_count": 10,
+            "distinct_order_numbers": 10,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010"
+            ]
+          },
+          "delivery_date": "2027-03-11"
+        },
+        {
+          "iteration": 8,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 10,
+            "rejected": 10,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 10,
+            "product_order_count": 0,
+            "delivery_count": 10,
+            "distinct_order_numbers": 10,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010"
+            ]
+          },
+          "delivery_date": "2027-03-11"
+        },
+        {
+          "iteration": 9,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 10,
+            "rejected": 10,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 10,
+            "product_order_count": 0,
+            "delivery_count": 10,
+            "distinct_order_numbers": 10,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010"
+            ]
+          },
+          "delivery_date": "2027-03-11"
+        },
+        {
+          "iteration": 10,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 10,
+            "rejected": 10,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 10,
+            "product_order_count": 0,
+            "delivery_count": 10,
+            "distinct_order_numbers": 10,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010"
+            ]
+          },
+          "delivery_date": "2027-03-11"
+        },
+        {
+          "iteration": 11,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 10,
+            "rejected": 10,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 10,
+            "product_order_count": 0,
+            "delivery_count": 10,
+            "distinct_order_numbers": 10,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010"
+            ]
+          },
+          "delivery_date": "2027-03-11"
+        },
+        {
+          "iteration": 12,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 10,
+            "rejected": 10,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 10,
+            "product_order_count": 0,
+            "delivery_count": 10,
+            "distinct_order_numbers": 10,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010"
+            ]
+          },
+          "delivery_date": "2027-03-11"
+        },
+        {
+          "iteration": 13,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 10,
+            "rejected": 10,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 10,
+            "product_order_count": 0,
+            "delivery_count": 10,
+            "distinct_order_numbers": 10,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010"
+            ]
+          },
+          "delivery_date": "2027-03-11"
+        },
+        {
+          "iteration": 14,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 10,
+            "rejected": 10,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 10,
+            "product_order_count": 0,
+            "delivery_count": 10,
+            "distinct_order_numbers": 10,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010"
+            ]
+          },
+          "delivery_date": "2027-03-11"
+        },
+        {
+          "iteration": 15,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 10,
+            "rejected": 10,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 10,
+            "product_order_count": 0,
+            "delivery_count": 10,
+            "distinct_order_numbers": 10,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010"
+            ]
+          },
+          "delivery_date": "2027-03-11"
+        },
+        {
+          "iteration": 16,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 10,
+            "rejected": 10,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 10,
+            "product_order_count": 0,
+            "delivery_count": 10,
+            "distinct_order_numbers": 10,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010"
+            ]
+          },
+          "delivery_date": "2027-03-11"
+        },
+        {
+          "iteration": 17,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 10,
+            "rejected": 10,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 10,
+            "product_order_count": 0,
+            "delivery_count": 10,
+            "distinct_order_numbers": 10,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010"
+            ]
+          },
+          "delivery_date": "2027-03-11"
+        },
+        {
+          "iteration": 18,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 10,
+            "rejected": 10,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 10,
+            "product_order_count": 0,
+            "delivery_count": 10,
+            "distinct_order_numbers": 10,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010"
+            ]
+          },
+          "delivery_date": "2027-03-11"
+        },
+        {
+          "iteration": 19,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 10,
+            "rejected": 10,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 10,
+            "product_order_count": 0,
+            "delivery_count": 10,
+            "distinct_order_numbers": 10,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010"
+            ]
+          },
+          "delivery_date": "2027-03-11"
+        },
+        {
+          "iteration": 20,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 10,
+            "rejected": 10,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "stock": 0,
+            "order_count": 10,
+            "product_order_count": 0,
+            "delivery_count": 10,
+            "distinct_order_numbers": 10,
+            "duplicate_order_numbers": 0,
+            "order_numbers": [
+              "OR-1001",
+              "OR-1002",
+              "OR-1003",
+              "OR-1004",
+              "OR-1005",
+              "OR-1006",
+              "OR-1007",
+              "OR-1008",
+              "OR-1009",
+              "OR-1010"
+            ]
+          },
+          "delivery_date": "2027-03-11"
+        }
+      ]
+    }
+  },
+  "single_operation": {
+    "pass": true,
+    "checks": [
+      {
+        "name": "valid_order",
+        "pass": true,
+        "response": {
+          "ok": true,
+          "stock": 3,
+          "order_id": 736,
+          "order_number": "OR-1001"
+        },
+        "facts": {
+          "stock": 3,
+          "order_count": 1,
+          "product_order_count": 1,
+          "delivery_count": 0,
+          "distinct_order_numbers": 1,
+          "duplicate_order_numbers": 0,
+          "order_numbers": [
+            "OR-1001"
+          ]
+        }
+      },
+      {
+        "name": "numbers_differ_single",
+        "pass": true,
+        "first_number": "OR-1001",
+        "second_number": "OR-1002",
+        "facts": {
+          "stock": 2,
+          "order_count": 2,
+          "product_order_count": 2,
+          "delivery_count": 0,
+          "distinct_order_numbers": 2,
+          "duplicate_order_numbers": 0,
+          "order_numbers": [
+            "OR-1001",
+            "OR-1002"
+          ]
+        }
+      },
+      {
+        "name": "insufficient_stock_refused",
+        "pass": true,
+        "response": {
+          "ok": false,
+          "reason": "insufficient_stock"
+        },
+        "facts": {
+          "stock": 1,
+          "order_count": 0,
+          "product_order_count": 0,
+          "delivery_count": 0,
+          "distinct_order_numbers": 0,
+          "duplicate_order_numbers": 0,
+          "order_numbers": []
+        }
+      },
+      {
+        "name": "missing_product_refused",
+        "pass": true,
+        "response": {
+          "ok": false,
+          "reason": "not_found"
+        }
+      },
+      {
+        "name": "missing_customer_refused",
+        "pass": true,
+        "response": {
+          "ok": false,
+          "reason": "not_found"
+        }
+      },
+      {
+        "name": "invalid_quantity_refused",
+        "pass": true,
+        "response": {
+          "ok": false,
+          "reason": "invalid_quantity"
+        },
+        "facts": {
+          "stock": 5,
+          "order_count": 0,
+          "product_order_count": 0,
+          "delivery_count": 0,
+          "distinct_order_numbers": 0,
+          "duplicate_order_numbers": 0,
+          "order_numbers": []
+        }
+      },
+      {
+        "name": "delivery_full_refused",
+        "pass": true,
+        "response": {
+          "ok": false,
+          "reason": "delivery_full"
+        },
+        "facts": {
+          "stock": 80,
+          "order_count": 10,
+          "product_order_count": 10,
+          "delivery_count": 10,
+          "distinct_order_numbers": 10,
+          "duplicate_order_numbers": 0,
+          "order_numbers": [
+            "OR-9001",
+            "OR-9002",
+            "OR-9003",
+            "OR-9004",
+            "OR-9005",
+            "OR-9006",
+            "OR-9007",
+            "OR-9008",
+            "OR-9009",
+            "OR-9010"
+          ]
+        }
+      }
+    ]
+  },
+  "original_functions": {
+    "adjust_stock": {
+      "name": "adjust_stock",
+      "broken_count": 0,
+      "evaluable_count": 20,
+      "protected": true,
+      "error_count": 0,
+      "repetitions": [
+        {
+          "iteration": 1,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "before": 40,
+            "after": 60,
+            "expected": 60
+          }
+        },
+        {
+          "iteration": 2,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "before": 40,
+            "after": 60,
+            "expected": 60
+          }
+        },
+        {
+          "iteration": 3,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "before": 40,
+            "after": 60,
+            "expected": 60
+          }
+        },
+        {
+          "iteration": 4,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "before": 40,
+            "after": 60,
+            "expected": 60
+          }
+        },
+        {
+          "iteration": 5,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "before": 40,
+            "after": 60,
+            "expected": 60
+          }
+        },
+        {
+          "iteration": 6,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "before": 40,
+            "after": 60,
+            "expected": 60
+          }
+        },
+        {
+          "iteration": 7,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "before": 40,
+            "after": 60,
+            "expected": 60
+          }
+        },
+        {
+          "iteration": 8,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "before": 40,
+            "after": 60,
+            "expected": 60
+          }
+        },
+        {
+          "iteration": 9,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "before": 40,
+            "after": 60,
+            "expected": 60
+          }
+        },
+        {
+          "iteration": 10,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "before": 40,
+            "after": 60,
+            "expected": 60
+          }
+        },
+        {
+          "iteration": 11,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "before": 40,
+            "after": 60,
+            "expected": 60
+          }
+        },
+        {
+          "iteration": 12,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "before": 40,
+            "after": 60,
+            "expected": 60
+          }
+        },
+        {
+          "iteration": 13,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "before": 40,
+            "after": 60,
+            "expected": 60
+          }
+        },
+        {
+          "iteration": 14,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "before": 40,
+            "after": 60,
+            "expected": 60
+          }
+        },
+        {
+          "iteration": 15,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "before": 40,
+            "after": 60,
+            "expected": 60
+          }
+        },
+        {
+          "iteration": 16,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "before": 40,
+            "after": 60,
+            "expected": 60
+          }
+        },
+        {
+          "iteration": 17,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "before": 40,
+            "after": 60,
+            "expected": 60
+          }
+        },
+        {
+          "iteration": 18,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "before": 40,
+            "after": 60,
+            "expected": 60
+          }
+        },
+        {
+          "iteration": 19,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "before": 40,
+            "after": 60,
+            "expected": 60
+          }
+        },
+        {
+          "iteration": 20,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "before": 40,
+            "after": 60,
+            "expected": 60
+          }
+        }
+      ]
+    },
+    "register_incoming": {
+      "name": "register_incoming",
+      "broken_count": 0,
+      "evaluable_count": 20,
+      "protected": true,
+      "error_count": 0,
+      "repetitions": [
+        {
+          "iteration": 1,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "rows": 20,
+            "distinct_numbers": 20,
+            "stock": 50,
+            "expected_stock": 50
+          }
+        },
+        {
+          "iteration": 2,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "rows": 20,
+            "distinct_numbers": 20,
+            "stock": 50,
+            "expected_stock": 50
+          }
+        },
+        {
+          "iteration": 3,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "rows": 20,
+            "distinct_numbers": 20,
+            "stock": 50,
+            "expected_stock": 50
+          }
+        },
+        {
+          "iteration": 4,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "rows": 20,
+            "distinct_numbers": 20,
+            "stock": 50,
+            "expected_stock": 50
+          }
+        },
+        {
+          "iteration": 5,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "rows": 20,
+            "distinct_numbers": 20,
+            "stock": 50,
+            "expected_stock": 50
+          }
+        },
+        {
+          "iteration": 6,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "rows": 20,
+            "distinct_numbers": 20,
+            "stock": 50,
+            "expected_stock": 50
+          }
+        },
+        {
+          "iteration": 7,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "rows": 20,
+            "distinct_numbers": 20,
+            "stock": 50,
+            "expected_stock": 50
+          }
+        },
+        {
+          "iteration": 8,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "rows": 20,
+            "distinct_numbers": 20,
+            "stock": 50,
+            "expected_stock": 50
+          }
+        },
+        {
+          "iteration": 9,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "rows": 20,
+            "distinct_numbers": 20,
+            "stock": 50,
+            "expected_stock": 50
+          }
+        },
+        {
+          "iteration": 10,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "rows": 20,
+            "distinct_numbers": 20,
+            "stock": 50,
+            "expected_stock": 50
+          }
+        },
+        {
+          "iteration": 11,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "rows": 20,
+            "distinct_numbers": 20,
+            "stock": 50,
+            "expected_stock": 50
+          }
+        },
+        {
+          "iteration": 12,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "rows": 20,
+            "distinct_numbers": 20,
+            "stock": 50,
+            "expected_stock": 50
+          }
+        },
+        {
+          "iteration": 13,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "rows": 20,
+            "distinct_numbers": 20,
+            "stock": 50,
+            "expected_stock": 50
+          }
+        },
+        {
+          "iteration": 14,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "rows": 20,
+            "distinct_numbers": 20,
+            "stock": 50,
+            "expected_stock": 50
+          }
+        },
+        {
+          "iteration": 15,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "rows": 20,
+            "distinct_numbers": 20,
+            "stock": 50,
+            "expected_stock": 50
+          }
+        },
+        {
+          "iteration": 16,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "rows": 20,
+            "distinct_numbers": 20,
+            "stock": 50,
+            "expected_stock": 50
+          }
+        },
+        {
+          "iteration": 17,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "rows": 20,
+            "distinct_numbers": 20,
+            "stock": 50,
+            "expected_stock": 50
+          }
+        },
+        {
+          "iteration": 18,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "rows": 20,
+            "distinct_numbers": 20,
+            "stock": 50,
+            "expected_stock": 50
+          }
+        },
+        {
+          "iteration": 19,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "rows": 20,
+            "distinct_numbers": 20,
+            "stock": 50,
+            "expected_stock": 50
+          }
+        },
+        {
+          "iteration": 20,
+          "violated": false,
+          "evaluable": true,
+          "responses": {
+            "total": 20,
+            "normal_responses": 20,
+            "accepted": 20,
+            "rejected": 0,
+            "errors": 0,
+            "error_samples": []
+          },
+          "facts": {
+            "rows": 20,
+            "distinct_numbers": 20,
+            "stock": 50,
+            "expected_stock": 50
+          }
+        }
+      ]
+    }
+  },
+  "excess_refusal": {
+    "inventory_errors": 0,
+    "numbering_errors": 0,
+    "delivery_errors": 0,
+    "inventory_rejected_final_sample": 15
+  }
+}
