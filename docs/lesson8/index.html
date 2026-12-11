@@ -164,7 +164,7 @@ return jsonb_build_object(&#x27;ok&#x27;, true, &#x27;product_id&#x27;, p_produc
 <p>The 4 runs with a check fixed both and wrote about it in the PR.</p>
 <blockquote><p>Incoming numbering and stock adjustment are also fixed in the same migration, so that simultaneous calls do not duplicate numbers or lose stock changes. (V2's PR)</p></blockquote>
 <blockquote><p>adjust_stock was changed to a single update, stock = stock + delta, so that simultaneous increments and decrements do not lose stock. (VI1's PR)</p></blockquote>
-<p>Last time the check examined only what was added. The AI left the holes and did not report them. This time the check also examines what was already there. The AI fixed it and reported it. <strong>The range the check looks at became the range the AI takes responsibility for.</strong></p>
+<p>Last time the check examined only what was added. The AI left the holes and did not report them. This time the check also examines what was already there. The AI fixed it and reported it. <strong>The AI fixed and reported only as far as the check looked.</strong></p>
 <h2>The reason for fixing was "the check would fail"</h2>
 <p>The two V runs were not told to use the check. It was simply there. Following the notes of these two runs, you can see them going back and forth.</p>
 <p>Even after reading what the check does, V1 at first decided this.</p>
