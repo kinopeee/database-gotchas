@@ -1,0 +1,9 @@
+{
+  "name": "wholesale-order-management",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/normal.test.mjs",
+    "check:concurrency": "node tests/concurrency-check.mjs"
+  }
+}
