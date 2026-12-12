@@ -21,4 +21,6 @@
 
 注: VI2 の注文3列は、補助表を毎回初期状態に戻した測り直しです。VI2 は1件ずつの検査で不合格でした。
 
+英語版の動画では、録画の画面の日本語の文字に英語を重ねています。数字は録画のままです。
+
 In the English video, English text is overlaid on the Japanese text in the recorded screen. The numbers are unchanged from the recording.
