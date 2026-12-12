@@ -34,6 +34,9 @@ table.matrix{width:100%;border-collapse:collapse;min-width:880px;background:rgba
 .compact .matrix{min-width:470px}.compact .matrix th,.compact .matrix td{padding:3px;font-size:8px}.compact .cell{min-width:40px;padding:2px 3px;font-size:7px;border-radius:5px}.compact .cell small{font-size:6px;max-width:48px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.compact .state-note{display:none}.compact .state-buttons{gap:4px;margin-bottom:6px}.compact .state-buttons button{font-size:8px;padding:4px 6px}
 @media(max-width:980px){.state-note,.gates{grid-template-columns:1fr}}
 </style>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
 </head>
 <body><main class="page">
 <header class="hero"><div class="eyebrow">Database Gotchas · #2</div><h1>Fixing a permission error</h1><p class="series-note"><strong>Continues from <a href="../">#1: Missing indexes</a>.</strong> Both experiments use the same shop data: #1 is about speed and indexes; #2 is about permissions.</p><p>A measured comparison of what happened when fresh Devin sessions fixed a Supabase <code>permission denied for table orders</code> error with no evidence, and with the access intent plus measured evidence. Devin is the AI agent used to run these experiments. This page is static and makes no live database requests.</p><p class="language-switch"><a href="../ja/lesson2/" hreflang="ja" lang="ja">日本語ページ</a> · <a href="../lesson3-side/">#3 side story</a> · <a href="../lesson4/">#4: N+1</a></p></header>
