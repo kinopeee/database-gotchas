@@ -1,9 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <path d="M3 7.5v16c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5v-16z" fill="#2563eb"/>
-  <clipPath id="b"><path d="M3 7.5v16c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5v-16z"/></clipPath>
-  <path clip-path="url(#b)" d="M3 12.8c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5M3 18.1c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5" fill="none" stroke="#bfdbfe" stroke-width="1.6"/>
-  <ellipse cx="14" cy="7.5" rx="11" ry="4.5" fill="#60a5fa"/>
-  <path d="M22.5 12.5 31 28.5H14z" fill="#f59e0b" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
-  <rect x="21.6" y="18" width="1.8" height="5.6" rx="0.9" fill="#1f2937"/>
-  <circle cx="22.5" cy="25.8" r="1.1" fill="#1f2937"/>
+  <rect width="32" height="32" rx="6" fill="#122033"/>
+  <path d="M7 10h18M7 16h18" stroke="#eef5ff" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M7 22h10" stroke="#8bd0ff" stroke-width="2.8" stroke-linecap="round"/>
 </svg>
