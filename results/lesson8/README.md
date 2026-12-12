@@ -20,3 +20,5 @@
 - `recordings/`: 図と動画に使った保存済み録画
 
 注: VI2 の注文3列は、補助表を毎回初期状態に戻した測り直しです。VI2 は1件ずつの検査で不合格でした。
+
+In the English video, English text is overlaid on the Japanese text in the recorded screen. The numbers are unchanged from the recording.
