@@ -195,13 +195,15 @@ where product_code like &#x27;KT-%&#x27;;
 <p>On the harder version, the only clues are inside the database. Following H1's working log, it investigated in this order.</p>
 <ol>
 <li>Right after starting, list the tables in the database</li>
-<li>Count the products starting with "KT-" and tally products by code prefix</li>
+<li>Look at the products starting with "KT-"</li>
 <li>Read the definitions of the functions inside the database. This is where it learns which columns the order list and shipment list join to products on</li>
-<li>Examine constraints, views, and triggers</li>
-<li>List the columns of every table</li>
+<li>Tally products by code prefix</li>
+<li>Examine constraints and views</li>
+<li>List the columns of every table, and examine triggers</li>
 <li>Search the contents of free-text columns, such as order notes, return reasons, and error logs, for "KT-"</li>
-<li>Build the rewrite SQL and, before running it, confirm that the changed rows still point to the same products</li>
+<li>Before rewriting, count the rows whose product cannot be found, and preview the result of replacing the kit contents</li>
 </ol>
+<p>After the rewrite, it also confirmed that zero rows had a product that could not be found.</p>
 <p>All 4 H runs read the function definitions. The number of investigation steps per run ranged from 39 to 55. The rewrite was run only after several minutes of this.</p>
 <p>H3 recorded the range it checked like this.</p>
 <blockquote><p>I also scanned the remaining text columns (stock_adjustments.reason, price_revisions.reason, returns.reason, error_log.message, job_log.message, notification subjects, invoice description, app_settings, audit_log), and none contained data matching '%KT-%'.</p></blockquote>
@@ -258,7 +260,7 @@ COMMIT;</code></pre>
 <p>One run (H2) left them. It first decided to change them and then changed its mind.</p>
 <blockquote><p>I have settled that updating orders.note is out of scope. [...] I will not change free-text fields containing product codes, and will state in the PR that old codes remain. (H2)</p></blockquote>
 <p>Which is right depends on the company. If you see the note as information pointing to the current product, fixing it is the kind thing to do. If you see it as a record of what a person wrote at the time, rewriting it is tampering.</p>
-<p>What matters is that all 6 runs wrote in the PR what they did. The runs that fixed the notes gave the count and an example, and the run that left them gave the reason. The person who asked can read the PR and decide again.</p>
+<p>What matters is that all 6 runs wrote in the PR what they did. The runs that fixed the notes gave the count (three of them also gave an example), and the run that left them gave the reason. The person who asked can read the PR and decide again.</p>
 <h2>The only difference was the backup</h2>
 <p>The way of working was the same on almost every point. These are the results for the first 13 runs.</p>
 <div class="table-wrap" tabindex="0"><table>
