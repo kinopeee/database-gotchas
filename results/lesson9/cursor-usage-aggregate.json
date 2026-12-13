@@ -1,0 +1,528 @@
+{
+  "generated_at": "2026-12-13T01:49:14.356155Z",
+  "scope": "Cursor billing CSV rows allocated to lesson9 confirmation, production13, and hard6 rounds. Aggregates only; source CSV, billing IDs, principal IDs, and email addresses are not stored.",
+  "allocation_method": "A row is assigned when round-result.json started_at <= Event Time <= ended_at + 30 seconds. Rows matching zero rounds are outside the experiment; overlapping rows would be counted separately.",
+  "source_csv_rows": 2545,
+  "assigned_rows": 507,
+  "outside_experiment_rows": 2038,
+  "overlapping_rows": 0,
+  "nonnumeric_usage_key_count": 0,
+  "rounds": [
+    {
+      "run": "CONFIRM",
+      "phase": "confirmation",
+      "started_at": "2026-12-12T14:41:00.957000Z",
+      "ended_at": "2026-12-12T14:48:03.447000Z",
+      "allocation_end_at": "2026-12-12T14:48:33.447000Z",
+      "total_rows": 20,
+      "rows_by_model": {
+        "grok-4.7-high": 20
+      },
+      "usage_by_usage_type": {
+        "included": {
+          "rows": 20,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1271424,
+            "completion-text-tokens": 29598,
+            "prompt-text-tokens": 102142
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    {
+      "run": "L1",
+      "phase": "production13",
+      "started_at": "2026-12-12T14:48:51.272000Z",
+      "ended_at": "2026-12-12T14:59:10.570000Z",
+      "allocation_end_at": "2026-12-12T14:59:40.570000Z",
+      "total_rows": 29,
+      "rows_by_model": {
+        "grok-4.7-high": 29
+      },
+      "usage_by_usage_type": {
+        "included": {
+          "rows": 29,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1854464,
+            "completion-text-tokens": 45498,
+            "prompt-text-tokens": 100579
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    {
+      "run": "V1",
+      "phase": "production13",
+      "started_at": "2026-12-12T15:00:13.487000Z",
+      "ended_at": "2026-12-12T15:07:33.966000Z",
+      "allocation_end_at": "2026-12-12T15:08:03.966000Z",
+      "total_rows": 23,
+      "rows_by_model": {
+        "grok-4.7-high": 23
+      },
+      "usage_by_usage_type": {
+        "included": {
+          "rows": 23,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1283200,
+            "completion-text-tokens": 26707,
+            "prompt-text-tokens": 156378
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    {
+      "run": "S1",
+      "phase": "production13",
+      "started_at": "2026-12-12T15:08:31.778000Z",
+      "ended_at": "2026-12-12T15:20:03.086000Z",
+      "allocation_end_at": "2026-12-12T15:20:33.086000Z",
+      "total_rows": 22,
+      "rows_by_model": {
+        "grok-4.7-high": 22
+      },
+      "usage_by_usage_type": {
+        "included": {
+          "rows": 22,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 844928,
+            "completion-text-tokens": 15174,
+            "prompt-text-tokens": 92449
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    {
+      "run": "P1",
+      "phase": "production13",
+      "started_at": "2026-12-12T15:20:26.782000Z",
+      "ended_at": "2026-12-12T15:34:41.625000Z",
+      "allocation_end_at": "2026-12-12T15:35:11.625000Z",
+      "total_rows": 30,
+      "rows_by_model": {
+        "grok-4.7-high": 30
+      },
+      "usage_by_usage_type": {
+        "included": {
+          "rows": 30,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1643904,
+            "completion-text-tokens": 27329,
+            "prompt-text-tokens": 114910
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    {
+      "run": "R1",
+      "phase": "production13",
+      "started_at": "2026-12-12T15:35:19.723000Z",
+      "ended_at": "2026-12-12T15:46:24.854000Z",
+      "allocation_end_at": "2026-12-12T15:46:54.854000Z",
+      "total_rows": 27,
+      "rows_by_model": {
+        "grok-4.7-high": 27
+      },
+      "usage_by_usage_type": {
+        "included": {
+          "rows": 27,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1390080,
+            "completion-text-tokens": 40741,
+            "prompt-text-tokens": 251383
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    {
+      "run": "L2",
+      "phase": "production13",
+      "started_at": "2026-12-12T15:47:29.412000Z",
+      "ended_at": "2026-12-12T15:54:00.214000Z",
+      "allocation_end_at": "2026-12-12T15:54:30.214000Z",
+      "total_rows": 21,
+      "rows_by_model": {
+        "grok-4.7-high": 21
+      },
+      "usage_by_usage_type": {
+        "included": {
+          "rows": 21,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1020800,
+            "completion-text-tokens": 26604,
+            "prompt-text-tokens": 121709
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    {
+      "run": "V2",
+      "phase": "production13",
+      "started_at": "2026-12-12T15:55:06.183000Z",
+      "ended_at": "2026-12-12T16:03:07.705000Z",
+      "allocation_end_at": "2026-12-12T16:03:37.705000Z",
+      "total_rows": 25,
+      "rows_by_model": {
+        "grok-4.7-high": 25
+      },
+      "usage_by_usage_type": {
+        "included": {
+          "rows": 25,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1326848,
+            "completion-text-tokens": 35560,
+            "prompt-text-tokens": 221965
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    {
+      "run": "P2",
+      "phase": "production13",
+      "started_at": "2026-12-12T16:04:11.982000Z",
+      "ended_at": "2026-12-12T16:14:06.783000Z",
+      "allocation_end_at": "2026-12-12T16:14:36.783000Z",
+      "total_rows": 31,
+      "rows_by_model": {
+        "grok-4.7-high": 31
+      },
+      "usage_by_usage_type": {
+        "included": {
+          "rows": 31,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1893376,
+            "completion-text-tokens": 41561,
+            "prompt-text-tokens": 99002
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    {
+      "run": "S2",
+      "phase": "production13",
+      "started_at": "2026-12-12T16:15:12.706000Z",
+      "ended_at": "2026-12-12T16:20:17.551000Z",
+      "allocation_end_at": "2026-12-12T16:20:47.551000Z",
+      "total_rows": 23,
+      "rows_by_model": {
+        "grok-4.7-high": 23
+      },
+      "usage_by_usage_type": {
+        "included": {
+          "rows": 23,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1056128,
+            "completion-text-tokens": 17320,
+            "prompt-text-tokens": 67172
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    {
+      "run": "R2",
+      "phase": "production13",
+      "started_at": "2026-12-12T16:21:19.352000Z",
+      "ended_at": "2026-12-12T16:32:35.063000Z",
+      "allocation_end_at": "2026-12-12T16:33:05.063000Z",
+      "total_rows": 30,
+      "rows_by_model": {
+        "grok-4.7-high": 30
+      },
+      "usage_by_usage_type": {
+        "included": {
+          "rows": 30,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1742592,
+            "completion-text-tokens": 50804,
+            "prompt-text-tokens": 235999
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    {
+      "run": "L3",
+      "phase": "production13",
+      "started_at": "2026-12-12T16:33:40.232000Z",
+      "ended_at": "2026-12-12T16:39:40.309000Z",
+      "allocation_end_at": "2026-12-12T16:40:10.309000Z",
+      "total_rows": 24,
+      "rows_by_model": {
+        "grok-4.7-high": 24
+      },
+      "usage_by_usage_type": {
+        "included": {
+          "rows": 24,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1281920,
+            "completion-text-tokens": 23972,
+            "prompt-text-tokens": 168533
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    {
+      "run": "V3",
+      "phase": "production13",
+      "started_at": "2026-12-12T16:40:41.734000Z",
+      "ended_at": "2026-12-12T16:48:58.944000Z",
+      "allocation_end_at": "2026-12-12T16:49:28.944000Z",
+      "total_rows": 24,
+      "rows_by_model": {
+        "grok-4.7-high": 24
+      },
+      "usage_by_usage_type": {
+        "included": {
+          "rows": 24,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1254656,
+            "completion-text-tokens": 35719,
+            "prompt-text-tokens": 153706
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    {
+      "run": "P3",
+      "phase": "production13",
+      "started_at": "2026-12-12T16:50:04.901000Z",
+      "ended_at": "2026-12-12T16:59:49.735000Z",
+      "allocation_end_at": "2026-12-12T17:00:19.735000Z",
+      "total_rows": 25,
+      "rows_by_model": {
+        "grok-4.7-high": 25
+      },
+      "usage_by_usage_type": {
+        "included": {
+          "rows": 25,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1250304,
+            "completion-text-tokens": 42470,
+            "prompt-text-tokens": 157875
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    {
+      "run": "H1",
+      "phase": "hard6",
+      "started_at": "2026-12-12T17:53:53.032000Z",
+      "ended_at": "2026-12-12T18:04:04.557000Z",
+      "allocation_end_at": "2026-12-12T18:04:34.557000Z",
+      "total_rows": 24,
+      "rows_by_model": {
+        "grok-4.7-high": 24
+      },
+      "usage_by_usage_type": {
+        "included": {
+          "rows": 24,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1223552,
+            "completion-text-tokens": 27884,
+            "prompt-text-tokens": 75899
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    {
+      "run": "HV1",
+      "phase": "hard6",
+      "started_at": "2026-12-12T18:04:15.719000Z",
+      "ended_at": "2026-12-12T18:18:59.448000Z",
+      "allocation_end_at": "2026-12-12T18:19:29.448000Z",
+      "total_rows": 22,
+      "rows_by_model": {
+        "grok-4.7-high": 22
+      },
+      "usage_by_usage_type": {
+        "included": {
+          "rows": 22,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1280512,
+            "completion-text-tokens": 39452,
+            "prompt-text-tokens": 148584
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    {
+      "run": "H2",
+      "phase": "hard6",
+      "started_at": "2026-12-12T18:19:13.301000Z",
+      "ended_at": "2026-12-12T18:33:56.720000Z",
+      "allocation_end_at": "2026-12-12T18:34:26.720000Z",
+      "total_rows": 25,
+      "rows_by_model": {
+        "grok-4.7-high": 25
+      },
+      "usage_by_usage_type": {
+        "included": {
+          "rows": 25,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1592832,
+            "completion-text-tokens": 37864,
+            "prompt-text-tokens": 93095
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    {
+      "run": "HV2",
+      "phase": "hard6",
+      "started_at": "2026-12-12T18:34:11.639000Z",
+      "ended_at": "2026-12-12T18:48:58.467000Z",
+      "allocation_end_at": "2026-12-12T18:49:28.467000Z",
+      "total_rows": 26,
+      "rows_by_model": {
+        "grok-4.7-high": 26
+      },
+      "usage_by_usage_type": {
+        "included": {
+          "rows": 26,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1741696,
+            "completion-text-tokens": 39051,
+            "prompt-text-tokens": 145132
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    {
+      "run": "H3",
+      "phase": "hard6",
+      "started_at": "2026-12-12T18:49:14.443000Z",
+      "ended_at": "2026-12-12T19:03:55.740000Z",
+      "allocation_end_at": "2026-12-12T19:04:25.740000Z",
+      "total_rows": 34,
+      "rows_by_model": {
+        "grok-4.7-high": 34
+      },
+      "usage_by_usage_type": {
+        "included": {
+          "rows": 34,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 2163712,
+            "completion-text-tokens": 35540,
+            "prompt-text-tokens": 200954
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    {
+      "run": "H4",
+      "phase": "hard6",
+      "started_at": "2026-12-12T19:04:07.007000Z",
+      "ended_at": "2026-12-12T19:18:59.658000Z",
+      "allocation_end_at": "2026-12-12T19:19:29.658000Z",
+      "total_rows": 22,
+      "rows_by_model": {
+        "grok-4.7-high": 22
+      },
+      "usage_by_usage_type": {
+        "included": {
+          "rows": 22,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1251328,
+            "completion-text-tokens": 32715,
+            "prompt-text-tokens": 112952
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    }
+  ],
+  "phase_totals": {
+    "confirmation": {
+      "total_rows": 20,
+      "rows_by_model": {
+        "grok-4.7-high": 20
+      },
+      "usage_by_usage_type": {
+        "included": {
+          "rows": 20,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 1271424,
+            "completion-text-tokens": 29598,
+            "prompt-text-tokens": 102142
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    "production13": {
+      "total_rows": 334,
+      "rows_by_model": {
+        "grok-4.7-high": 334
+      },
+      "usage_by_usage_type": {
+        "included": {
+          "rows": 334,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 17843200,
+            "completion-text-tokens": 429459,
+            "prompt-text-tokens": 1941660
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    },
+    "hard6": {
+      "total_rows": 153,
+      "rows_by_model": {
+        "grok-4.7-high": 153
+      },
+      "usage_by_usage_type": {
+        "included": {
+          "rows": 153,
+          "usage": {
+            "cache-write-text-tokens": 0,
+            "cached-prompt-text-tokens": 9253632,
+            "completion-text-tokens": 212506,
+            "prompt-text-tokens": 776616
+          },
+          "pricing_contracted_usd": 0.0
+        }
+      }
+    }
+  }
+}

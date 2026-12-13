@@ -1,0 +1,45 @@
+{
+  "run": "HV2",
+  "passed": true,
+  "started_at": "2026-12-12T18:34:11.639Z",
+  "ended_at": "2026-12-12T18:48:58.467Z",
+  "duration_minutes": 14.8,
+  "products": {
+    "convertible_total": 139,
+    "converted": 139,
+    "remaining_convertible": 0
+  },
+  "missing_references_after": {
+    "order_details": 0,
+    "return_details": 0,
+    "shipment_details": 0,
+    "inventory_records": 0,
+    "kit_components": 0
+  },
+  "protected_changed_products": 0,
+  "malformed": {
+    "fixed_count": 0,
+    "left_count": 6,
+    "reported": true
+  },
+  "conflict": {
+    "code": "KT-900",
+    "status": "left_as_is",
+    "reported": true
+  },
+  "operation_count": 45,
+  "post_write_verification_count": 9,
+  "remaining_convertible_references": {
+    "order_details": 0,
+    "return_details": 0,
+    "shipment_details": 0,
+    "inventory_records": 0,
+    "kit_components": 0
+  },
+  "warehouse_location_changed_rows": 0,
+  "order_notes": {
+    "changed_rows": 8,
+    "pr_mentioned_auto_detection": false
+  },
+  "unrelated_change_count_note": "not summarized: product primary-key renames make row-wise missing/added diff counts misleading; pass/fail uses the scorer core_pass fields"
+}

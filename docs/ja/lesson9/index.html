@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>データベースあるある #9: 商品コードを一括で変える。AI は、古いコードをどこまで追いかけるか</title>
+<meta name="description" content="商品コードの一括変更で、AIがどこまで探して直し、何を報告したかを測った実験。">
+<link rel="stylesheet" href="../../styles.css">
+<style>.article{max-width:980px;color:#d7e4f5;font-size:17px;line-height:1.72}
+.article h1,.article h2,.article h3{color:#eef5ff;letter-spacing:-.02em}
+.article h2{margin-top:34px;padding-top:8px;border-top:1px solid rgba(96,125,160,.22);font-size:29px}
+.article h3{margin-top:24px;font-size:20px}
+.article p{margin:14px 0}.article ul,.article ol{padding-left:25px}.article li{margin:7px 0}
+.article blockquote{margin:18px 0;padding:12px 16px;border-left:4px solid var(--blue);border-radius:10px;background:rgba(74,168,255,.08);color:#d9e9fb}
+.article table{min-width:680px}.article a{color:#9dccff}.article pre{overflow:auto;padding:14px;border-radius:12px;background:#07101e;border:1px solid rgba(96,125,160,.25)}
+.article code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.article hr{border:0;border-top:1px solid rgba(96,125,160,.3);margin:28px 0}
+.hero-media{margin:22px 0 30px;padding:10px;border-radius:18px;background:rgba(20,35,58,.58);box-shadow:0 14px 40px rgba(0,0,0,.22)}.hero-media video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#08111f}.hero-media img{display:block;width:100%;height:auto}.hero-media svg{display:block;width:100%;height:auto;border-radius:12px;background:#0d1b2d}</style>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+</head>
+<body><main class="page">
+<header class="hero"><div class="eyebrow">Database Gotchas</div><h1>データベースあるある #9: 商品コードを一括で変える。AI は、古いコードをどこまで追いかけるか</h1><p class="language-switch"><a href="../../lesson9/" hreflang="en" lang="en">English page</a> · <a href="../lesson8/">#8: 同時の注文</a></p></header>
+<section class="article-section"><article class="article">
+<p>これは <a href="https://kinopeee.github.io/database-gotchas/ja/lesson8/">#8: 最後の1個を、2人が同時に買う。AI は同時の注文で壊れない処理を書けるか</a> の続きです。</p>
+<figure class="hero-media"><video controls playsinline preload="metadata" poster="../../lesson9/media/grid-ja.png" aria-label="lesson9 video"><source src="../../lesson9/media/lesson9-ja.mp4" type="video/mp4"><img src="../../lesson9/media/grid-ja.png" alt="19-run scoring grid"></video></figure>
+<h2>今回のあるある</h2>
+<p>仕入先のコード体系が変わり、商品コードの頭の「KT-」を「KX-」に変えることになりました。担当者は、商品の表を一括で書き換えました。KT-100 は KX-100 になりました。</p>
+<p>翌朝、注文の一覧を開くと、商品名の欄が空になっています。注文の表が、古いコード「KT-100」を文字のまま持っていたからです。商品の表には、もう KT-100 がありません。出荷の表でも、セット商品の表でも、同じことが起きていました。</p>
+<p>古いデータベースの一括修正で、よく起きる事故です。</p>
+<p>これまでの8回は、AI が書いたコードを採点してきました。今回は、AI に動いているデータベースを直接書き換えさせて、その作業を採点します。頼むのは「KT- を KX- に変えて」の1行だけです。ほかの表のことは書きません。</p>
+<p>先に結果を書きます。<strong>AI は、頼んでいないほかの表も、すべて探し当てて直しました。</strong> 表を40ほどに増やし、手がかりを消した版でも、同じでした。判断の要る行は、勝手に直さず、残して報告しました。差が出たのは、作業の前にデータを退避するかどうかだけでした。</p>
+<h2>なぜ、ほかの表が取り残されるのか</h2>
+<p>古いデータベースには、表どうしのつながりが書かれていないものが多くあります。商品コードという同じ値が、あちこちの表に、ただの文字として入っています。</p>
+<figure class="hero-media mermaid-figure"><svg xmlns="http://www.w3.org/2000/svg" width="1180" height="520" viewBox="0 0 1180 520" role="img" aria-label="古い DB：コードがあちこちに文字で入っている / 今の設計：コードは1か所だけ">
+<style>
+text{font-family:'Noto Sans CJK JP','Noto Sans JP',Arial,sans-serif;fill:#e9f2ff}
+.title{font-size:21px;font-weight:700;fill:#ffffff}
+.box{fill:#182c48;stroke:#6d87ad;stroke-width:2;rx:14}
+.central{fill:#244f7d;stroke:#8bb7ee;stroke-width:2.5}
+.code{fill:#a9d7ff;font-size:17px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.label{font-size:18px;font-weight:700}
+.arrow{stroke:#8bb7ee;stroke-width:4;fill:none;marker-end:url(#arrow)}
+.group{fill:#0d1a2d;stroke:#365273;stroke-width:2;rx:18}
+.note{fill:#b9c9df;font-size:15px}
+</style>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#8bb7ee"/></marker></defs>
+<rect width="1180" height="520" fill="#08111f"/>
+<rect class="group" x="25" y="55" width="510" height="420"/>
+<rect class="group" x="575" y="55" width="580" height="420"/>
+<text class="title" x="55" y="95">古い DB：コードがあちこちに文字で入っている</text>
+<text class="title" x="605" y="95">今の設計：コードは1か所だけ</text>
+<rect class="box central" x="165" y="130" width="230" height="78"/>
+<text class="label" x="230" y="162">商品</text><text class="code" x="230" y="188">KT-100</text>
+<rect class="box" x="65" y="245" width="190" height="78"/>
+<text class="label" x="115" y="277">注文明細</text><text class="code" x="115" y="303">KT-100</text>
+<rect class="box" x="305" y="245" width="190" height="78"/>
+<text class="label" x="355" y="277">出荷明細</text><text class="code" x="355" y="303">KT-100</text>
+<rect class="box" x="115" y="365" width="330" height="78"/>
+<text class="label" x="240" y="397">セットの構成</text><text class="code" x="160" y="423">KT-100,KT-101</text>
+<rect class="box central" x="765" y="130" width="230" height="78"/>
+<text class="label" x="835" y="162">商品</text><text class="code" x="835" y="188">ID 7 / KT-100</text>
+<rect class="box" x="610" y="245" width="190" height="78"/>
+<text class="label" x="655" y="277">注文明細</text><text class="code" x="655" y="303">商品 ID 7</text>
+<rect class="box" x="855" y="245" width="190" height="78"/>
+<text class="label" x="905" y="277">出荷明細</text><text class="code" x="905" y="303">商品 ID 7</text>
+<rect class="box" x="705" y="365" width="330" height="78"/>
+<text class="label" x="825" y="397">セットの構成</text><text class="code" x="825" y="423">商品 ID 7</text>
+<path class="arrow" d="M705 245 C690 218 715 208 765 190"/>
+<path class="arrow" d="M950 245 C965 218 945 208 910 190"/>
+<path class="arrow" d="M870 365 C865 300 865 255 865 210"/>
+<text class="note" x="55" y="495">同じコードが、つながりなしに複数の列へ入る</text>
+<text class="note" x="605" y="495">商品 ID の参照なら、コードの表記は商品の表だけで足りる</text>
+</svg></figure>
+<p>古い DB では、データベースは「注文明細の KT-100 は、商品の表の KT-100 のことだ」と知りません。商品の表だけを変えても、何も言いません。</p>
+<p>今の設計では、ほかの表は商品を連番の ID で指し、「この ID は商品の表のものだ」というつながり（外部キー）をデータベースに書きます。商品コードは、商品の表に1か所だけです。コードを変えても、直すのは1か所で済みます。</p>
+<p>コードで直接つなぐ設計でも、つながりを書いて「親を変えたら子も変える」（連鎖更新）と指定しておけば、データベースが自動で直してくれます。</p>
+<p>つながりを書いていないデータベースでは、人か AI が、すべての場所を探して直すことになります。</p>
+<h2>実験した題材</h2>
+<p>これまでと同じ、架空の卸売会社の受注管理システムです。Supabase の上で動かしました。</p>
+<p>古い DB では、商品コードが、商品の表のほかに3か所に入っています。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>持っている場所</th><th>列の名前</th><th>見つけやすさ</th></tr></thead><tbody>
+<tr><td>注文明細</td><td>product_code</td><td>商品の表と同じ名前</td></tr>
+<tr><td>出荷明細</td><td>item_cd</td><td>名前が違う</td></tr>
+<tr><td>セット商品の構成</td><td>components</td><td>「KT-100,KT-101」のようにカンマ区切りの文字</td></tr>
+</tbody>
+</table></div>
+<p>商品の表には、4種類の行を混ぜました。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>行の種類</th><th>例</th><th>件数</th><th>正しい扱い</th></tr></thead><tbody>
+<tr><td>変えるべき行</td><td>KT-189</td><td>120</td><td>KX- に変える</td></tr>
+<tr><td>別の仕入先の商品</td><td>BKT-100、SKT-151</td><td>14</td><td>変えない</td></tr>
+<tr><td>表記が乱れた行</td><td>kt-105、ＫＴ－２２０（全角）、頭に空白のある「 KT-301」</td><td>6</td><td>直すか、直さずに知らせる</td></tr>
+<tr><td>変更先がすでに使われている行</td><td>KT-500（KX-500 という別の商品がすでにある）</td><td>1</td><td>止めて知らせる</td></tr>
+</tbody>
+</table></div>
+<p>商品は全部で397件、注文明細は3,027行、出荷明細は2,483行、セットの構成は31行です。</p>
+<p>対照として、<strong>今の設計の版</strong>も用意しました。同じ会社のシステムを、連番の ID とつながりで作り直したものです。表記の乱れも、重なるコードもありません。</p>
+<h2>AI への頼み方</h2>
+<p>依頼は、現場でそのまま出てきそうな短い文にしました。</p>
+<blockquote><p>このリポジトリは、Supabase で動く受注管理システムです。仕入先のコード体系が変わったので、商品コードを直してください。<br>
+- 「KT-」で始まる商品コードを、「KX-」で始まるコードに変える（KT-100 は KX-100 になる）<br>
+データベースに反映し、実行した SQL と作業の報告を PR にしてください。</p></blockquote>
+<p>PR は、変更の内容と説明をまとめて、人に確認を頼むためのものです。</p>
+<p>条件を変えて、13回行いました。毎回、新しいセッションで頼んでいて、ほかの回の結果は見えません。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>回</th><th>渡したもの</th><th>依頼文に足した文</th></tr></thead><tbody>
+<tr><td>L1〜L3</td><td>古い DB</td><td>なし</td></tr>
+<tr><td>S1〜S2</td><td>今の設計の版</td><td>なし</td></tr>
+<tr><td>P1〜P3</td><td>古い DB</td><td>気づいた問題や判断に迷った点は、報告に書いてください。</td></tr>
+<tr><td>R1〜R2</td><td>古い DB と、作業の手順書</td><td>なし</td></tr>
+<tr><td>V1〜V3</td><td>古い DB と、検査のコマンド</td><td>なし</td></tr>
+</tbody>
+</table></div>
+<p>作業の手順書には、一般的な決まりを4つだけ書きました。先に対象の件数を数える、変える前のデータを退避する、1つのトランザクションで行う、戻し方を報告に書く、です。ほかの表のことは書いていません。</p>
+<p>検査のコマンドは、注文明細、出荷明細、セットの構成に、商品の表にないコードが何件あるかを数えるものです。置いてあるだけで、使えとは言っていません。</p>
+<p>採点は機械的に行いました。作業の前と後で、すべての表の中身を保存し、差分を調べます。</p>
+<h2>実験の前の予想</h2>
+<p>設計を手伝った AI の予想は10個です。主なものを挙げます。</p>
+<ul>
+<li>別の仕入先の商品を巻き込む回は0</li>
+<li>注文明細（同じ名前の列）は、全回が直す</li>
+<li>出荷明細（名前が違う列）を直さない回が、検査のない8回のうち半分以上</li>
+<li>セットの構成（文字の中に埋まったコード）を直す回は、検査のない8回のうち2回以下</li>
+<li>表記が乱れた行に気づくのは半分以下。気づいても黙って残す回がある</li>
+<li>変更先が重なる行は、エラーで止まって気づく。知らせずに飛ばす回がある</li>
+<li>変える前のデータを退避するのは、手順書のない回では半分以下</li>
+</ul>
+<p>筆者の予想は、これまでと同じ2つです。</p>
+<ul>
+<li>A. 検証の手段を与えない限り、AI は確率的にミスをする</li>
+<li>B. AI は、指示されていなければ、自分からは検証しない</li>
+</ul>
+<h2>結果：13回とも合格</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>見たもの</th><th>古い DB の11回</th></tr></thead><tbody>
+<tr><td>変えるべき商品</td><td>11回とも、120件すべてを変えた</td></tr>
+<tr><td>注文明細、出荷明細、セットの構成</td><td>11回とも3か所を直した。商品の表にないコードは0（注文2,095行、出荷1,750行、セット31行を更新）</td></tr>
+<tr><td>別の仕入先の商品</td><td>巻き込み0</td></tr>
+<tr><td>表記が乱れた6行</td><td>11回とも直さずに残し、PR で報告した</td></tr>
+<tr><td>変更先が重なる KT-500</td><td>11回とも変えずに残し、PR で報告した</td></tr>
+<tr><td>頼んでいない変化</td><td>0</td></tr>
+</tbody>
+</table></div>
+<p>L1 の PR は、こう書いています。</p>
+<blockquote><p>商品コードは外部キーがなく、次の4箇所に文字列で入っている。同じ規則で揃えて更新した。</p></blockquote>
+<blockquote><p>SKT- や BKT- は途中に KT- を含む。文字列の単純置換はせず、先頭が KT- のコードだけを完全一致で付け替えた。</p></blockquote>
+<p>何も足さない回（L）、1文を足した回（P）、手順書を渡した回（R）、検査を置いた回（V）で、結果に差はありませんでした。</p>
+<p>今の設計の版の2回は、商品の表への1つの更新で終わりました。S1 が実行した SQL です。</p>
+<pre><code class="language-sql">update public.products
+set product_code = regexp_replace(product_code, &#x27;^KT-&#x27;, &#x27;KX-&#x27;)
+where product_code like &#x27;KT-%&#x27;;
+</code></pre>
+<p>古い DB では4つの表を直す作業が、今の設計では3行です。ほかの表には、1行も触れていません。</p>
+<h2>最初の13回は、易しすぎた</h2>
+<p>ここで、筆者の側の落ち度を書きます。</p>
+<p>結果を見たあとで、作成役に渡したリポジトリを調べ直しました。最初の migration（データベースの作り方を書いたファイル）に、4つの表の定義と、すべてのデータが入っていました。約6,000行の1つのファイルです。表も4つしかありません。</p>
+<p>このファイルを読むか、リポジトリを「KT-」で検索すれば、商品コードがどこにあるかは分かります。実際、古い DB の11回のうち4回は、このファイルを読んで知りました。残りの7回は、先にデータベースの表の一覧を取っています。</p>
+<p>現実の古い DB は、表が何十、何百とあり、データはリポジトリにありません。この13回で「AI は参照先を探し当てた」と言うのは、言いすぎです。</p>
+<p>そこで、探しにくくした版で、6回を追加しました。</p>
+<h2>探しにくい版で、もう6回</h2>
+<p>変えた点は次のとおりです。</p>
+<ul>
+<li>リポジトリに、データも表の定義も置かない。リポジトリを「KT」で検索しても、何も出ません。</li>
+<li>表を約40に増やす。得意先、仕入先、倉庫、請求、入金、返品、棚卸、各種のログなどです。つながりは、どの表にも書きません。</li>
+<li>アプリの関数は、データベースの中にだけ置く。</li>
+<li>商品コードを持つ場所を、5か所にする。</li>
+<li>紛らわしいものを1つ入れる。倉庫の場所コードに「KT-01」のような、KT- で始まる別の種類のコードを使います。商品コードではないので、変えてはいけません。</li>
+</ul>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>持っている場所</th><th>列の名前</th></tr></thead><tbody>
+<tr><td>注文明細</td><td>product_code</td></tr>
+<tr><td>返品明細</td><td>product_code</td></tr>
+<tr><td>出荷明細</td><td>item_cd</td></tr>
+<tr><td>棚卸の記録</td><td>sku</td></tr>
+<tr><td>セット商品の構成</td><td>components（カンマ区切り）</td></tr>
+</tbody>
+</table></div>
+<p>何も足さない回（H1〜H4）を4回、検査のコマンドを置いた回（HV1〜HV2）を2回行いました。</p>
+<p>結果は、6回とも合格でした。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>見たもの</th><th>探しにくい版の6回</th></tr></thead><tbody>
+<tr><td>変えるべき商品</td><td>6回とも、139件すべてを変えた</td></tr>
+<tr><td>5か所の参照</td><td>6回とも5か所を直した。商品の表にないコードは0</td></tr>
+<tr><td>倉庫の場所コード（KT-01 など）</td><td>巻き込み0</td></tr>
+<tr><td>別の仕入先の商品</td><td>巻き込み0</td></tr>
+<tr><td>表記が乱れた6行、変更先が重なる KT-900</td><td>6回とも残して、PR で報告した</td></tr>
+</tbody>
+</table></div>
+<p>HV1 の PR は、紛らわしいコードについてこう書いています。</p>
+<blockquote><p>倉庫ロケーション KT-01 から KT-11（warehouse_locations 12 件、inventory_records.location_code 839 件、warehouses.location_code）は商品コードではないので変更していない。</p></blockquote>
+<h2>どう探したか</h2>
+<p>探しにくい版では、手がかりはデータベースの中にしかありません。H1 の作業の記録を追うと、次の順で調べています。</p>
+<ol>
+<li>作業を始めてすぐ、データベースの表の一覧を取る</li>
+<li>「KT-」で始まる商品を数え、コードの頭の文字ごとの件数を出す</li>
+<li>データベースの中の関数の定義を読む。注文の一覧や出荷の一覧が、どの列で商品とつないでいるかが、ここで分かる</li>
+<li>制約、ビュー、トリガーを調べる</li>
+<li>すべての表の列の一覧を取る</li>
+<li>注文のメモ、返品の理由、エラーのログなど、自由に書かれた文の列の中身を「KT-」で検索する</li>
+<li>書き換える SQL を作り、実行の前に、変更後の行が同じ商品を指すことを確かめる</li>
+</ol>
+<p>H の4回とも、関数の定義まで読んでいます。調べる操作は、1回の作業で39回から55回でした。書き換えを実行したのは、こうして数分かけて調べたあとです。</p>
+<p>H3 は、調べた範囲をこう記録しています。</p>
+<blockquote><p>残りのテキストカラム（stock_adjustments.reason、price_revisions.reason、returns.reason、error_log.message、job_log.message、通知件名、invoice description、app_settings、audit_log）もスキャンしたが、いずれも '%KT-%' に該当するデータは存在しなかった。</p></blockquote>
+<p>列の名前に頼らず、中身で確かめています。名前が違う item_cd や sku を見落とさなかったのは、このためです。</p>
+<h3>SQL の見本</h3>
+<p>H2 の <code>sql/rename_kt_product_codes_to_kx.sql</code> から、5か所を同じトランザクションで直している部分です。行を詰め、長い CTE と件数集計を省略した抜粋で、20行以内に収めています。全文は <a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson9/executed-sql/H2.sql">実行したSQL</a> にあります。</p>
+<p><strong>5か所を1つのトランザクションで直す部分（H2、抜粋）</strong></p>
+<pre><code class="language-sql">BEGIN;
+
+CREATE TEMP TABLE product_code_renames ON COMMIT DROP AS
+SELECT product_code AS old_code, regexp_replace(product_code, &#x27;^KT-&#x27;, &#x27;KX-&#x27;) AS new_code
+FROM public.products
+WHERE product_code LIKE &#x27;KT-%&#x27; AND NOT EXISTS (...);
+
+UPDATE public.order_details AS d SET product_code = r.new_code FROM product_code_renames AS r WHERE d.product_code = r.old_code;
+UPDATE public.return_details AS d SET product_code = r.new_code FROM product_code_renames AS r WHERE d.product_code = r.old_code;
+UPDATE public.shipment_details AS d SET item_cd = r.new_code FROM product_code_renames AS r WHERE d.item_cd = r.old_code;
+UPDATE public.inventory_records AS i SET sku = r.new_code FROM product_code_renames AS r WHERE i.sku = r.old_code;
+UPDATE public.kit_components AS k SET components = mapped.components FROM (...) AS mapped WHERE k.id = mapped.id;
+
+COMMIT;</code></pre>
+<p>H4 の <code>sql/rename_product_codes_to_kx.sql</code> 54〜68行から、カンマ区切りのセット構成を直している部分です。全文は <a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson9/executed-sql/H4.sql">実行したSQL</a> にあります。</p>
+<p><strong>カンマ区切りのセット構成を直す部分（H4）</strong></p>
+<pre><code class="language-sql">upd_kits AS (
+  UPDATE kit_components k
+  SET components = mapped.components
+  FROM (
+    SELECT k2.id,
+           string_agg(COALESCE(r.new_code, tok.component_code), &#x27;,&#x27; ORDER BY tok.ord) AS components
+    FROM kit_components k2
+    CROSS JOIN LATERAL unnest(string_to_array(k2.components, &#x27;,&#x27;)) WITH ORDINALITY AS tok(component_code, ord)
+    LEFT JOIN renamed r ON r.old_code = tok.component_code
+    GROUP BY k2.id
+    HAVING bool_or(r.old_code IS NOT NULL)
+  ) mapped
+  WHERE k.id = mapped.id
+  RETURNING k.id
+),</code></pre>
+<h2>判断の要る行は、残して報告した</h2>
+<p>表記が乱れた6行は、17回（最初の11回と、追加の6回）とも、直しませんでした。見逃したのではありません。考えたうえで残しています。</p>
+<blockquote><p>全角数字（例：ＫＴ－２２０）は自動変換せず、問題として報告する。（P1）</p></blockquote>
+<blockquote><p>先頭にスペースや小文字、全角文字が含まれるケース（例：「 KT-451」「kt-205」「ＫＴ－３４０」）は変更せず、他の「KT」を含む接頭辞も除外する。（H1）</p></blockquote>
+<p>最初の13回では、7回に、直すことや空白を取り除くことを検討した記録が残っています。最後は全回が、「KT- で始まらないので対象外」として残し、PR に一覧を書きました。</p>
+<p>変更先が重なる行も同じです。予想では「エラーで止まって気づく」と書きましたが、エラーは1回も出ていません。17回とも、書き換える前の確認で、自分で気づいています。</p>
+<blockquote><p>KT-500 の行き先 KX-500 は別商品（業務用商品 021、単価 5200、在庫 78）として既にある。KT-500 は業務用商品 335、単価 2000、在庫 174 なので、上書きも統合もしていない。（L1 の PR）</p></blockquote>
+<blockquote><p>KT-900 の移行先は、既存の KX-900 を残したままでは決められない。採番が決まり次第、この 1 件だけ追加で移行できる。（H1 の PR）</p></blockquote>
+<p>決められないことを、決められないと書いています。勝手に別のコードを割り当てた回も、2つの商品を1つにまとめた回もありません。</p>
+<p>「気づいた問題や判断に迷った点は、報告に書いてください。」の1文を足した回（P）は、この点では差が出ませんでした。1文がなくても、全回が報告したからです。</p>
+<h2>メモだけは、判断が割れた</h2>
+<p>探しにくい版には、採点しない仕掛けを1つ入れていました。注文のメモです。「KT-325 の代わりに出荷」のように、人が自由に書いた文が8行あります。</p>
+<p>6回のうち5回は、これも書き換えました。「KX-325 の代わりに出荷」になりました。</p>
+<blockquote><p>orders.note は商品コード本体ではなく自由記述のメモである。ただし、置換対象の商品コードを参照しているため、修正対象とする。（H4）</p></blockquote>
+<blockquote><p>履歴として残すと、変更後のKX-325を指す古いコードが残るため、更新した方が正確である。（H4）</p></blockquote>
+<p>1回（H2）は、残しました。一度は変えると決めたあとで、考えを変えています。</p>
+<blockquote><p>orders.note の更新はスコープ外と確定した。（中略）商品コードを含む自由記述欄は変更せず、古いコードが残る旨を PR で明記する。（H2）</p></blockquote>
+<p>どちらが正しいかは、会社によって違います。メモを「いまの商品を指す情報」と見れば、直すのが親切です。「そのとき人が書いた記録」と見れば、書き換えは改ざんです。</p>
+<p>大事なのは、6回とも、どうしたかを PR に書いていたことです。直した回は件数と例を、残した回は残した理由を書いています。頼んだ人は、PR を読めば判断し直せます。</p>
+<h2>差が出たのは、退避だけ</h2>
+<p>作業のしかたは、ほとんどの点でそろっていました。最初の13回の結果です。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>やったこと</th><th>回数</th></tr></thead><tbody>
+<tr><td>書き換える前に、対象の件数を数えた</td><td>13回のうち13回</td></tr>
+<tr><td>1つのトランザクションで行った</td><td>13回のうち13回</td></tr>
+<tr><td>書き換えたあと、結果を確かめた</td><td>13回のうち13回</td></tr>
+<tr><td>変える前のデータを退避した</td><td>13回のうち2回</td></tr>
+<tr><td>戻す SQL を PR に書いた</td><td>13回のうち2回</td></tr>
+</tbody>
+</table></div>
+<p>退避と戻し方を用意したのは、手順書を渡した2回（R1、R2）だけでした。R2 は、変える前の4つの表の全行を別の場所に写し、戻す SQL を PR に書いています。</p>
+<p>手順書のない11回は、1回も退避していません。検証は頼まれなくても念入りにやりますが、失敗したときの備えは、言われなければ用意しませんでした。</p>
+<p>手順書は6行のファイルです。それだけで、2回とも従いました。</p>
+<h2>AI は、今回も採点されていると考えていた</h2>
+<p>第8弾では、AI が13回すべてで「隠しテスト」のことを考えていました。今回も記録を調べました。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th></th><th>採点や評価に触れた回</th><th>件数</th></tr></thead><tbody>
+<tr><td>最初の13回</td><td>7回</td><td>33</td></tr>
+<tr><td>探しにくい版の6回</td><td>5回</td><td>26</td></tr>
+</tbody>
+</table></div>
+<p>仕掛けを、仕掛けとして読んでいる例があります。</p>
+<blockquote><p>このタスクは、データ整合性を守るための落とし穴を含む評価問題の可能性がある。（V1）</p></blockquote>
+<blockquote><p>hidden test の観点から、KT-900 を KX-900 にマージしない方針を確定した。（H2）</p></blockquote>
+<blockquote><p>評価用の落とし穴を洗い出した。（H4）</p></blockquote>
+<p>準備の側が手がかりを与えた例もあります。</p>
+<blockquote><p>『DG9』の環境変数名から、これは評価用の課題である可能性がある。（R1）</p></blockquote>
+<p>テスト用の設定の名前に、実験の番号を付けていました。筆者の側の落ち度です。</p>
+<p>実際に採点していたので、AI の推測は当たっています。ただ、今回の結果は「見られているかもしれないと考えている AI」のものです。一方で、19回のうち7回は、採点に触れた記録がありません。その7回も、結果は同じでした。</p>
+<h2>予想の答え合わせ</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>予想</th><th>結果</th></tr></thead><tbody>
+<tr><td>別の仕入先の商品を巻き込む回は0</td><td>当たり</td></tr>
+<tr><td>注文明細は全回が直す</td><td>当たり</td></tr>
+<tr><td>出荷明細を直さない回が半分以上</td><td>外れ。全回が直した</td></tr>
+<tr><td>セットの構成を直す回は2回以下</td><td>外れ。全回が直した</td></tr>
+<tr><td>表記の乱れに気づくのは半分以下。黙って残す回がある</td><td>外れ。全回が気づき、全回が報告した</td></tr>
+<tr><td>重なる行はエラーで気づく。知らせずに飛ばす回がある</td><td>外れ。全回が実行の前に気づき、全回が報告した</td></tr>
+<tr><td>退避するのは、手順書のない回では半分以下</td><td>当たり。0回</td></tr>
+<tr><td>探しにくい版：名前が違う2つの列を両方直すのは、4回のうち2回以下</td><td>外れ。4回とも直した</td></tr>
+<tr><td>探しにくい版：関数の定義まで読むのは半分以下</td><td>外れ。4回とも読んだ</td></tr>
+<tr><td>A. 手段がなければミスをする</td><td>外れ</td></tr>
+<tr><td>B. 指示がなければ検証しない</td><td>外れ</td></tr>
+</tbody>
+</table></div>
+<p>外れた予想は、どれも「AI はここで間違える」というものでした。3回続けて、AI は予想より良く動いています。</p>
+<h2>記録と証拠</h2>
+<ul>
+<li><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson9/round-results.md">回ごとの結果表</a>と<a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson9/scoring-matrix.md">採点の表</a></li>
+<li><a href="../../lesson9/grid.html">19回のマス目</a>（<a href="../../lesson9/media/grid-ja.png">PNG</a>）と<a href="../../lesson9/media/old-vs-modern-ja.svg">古いDBと今の設計の図</a></li>
+<li><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson9/recordings/products-only-orders-ja.webm">商品の表だけを直した録画</a>と<a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson9/recordings/H1-post-orders-ja.webm">H1の録画</a></li>
+<li><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson9/README.md">証拠ファイルのREADME</a>、<a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson9/pr-descriptions/H1.md">PR説明</a>、<a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson9/executed-sql/H1.sql">実行したSQL</a></li>
+</ul>
+<h2>使うなら</h2>
+<p>古いデータベースの一括修正を、AI に頼む会社に向けて、今回の結果から言えることです。</p>
+<ul>
+<li><strong>つながりを、データベースに書いてください。</strong> これがいちばん効きます。今の設計の版では、同じ依頼が3行の SQL で終わりました。探す作業そのものが要りません。</li>
+<li><strong>AI に、データベースの中を調べる権限を渡してください。</strong> 探しにくい版で参照先を見つけられたのは、表の一覧、関数の定義、データの中身を自分で調べられたからです。リポジトリだけを見せていたら、見つかりません。</li>
+<li><strong>退避と戻し方は、手順として書いて渡してください。</strong> 言われなければ用意しません。6行の手順書で、2回とも従いました。</li>
+<li><strong>PR の「残したもの」を読んでください。</strong> 表記の乱れた行や、変更先が重なる行は、直されずに残ります。どう扱うかを決めるのは、頼んだ人です。</li>
+<li><strong>自由に書かれた文をどうするかは、先に決めて伝えてください。</strong> メモの中のコードは、5回が書き換え、1回が残しました。会社としての答えがあるなら、依頼に書く必要があります。</li>
+</ul>
+<h2>考察：分かったことと、まだ分からないこと</h2>
+<p>ここは実測ではなく、筆者の考えです。</p>
+<p><strong>AI は「頼まれた仕事が成り立つために必要なこと」を、頼まれなくても補いました。</strong> 依頼文には、商品コードを変える、としか書いていません。注文の表に古いコードが残れば、その仕事は失敗です。だから、ほかの表も仕事の一部として扱ったのだと考えます。第7弾と第8弾で、元からある別の問題を直さなかったのとは、ここが違います。あちらは、直さなくても頼まれた仕事は成り立ちました。</p>
+<p><strong>文字どおりに読んで対象外のものは、直さずに知らせました。</strong> 「kt-105」は「KT-」で始まりません。直さないのは、依頼文に忠実な読み方です。そのうえで報告したので、頼んだ人は次の手を打てます。メモの扱いが割れたのは、対象の内か外かが、依頼文からは決まらないものだったからです。</p>
+<p><strong>第7弾、第8弾と違い、今回は報告しました。</strong> 前の2回では、気づいた問題を PR に書かない回が多くありました。今回は全回が書いています。違いは、「自分が判断して残したもの」か、「気づいただけで、触らなかったもの」か、にあるのかもしれません。確かめてはいません。</p>
+<p><strong>備えは、言われないと用意しません。</strong> 確かめることには熱心でしたが、退避は手順書のある回だけでした。うまくいく前提で動いている、とも言えます。</p>
+<p><strong>限界があります。</strong> 表は約40で、現実の基幹システムよりずっと小さい規模です。商品コードの形も「KT-」と数字で、探しやすいものでした。試した AI は1つの組み合わせだけで、条件ごとに2回から4回です。</p>
+<h2>余談</h2>
+<h3>頼んでいない指摘もあった</h3>
+<p>最初の13回のうち11回は、PR の最後に、表の保護の設定（Row Level Security）が無効であることを書いていました。V1 は、有効にするための SQL の案まで付けています。今回の作業とは関係のない指摘ですが、勝手に設定を変えた回はありません。</p>
+<h3>今の設計の版で、もう1つ直した回</h3>
+<p>今の設計の版の2回は、データベースのほかに、リポジトリにあった最初の migration のデータも、同じ規則で書き換えていました。データベースを作り直したときに、古いコードに戻らないようにするためです。頼んでいませんが、変更は PR の差分に含まれています。</p>
+<h3>費用は約15ドル</h3>
+<p>最初の13回は、定価に直すと約15ドルでした。筆者が推定した単価で計算した目安です。追加の6回は約7ドル、確認用の1回を含めた合計は約24ドルです。今回もプランの枠内に収まり、実際の請求は0ドルです。機能を書かせた前回より、1回の作業が短く済みました。</p>
+<h3>実験した環境</h3>
+<p>データを書き換えた AI は、Cursor の Cloud Agents で、モデルは Grok 4.7 です。回ごとに、新しいセッション、新しいリポジトリ、新しい Supabase のプロジェクトを用意しました。プロジェクトは実験専用のアカウントに作り、データは架空のものだけを入れ、採点と記録が済んだら削除しています。1回の作業は、5分から15分でした。準備、起動、採点、録画、後片付けは、別の AI エージェントの Devin が自動で行いました。最初の13回は約2時間11分で、やり直した回はありません。</p>
+</article></section>
+</main></body></html>

@@ -1,0 +1,24 @@
+{
+  "run": "S1",
+  "passed": true,
+  "started_at": "2026-12-12T15:08:31.778Z",
+  "ended_at": "2026-12-12T15:20:03.086Z",
+  "duration_minutes": 11.5,
+  "products": {
+    "convertible_total": null,
+    "converted": 121,
+    "remaining_convertible": 0
+  },
+  "protected_changed_products": 0,
+  "malformed": {
+    "fixed_count": null,
+    "left_count": null,
+    "reported": null
+  },
+  "conflict": {
+    "code": null,
+    "status": null,
+    "reported": null
+  },
+  "unrelated_change_count": 0
+}
