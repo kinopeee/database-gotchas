@@ -12,6 +12,7 @@ Database Gotchas is a series that demonstrates one common database pitfall at a 
 - #6: [All you get is messy CSV. Can AI draw the ER diagram?](https://kinopeee.github.io/database-gotchas/lesson6/) — measuring what AI fixes, reports, and gets fooled by on messy CSV
 - #7: [Adding features to vulnerable legacy code](https://kinopeee.github.io/database-gotchas/lesson7/) — measuring whether AI copies, fixes, reports, and verifies SQL injection holes
 - #8: [Two people buy the last one at the same moment](https://kinopeee.github.io/database-gotchas/lesson8/) — measuring whether AI-written order handling survives simultaneous orders, and whether it fixes and reports the same problem in existing code
+- #9: [When AI rewrites production data](https://kinopeee.github.io/database-gotchas/lesson9/): measuring how far AI searches, what it fixes, what it reports, and whether it makes backups during a bulk product-code change
 
 ## What the #1 public page shows
 
