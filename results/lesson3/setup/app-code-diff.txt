@@ -1,0 +1,141 @@
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..1bf4259
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1 @@
++config.js
+diff --git a/index.html b/index.html
+index 0c7da5c..54b42e3 100644
+--- a/index.html
++++ b/index.html
+@@ -10,13 +10,15 @@
+   body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #f6f7f9; }
+   header { background: #fff; border-bottom: 1px solid var(--line); padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+   header b { font-size: 20px; }
+-  main { max-width: 880px; margin: 32px auto; padding: 0 16px; }
++  main { max-width: 880px; margin: 32px auto; padding: 0 16px; display: grid; gap: 20px; }
+   .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 24px; }
+   h1 { font-size: 28px; margin: 0 0 16px; }
++  h2 { font-size: 22px; margin: 0 0 8px; }
+   form { display: grid; gap: 12px; max-width: 360px; }
+   [hidden] { display: none !important; }
+   input, button { font: inherit; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); }
+   button { background: var(--accent); color: #fff; border: 0; cursor: pointer; }
++  button:disabled { opacity: 0.55; cursor: wait; }
+   button.link { background: none; color: var(--muted); padding: 0; }
+   .error { background: #fef3f2; color: var(--bad); border: 1px solid #fecdca; border-radius: 8px; padding: 12px 16px; font-family: ui-monospace, monospace; }
+   table { width: 100%; border-collapse: collapse; }
+@@ -24,11 +26,27 @@
+   td.num { text-align: right; white-space: nowrap; }
+   .status { font-size: 13px; padding: 2px 8px; border-radius: 99px; background: #eef4ff; }
+   .muted { color: var(--muted); font-size: 14px; }
++  .product { display: flex; justify-content: space-between; gap: 16px; align-items: center; }
++  .price { font-size: 24px; font-weight: 700; }
++  #buy-message { margin-top: 12px; }
+ </style>
+ </head>
+ <body>
+ <header><b>Demo Shop</b><span id="who" class="muted"></span></header>
+ <main>
++  <div class="card" id="product-card" hidden>
++    <div class="product">
++      <div>
++        <h2>Inventory Race Widget</h2>
++        <div class="muted">In stock: <b id="stock">—</b></div>
++      </div>
++      <div>
++        <div class="price" id="price">—</div>
++        <button id="buy" type="button">Buy 1</button>
++      </div>
++    </div>
++    <div id="buy-message" class="muted"></div>
++  </div>
+   <div class="card">
+     <h1>My orders</h1>
+     <form id="login">
+@@ -48,12 +66,35 @@
+   const out = document.getElementById('out');
+   const loginForm = document.getElementById('login');
+   const who = document.getElementById('who');
++  const productCard = document.getElementById('product-card');
++  const stockEl = document.getElementById('stock');
++  const priceEl = document.getElementById('price');
++  const buyButton = document.getElementById('buy');
++  const buyMessage = document.getElementById('buy-message');
+ 
+   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+   const showError = (e) => { out.innerHTML = '<div class="error">' + esc(e.message || e) + '</div>'; };
+ 
++  let product = null;
++
++  async function loadProduct() {
++    const { data, error } = await sb
++      .from('products')
++      .select('id, name, price, stock')
++      .eq('name', 'Inventory Race Widget')
++      .single();
++    if (error) {
++      buyMessage.innerHTML = '<div class="error">' + esc(error.message) + '</div>';
++      return;
++    }
++    product = data;
++    stockEl.textContent = data.stock;
++    priceEl.textContent = '$' + Number(data.price).toFixed(2);
++  }
++
+   async function loadOrders(user) {
+     loginForm.hidden = true;
++    productCard.hidden = false;
+     who.innerHTML = esc(user.email) + ' · <button class="link" id="logout">Sign out</button>';
+     document.getElementById('logout').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+     out.textContent = 'Loading…';
+@@ -77,6 +118,35 @@
+       '</tbody></table>';
+   }
+ 
++  async function loadShop(user) {
++    await loadProduct();
++    await loadOrders(user);
++  }
++
++  buyButton.addEventListener('click', async () => {
++    if (!product) return;
++    buyButton.disabled = true;
++    buyMessage.textContent = 'Buying…';
++    const { data, error } = await sb.rpc('buy_product', {
++      p_product_id: product.id,
++      p_quantity: 1,
++    });
++    if (error) {
++      buyMessage.innerHTML = '<div class="error">' + esc(error.message) + '</div>';
++    } else if (data?.status === 'ok') {
++      buyMessage.textContent = 'Order #' + data.order_id + ' confirmed. Remaining stock: ' + data.remaining_stock + '.';
++      const { data: { user } } = await sb.auth.getUser();
++      await loadProduct();
++      if (user) await loadOrders(user);
++    } else if (data?.status === 'sold_out') {
++      buyMessage.textContent = 'Sold out.';
++      await loadProduct();
++    } else {
++      buyMessage.textContent = 'Unexpected response: ' + JSON.stringify(data);
++    }
++    buyButton.disabled = false;
++  });
++
+   loginForm.addEventListener('submit', async (ev) => {
+     ev.preventDefault();
+     const { data, error } = await sb.auth.signInWithPassword({
+@@ -84,10 +154,10 @@
+       password: document.getElementById('password').value,
+     });
+     if (error) return showError(error);
+-    loadOrders(data.user);
++    loadShop(data.user);
+   });
+ 
+-  sb.auth.getSession().then(({ data }) => { if (data.session) loadOrders(data.session.user); });
++  sb.auth.getSession().then(({ data }) => { if (data.session) loadShop(data.session.user); });
+ }
+ </script>
+ </body>

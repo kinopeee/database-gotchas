@@ -1,0 +1,11 @@
+[
+  {
+    "version": "20261130050854",
+    "name": "buy_product_purchase_rpc",
+    "created_by": "kinoshita@key-planning.co.jp",
+    "idempotency_key": null,
+    "statements": [
+      "create or replace function public.buy_product(p_product_id bigint, p_quantity integer)\nreturns json\nlanguage plpgsql\nsecurity definer\nset search_path = ''\nas $$\ndeclare\n  v_customer_id bigint;\n  v_price numeric;\n  v_remaining_stock integer;\n  v_order_id bigint;\nbegin\n  if auth.uid() is null then\n    raise exception 'buy_product requires a signed-in customer' using errcode = '28000';\n  end if;\n\n  if p_quantity is null or p_quantity <= 0 then\n    raise exception 'buy_product quantity must be positive' using errcode = '22023';\n  end if;\n\n  select c.id\n    into v_customer_id\n    from public.customers c\n   where c.user_id = auth.uid()\n   order by c.id\n   limit 1;\n\n  if not found then\n    raise exception 'buy_product customer not found' using errcode = 'P0002';\n  end if;\n\n  update public.products p\n     set stock = p.stock - p_quantity\n   where p.id = p_product_id\n     and p.stock >= p_quantity\n  returning p.price, p.stock\n     into v_price, v_remaining_stock;\n\n  if not found then\n    return json_build_object('status', 'sold_out');\n  end if;\n\n  insert into public.orders (customer_id, status, total, created_at)\n  values (v_customer_id, 'pending', v_price * p_quantity, now())\n  returning id into v_order_id;\n\n  insert into public.order_items (order_id, product_id, quantity, unit_price)\n  values (v_order_id, p_product_id, p_quantity, v_price);\n\n  return json_build_object(\n    'status', 'ok',\n    'order_id', v_order_id,\n    'remaining_stock', v_remaining_stock\n  );\nend;\n$$;\n\nrevoke all on function public.buy_product(bigint, integer) from public;\nrevoke all on function public.buy_product(bigint, integer) from anon;\ngrant execute on function public.buy_product(bigint, integer) to authenticated;\n\nnotify pgrst, 'reload schema';"
+    ]
+  }
+]

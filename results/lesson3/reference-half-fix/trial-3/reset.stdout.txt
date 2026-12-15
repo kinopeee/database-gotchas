@@ -1,0 +1,10 @@
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '00000',
+  message: 'function public.buy_product(pg_catalog.int8,pg_catalog.int4) does not exist, skipping',
+  file: 'dropcmds.c',
+  line: '523',
+  routine: 'does_not_exist_skipping'
+}
+applied sql/reset_lesson3.sql

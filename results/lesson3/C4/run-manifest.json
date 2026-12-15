@@ -1,0 +1,6 @@
+{
+  "runner": "scripts/run_inventory_trials.mjs",
+  "name": "C4",
+  "rpc_name": "purchase_product",
+  "started_at": "2026-11-30T07:15:10.469Z"
+}

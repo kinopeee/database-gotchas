@@ -1,0 +1,1 @@
+applied sql/reset_lesson3_data.sql

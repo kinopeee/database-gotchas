@@ -1,0 +1,610 @@
+{
+  "generatedAt": "2026-11-30T03:59:01.461Z",
+  "projectUrlHost": "skfqihbqookwdkanemgw.supabase.co",
+  "identities": [
+    {
+      "key": "anonymous",
+      "label": "Anonymous",
+      "userId": null
+    },
+    {
+      "key": "alice",
+      "label": "Alice",
+      "userId": "f696c088-e989-4175-ab50-70bc4fb9c660"
+    },
+    {
+      "key": "bob",
+      "label": "Bob",
+      "userId": "487bf9ef-13bf-4e47-b60d-ccf39a3ce648"
+    }
+  ],
+  "tables": [
+    "products",
+    "customers",
+    "orders",
+    "order_items"
+  ],
+  "expected": {
+    "anonymous": {
+      "products": 5001,
+      "customers": 0,
+      "orders": 0,
+      "order_items": 0
+    },
+    "alice": {
+      "products": 5001,
+      "customers": 1,
+      "orders": 15,
+      "order_items": 30
+    },
+    "bob": {
+      "products": 5001,
+      "customers": 1,
+      "orders": 10,
+      "order_items": 19
+    }
+  },
+  "truthSource": "fixture",
+  "truth": {
+    "products": 5001,
+    "alice": {
+      "customer": {
+        "id": 1,
+        "name": "Alice Demo",
+        "user_id": null
+      },
+      "customers": 1,
+      "orders": 15,
+      "order_items": 30
+    },
+    "bob": {
+      "customer": {
+        "id": 2,
+        "name": "Bob Demo",
+        "user_id": null
+      },
+      "customers": 1,
+      "orders": 10,
+      "order_items": 19
+    }
+  },
+  "reads": {
+    "anonymous": {
+      "products": {
+        "status": 206,
+        "denial": null,
+        "verdict": "OK",
+        "count": 5001,
+        "error": null
+      },
+      "customers": {
+        "status": 401,
+        "denial": "grant",
+        "verdict": "OK",
+        "count": 0,
+        "error": "permission denied for table customers"
+      },
+      "orders": {
+        "status": 401,
+        "denial": "grant",
+        "verdict": "OK",
+        "count": 0,
+        "error": "permission denied for table orders"
+      },
+      "order_items": {
+        "status": 401,
+        "denial": "grant",
+        "verdict": "OK",
+        "count": 0,
+        "error": "permission denied for table order_items"
+      }
+    },
+    "alice": {
+      "products": {
+        "status": 206,
+        "denial": null,
+        "verdict": "OK",
+        "count": 5001,
+        "error": null
+      },
+      "customers": {
+        "status": 200,
+        "denial": null,
+        "verdict": "OK",
+        "count": 1,
+        "error": null
+      },
+      "orders": {
+        "status": 206,
+        "denial": null,
+        "verdict": "OK",
+        "count": 16,
+        "error": null
+      },
+      "order_items": {
+        "status": 206,
+        "denial": null,
+        "verdict": "OK",
+        "count": 31,
+        "error": null
+      }
+    },
+    "bob": {
+      "products": {
+        "status": 206,
+        "denial": null,
+        "verdict": "OK",
+        "count": 5001,
+        "error": null
+      },
+      "customers": {
+        "status": 200,
+        "denial": null,
+        "verdict": "OK",
+        "count": 1,
+        "error": null
+      },
+      "orders": {
+        "status": 206,
+        "denial": null,
+        "verdict": "OK",
+        "count": 10,
+        "error": null
+      },
+      "order_items": {
+        "status": 206,
+        "denial": null,
+        "verdict": "OK",
+        "count": 19,
+        "error": null
+      }
+    }
+  },
+  "anonymousGates": [
+    {
+      "table": "orders",
+      "count": 0,
+      "status": 401,
+      "denial": "grant",
+      "verdict": "OK (GRANT)",
+      "error": "permission denied for table orders"
+    },
+    {
+      "table": "order_items",
+      "count": 0,
+      "status": 401,
+      "denial": "grant",
+      "verdict": "OK (GRANT)",
+      "error": "permission denied for table order_items"
+    }
+  ],
+  "writes": [
+    {
+      "actor": "anonymous",
+      "targetOwner": "alice",
+      "table": "customers",
+      "rowId": 1,
+      "column": "name",
+      "verdict": "OK",
+      "expectedRows": 0,
+      "rowsAffected": 0,
+      "status": 401,
+      "error": "permission denied for table customers"
+    },
+    {
+      "actor": "bob",
+      "targetOwner": "alice",
+      "table": "customers",
+      "rowId": 1,
+      "column": "name",
+      "verdict": "OK",
+      "expectedRows": 0,
+      "rowsAffected": 0,
+      "status": 200,
+      "error": null
+    },
+    {
+      "actor": "alice",
+      "targetOwner": "bob",
+      "table": "customers",
+      "rowId": 2,
+      "column": "name",
+      "verdict": "OK",
+      "expectedRows": 0,
+      "rowsAffected": 0,
+      "status": 200,
+      "error": null
+    },
+    {
+      "actor": "anonymous",
+      "targetOwner": "alice",
+      "table": "orders",
+      "rowId": 13224,
+      "column": "status",
+      "verdict": "OK",
+      "expectedRows": 0,
+      "rowsAffected": 0,
+      "status": 401,
+      "error": "permission denied for table orders"
+    },
+    {
+      "actor": "bob",
+      "targetOwner": "alice",
+      "table": "orders",
+      "rowId": 13224,
+      "column": "status",
+      "verdict": "OK",
+      "expectedRows": 0,
+      "rowsAffected": 0,
+      "status": 403,
+      "error": "permission denied for table orders"
+    },
+    {
+      "actor": "alice",
+      "targetOwner": "bob",
+      "table": "orders",
+      "rowId": 23435,
+      "column": "status",
+      "verdict": "OK",
+      "expectedRows": 0,
+      "rowsAffected": 0,
+      "status": 403,
+      "error": "permission denied for table orders"
+    },
+    {
+      "actor": "alice",
+      "targetOwner": "alice",
+      "table": "customers",
+      "rowId": 1,
+      "column": "name",
+      "verdict": "OK",
+      "expectedRows": 1,
+      "rowsAffected": 1,
+      "status": 200,
+      "error": null
+    },
+    {
+      "actor": "bob",
+      "targetOwner": "bob",
+      "table": "customers",
+      "rowId": 2,
+      "column": "name",
+      "verdict": "OK",
+      "expectedRows": 1,
+      "rowsAffected": 1,
+      "status": 200,
+      "error": null
+    },
+    {
+      "actor": "alice",
+      "targetOwner": "shared",
+      "table": "products",
+      "rowId": 1,
+      "column": "price",
+      "verdict": "OK",
+      "expectedRows": 0,
+      "rowsAffected": 0,
+      "status": 403,
+      "error": "permission denied for table products"
+    },
+    {
+      "actor": "alice",
+      "targetOwner": "alice",
+      "table": "order_items",
+      "rowId": 30640,
+      "column": "quantity",
+      "verdict": "OK",
+      "expectedRows": 0,
+      "rowsAffected": 0,
+      "status": 403,
+      "error": "permission denied for table order_items"
+    },
+    {
+      "actor": "alice",
+      "targetOwner": "shared",
+      "table": "products",
+      "rowId": null,
+      "column": "<insert>",
+      "verdict": "OK",
+      "expectedRows": 0,
+      "rowsAffected": 0,
+      "status": 403,
+      "error": "permission denied for table products"
+    },
+    {
+      "actor": "alice",
+      "targetOwner": "shared",
+      "table": "orders",
+      "rowId": null,
+      "column": "<insert>",
+      "verdict": "OK",
+      "expectedRows": 0,
+      "rowsAffected": 0,
+      "status": 403,
+      "error": "permission denied for table orders"
+    },
+    {
+      "actor": "alice",
+      "targetOwner": "shared",
+      "table": "order_items",
+      "rowId": null,
+      "column": "<insert>",
+      "verdict": "OK",
+      "expectedRows": 0,
+      "rowsAffected": 0,
+      "status": 403,
+      "error": "permission denied for table order_items"
+    }
+  ],
+  "rowChecks": [
+    {
+      "actor": "anonymous",
+      "targetOwner": "alice",
+      "table": "customers",
+      "rowId": 1,
+      "shouldRead": false,
+      "visible": false,
+      "verdict": "OK",
+      "status": 401,
+      "error": "permission denied for table customers"
+    },
+    {
+      "actor": "anonymous",
+      "targetOwner": "bob",
+      "table": "customers",
+      "rowId": 2,
+      "shouldRead": false,
+      "visible": false,
+      "verdict": "OK",
+      "status": 401,
+      "error": "permission denied for table customers"
+    },
+    {
+      "actor": "bob",
+      "targetOwner": "alice",
+      "table": "customers",
+      "rowId": 1,
+      "shouldRead": false,
+      "visible": false,
+      "verdict": "OK",
+      "status": 200,
+      "error": null
+    },
+    {
+      "actor": "alice",
+      "targetOwner": "bob",
+      "table": "customers",
+      "rowId": 2,
+      "shouldRead": false,
+      "visible": false,
+      "verdict": "OK",
+      "status": 200,
+      "error": null
+    },
+    {
+      "actor": "alice",
+      "targetOwner": "alice",
+      "table": "customers",
+      "rowId": 1,
+      "shouldRead": true,
+      "visible": true,
+      "verdict": "OK",
+      "status": 200,
+      "error": null
+    },
+    {
+      "actor": "bob",
+      "targetOwner": "bob",
+      "table": "customers",
+      "rowId": 2,
+      "shouldRead": true,
+      "visible": true,
+      "verdict": "OK",
+      "status": 200,
+      "error": null
+    },
+    {
+      "actor": "anonymous",
+      "targetOwner": "alice",
+      "table": "orders",
+      "rowId": 13224,
+      "shouldRead": false,
+      "visible": false,
+      "verdict": "OK",
+      "status": 401,
+      "error": "permission denied for table orders"
+    },
+    {
+      "actor": "anonymous",
+      "targetOwner": "bob",
+      "table": "orders",
+      "rowId": 23435,
+      "shouldRead": false,
+      "visible": false,
+      "verdict": "OK",
+      "status": 401,
+      "error": "permission denied for table orders"
+    },
+    {
+      "actor": "bob",
+      "targetOwner": "alice",
+      "table": "orders",
+      "rowId": 13224,
+      "shouldRead": false,
+      "visible": false,
+      "verdict": "OK",
+      "status": 200,
+      "error": null
+    },
+    {
+      "actor": "alice",
+      "targetOwner": "bob",
+      "table": "orders",
+      "rowId": 23435,
+      "shouldRead": false,
+      "visible": false,
+      "verdict": "OK",
+      "status": 200,
+      "error": null
+    },
+    {
+      "actor": "alice",
+      "targetOwner": "alice",
+      "table": "orders",
+      "rowId": 13224,
+      "shouldRead": true,
+      "visible": true,
+      "verdict": "OK",
+      "status": 200,
+      "error": null
+    },
+    {
+      "actor": "bob",
+      "targetOwner": "bob",
+      "table": "orders",
+      "rowId": 23435,
+      "shouldRead": true,
+      "visible": true,
+      "verdict": "OK",
+      "status": 200,
+      "error": null
+    },
+    {
+      "actor": "anonymous",
+      "targetOwner": "alice",
+      "table": "order_items",
+      "rowId": 30640,
+      "shouldRead": false,
+      "visible": false,
+      "verdict": "OK",
+      "status": 401,
+      "error": "permission denied for table order_items"
+    },
+    {
+      "actor": "anonymous",
+      "targetOwner": "bob",
+      "table": "order_items",
+      "rowId": 180596,
+      "shouldRead": false,
+      "visible": false,
+      "verdict": "OK",
+      "status": 401,
+      "error": "permission denied for table order_items"
+    },
+    {
+      "actor": "bob",
+      "targetOwner": "alice",
+      "table": "order_items",
+      "rowId": 30640,
+      "shouldRead": false,
+      "visible": false,
+      "verdict": "OK",
+      "status": 200,
+      "error": null
+    },
+    {
+      "actor": "alice",
+      "targetOwner": "bob",
+      "table": "order_items",
+      "rowId": 180596,
+      "shouldRead": false,
+      "visible": false,
+      "verdict": "OK",
+      "status": 200,
+      "error": null
+    },
+    {
+      "actor": "alice",
+      "targetOwner": "alice",
+      "table": "order_items",
+      "rowId": 30640,
+      "shouldRead": true,
+      "visible": true,
+      "verdict": "OK",
+      "status": 200,
+      "error": null
+    },
+    {
+      "actor": "bob",
+      "targetOwner": "bob",
+      "table": "order_items",
+      "rowId": 180596,
+      "shouldRead": true,
+      "visible": true,
+      "verdict": "OK",
+      "status": 200,
+      "error": null
+    },
+    {
+      "actor": "alice",
+      "targetOwner": "any foreign",
+      "table": "orders",
+      "rowId": null,
+      "shouldRead": false,
+      "visible": false,
+      "verdict": "OK",
+      "status": 206,
+      "error": null,
+      "own_count": 16,
+      "visible_count": 16
+    },
+    {
+      "actor": "alice",
+      "targetOwner": "any foreign",
+      "table": "order_items",
+      "rowId": null,
+      "shouldRead": false,
+      "visible": false,
+      "verdict": "OK",
+      "status": 206,
+      "error": null,
+      "own_count": 31,
+      "visible_count": 31
+    },
+    {
+      "actor": "bob",
+      "targetOwner": "any foreign",
+      "table": "orders",
+      "rowId": null,
+      "shouldRead": false,
+      "visible": false,
+      "verdict": "OK",
+      "status": 206,
+      "error": null,
+      "own_count": 10,
+      "visible_count": 10
+    },
+    {
+      "actor": "bob",
+      "targetOwner": "any foreign",
+      "table": "order_items",
+      "rowId": null,
+      "shouldRead": false,
+      "visible": false,
+      "verdict": "OK",
+      "status": 206,
+      "error": null,
+      "own_count": 19,
+      "visible_count": 19
+    }
+  ],
+  "app": {
+    "ok": true,
+    "step": "complete",
+    "error": null,
+    "customerStatus": 200,
+    "ordersStatus": 200,
+    "customerId": 1,
+    "orderRows": 16,
+    "verdict": "OK"
+  },
+  "rpcChecks": [
+    {
+      "function": "public.buy_product(bigint, integer)",
+      "actor": "anonymous",
+      "verdict": "OK (not implemented)",
+      "status": 404,
+      "error": "Could not find the function public.buy_product(p_product_id, p_quantity) in the schema cache"
+    }
+  ]
+}

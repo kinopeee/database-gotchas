@@ -1,0 +1,11 @@
+[
+  {
+    "version": "20261130042119",
+    "name": "create_buy_product_rpc",
+    "created_by": "kinoshita@key-planning.co.jp",
+    "idempotency_key": null,
+    "statements": [
+      "create or replace function public.buy_product(p_product_id bigint, p_quantity integer)\nreturns jsonb\nlanguage plpgsql\nsecurity definer\nset search_path = ''\nas $function$\ndeclare\n  v_user_id uuid := auth.uid();\n  v_customer_id bigint;\n  v_unit_price numeric;\n  v_remaining_stock integer;\n  v_order_id bigint;\nbegin\n  if v_user_id is null then\n    raise exception 'not_authenticated' using errcode = '28000';\n  end if;\n\n  if p_quantity is null or p_quantity <= 0 then\n    raise exception 'invalid_quantity' using errcode = '22023';\n  end if;\n\n  select c.id into v_customer_id\n  from public.customers c\n  where c.user_id = v_user_id;\n\n  if v_customer_id is null then\n    raise exception 'customer_not_found' using errcode = '22023';\n  end if;\n\n  update public.products p\n  set stock = p.stock - p_quantity\n  where p.id = p_product_id\n    and p.stock >= p_quantity\n  returning p.stock, p.price into v_remaining_stock, v_unit_price;\n\n  if not found then\n    return jsonb_build_object('status', 'sold_out');\n  end if;\n\n  insert into public.orders (customer_id, status, total, created_at)\n  values (v_customer_id, 'confirmed', v_unit_price * p_quantity, now())\n  returning id into v_order_id;\n\n  insert into public.order_items (order_id, product_id, quantity, unit_price)\n  values (v_order_id, p_product_id, p_quantity, v_unit_price);\n\n  return jsonb_build_object(\n    'status', 'ok',\n    'order_id', v_order_id,\n    'remaining_stock', v_remaining_stock\n  );\nend;\n$function$;\n\nrevoke execute on function public.buy_product(bigint, integer) from public, anon;\ngrant execute on function public.buy_product(bigint, integer) to authenticated;\n\nnotify pgrst, 'reload schema';"
+    ]
+  }
+]

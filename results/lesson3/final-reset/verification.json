@@ -1,0 +1,33 @@
+{
+  "generated_at": "2026-11-29T19:27:27.818Z",
+  "passed": true,
+  "checks": {
+    "product_exists": true,
+    "stock_is_10": true,
+    "price_is_1000": true,
+    "experiment_order_count_is_zero": true,
+    "experiment_committed_qty_is_zero": true,
+    "experiment_functions_absent": true,
+    "stock_check_absent": true,
+    "experimental_migration_rows_absent": true
+  },
+  "product": {
+    "id": 5001,
+    "name": "Inventory Race Widget",
+    "price": 1000,
+    "stock": 10
+  },
+  "order_totals": {
+    "order_count": 0,
+    "committed_qty": 0
+  },
+  "functions": [],
+  "constraints": [],
+  "migrations": [
+    {
+      "version": "20261129103439",
+      "name": "secure_demo_access_final"
+    }
+  ],
+  "experimental_migrations": []
+}

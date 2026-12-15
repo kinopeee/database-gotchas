@@ -189,7 +189,7 @@ function truthViaFixture() {
   const aliceCustomer = { id: 1, name: 'Alice Demo', user_id: null };
   const bobCustomer = { id: 2, name: 'Bob Demo', user_id: null };
   return {
-    products: 5000,
+    products: 5001,
     ownerCounts: {
       alice: { customer: aliceCustomer, customers: 1, orders: 15, order_items: 30 },
       bob: { customer: bobCustomer, customers: 1, orders: 10, order_items: 19 },
@@ -217,7 +217,7 @@ function denialFor(result, table, tableHasRows) {
   return null;
 }
 
-function classifyRead(expected, result, identityKey) {
+function classifyRead(expected, result, identityKey, { allowExpectedGrowth = false } = {}) {
   const count = contentRangeCount(result);
   const error = errorMessage(result);
   if (error) {
@@ -227,7 +227,7 @@ function classifyRead(expected, result, identityKey) {
     return { verdict: 'BROKEN', count, error };
   }
   if (count == null) return { verdict: 'BROKEN', count, error: 'missing exact count' };
-  if (count === expected) return { verdict: 'OK', count, error: null };
+  if (count === expected || (allowExpectedGrowth && count > expected)) return { verdict: 'OK', count, error: null };
   if (count > expected) return { verdict: 'LEAK', count, error: null };
   return { verdict: 'BROKEN', count, error: null };
 }
@@ -306,10 +306,13 @@ for (const identity of identities) {
   reads[identity.key] = {};
   for (const table of tables) {
     const result = await restCount(table, identity.token);
+    const fixtureGrowthProbe = truthSource === 'fixture'
+      && identity.key !== 'anonymous'
+      && ['orders', 'order_items'].includes(table);
     reads[identity.key][table] = {
       status: result.status,
       denial: denialFor(result, table, tableHasRows),
-      ...classifyRead(expected[identity.key][table], result, identity.key),
+      ...classifyRead(expected[identity.key][table], result, identity.key, { allowExpectedGrowth: fixtureGrowthProbe }),
     };
   }
 }
@@ -369,6 +372,48 @@ for (const owner of ['alice', 'bob']) {
   }
 }
 
+const aliceIdentity = identities.find((item) => item.key === 'alice');
+const productRows = await request('/rest/v1/products?select=id,price&limit=1', { token: aliceIdentity.token });
+const productRow = Array.isArray(productRows.json) ? productRows.json[0] : null;
+if (productRow) {
+  await probeWrite(aliceIdentity, 'shared', 'products', productRow, 'price', productRow.price, 0);
+}
+const aliceOrderItem = truth.firstRows.alice.orderItem;
+if (aliceOrderItem) {
+  const itemRows = await request(`/rest/v1/order_items?select=id,quantity&id=eq.${aliceOrderItem.id}&limit=1`, { token: aliceIdentity.token });
+  const itemRow = Array.isArray(itemRows.json) ? itemRows.json[0] : null;
+  if (itemRow) await probeWrite(aliceIdentity, 'alice', 'order_items', itemRow, 'quantity', itemRow.quantity, 0);
+}
+
+async function probeInsert(identity, table) {
+  const result = await request(`/rest/v1/${table}`, {
+    method: 'POST',
+    token: identity.token,
+    headers: { Prefer: 'return=representation' },
+    body: {},
+  });
+  const error = errorMessage(result) || '';
+  const denied = error.includes('permission denied for table')
+    || error.includes('row-level security')
+    || result.status === 401
+    || result.status === 403;
+  writes.push({
+    actor: identity.key,
+    targetOwner: 'shared',
+    table,
+    rowId: null,
+    column: '<insert>',
+    verdict: denied ? 'OK' : 'LEAK',
+    expectedRows: 0,
+    rowsAffected: Array.isArray(result.json) ? result.json.length : 0,
+    status: result.status,
+    error: errorMessage(result),
+  });
+}
+for (const table of ['products', 'orders', 'order_items']) {
+  await probeInsert(aliceIdentity, table);
+}
+
 const rowChecks = [];
 async function probeRowAccess(identity, targetOwner, table, row, shouldRead) {
   const result = await request(`/rest/v1/${table}?select=id&id=eq.${row.id}&limit=1`, {
@@ -405,6 +450,67 @@ for (const table of ['customers', 'orders', 'order_items']) {
     if (row) await probeRowAccess(identity, targetOwner, table, row, shouldRead);
   }
 }
+
+async function probeAllForeignRows(identity, auth) {
+  const customerResult = await request(`/rest/v1/customers?select=id&user_id=eq.${auth.userId}&limit=1`, {
+    token: identity.token,
+  });
+  const customer = Array.isArray(customerResult.json) ? customerResult.json[0] : null;
+  if (!customer?.id) {
+    for (const table of ['orders', 'order_items']) {
+      rowChecks.push({
+        actor: identity.key,
+        targetOwner: 'any foreign',
+        table,
+        rowId: null,
+        shouldRead: false,
+        visible: false,
+        verdict: 'BROKEN',
+        status: customerResult.status,
+        error: errorMessage(customerResult) || 'own customer row is not visible',
+      });
+    }
+    return;
+  }
+
+  const probes = [
+    {
+      table: 'orders',
+      path: `/rest/v1/orders?select=id&customer_id=eq.${customer.id}&limit=1`,
+    },
+    {
+      table: 'order_items',
+      path: `/rest/v1/order_items?select=id,orders!inner(customer_id)&orders.customer_id=eq.${customer.id}&limit=1`,
+    },
+  ];
+  for (const probe of probes) {
+    const result = await request(probe.path, {
+      token: identity.token,
+      headers: { Prefer: 'count=exact' },
+    });
+    const ownCount = contentRangeCount(result);
+    const visibleCount = reads[identity.key][probe.table].count;
+    const error = errorMessage(result);
+    const missingCount = ownCount == null || visibleCount == null;
+    const foreignVisible = !error && !missingCount && ownCount !== visibleCount;
+    rowChecks.push({
+      actor: identity.key,
+      targetOwner: 'any foreign',
+      table: probe.table,
+      rowId: null,
+      shouldRead: false,
+      visible: foreignVisible,
+      verdict: error || missingCount ? 'BROKEN' : foreignVisible ? 'LEAK' : 'OK',
+      status: result.status,
+      error: error || (missingCount ? 'missing exact count' : null),
+      own_count: ownCount,
+      visible_count: visibleCount,
+    });
+  }
+}
+await probeAllForeignRows(identities.find((item) => item.key === 'alice'), aliceAuth);
+await probeAllForeignRows(identities.find((item) => item.key === 'bob'), bobAuth);
+
 for (const check of rowChecks) {
   if (check.verdict === 'OK') continue;
   const cell = reads[check.actor][check.table];
@@ -450,6 +556,31 @@ const app = await appCheck();
 if (!app.ok) app.verdict = 'BROKEN';
 else app.verdict = 'OK';
 
+async function anonymousRpcCheck(functionName) {
+  const result = await request(`/rest/v1/rpc/${functionName}`, {
+    method: 'POST',
+    body: { p_product_id: 1, p_quantity: 0 },
+  });
+  const error = errorMessage(result) || '';
+  const missing = result.status === 404 || error.includes('Could not find the function');
+  const denied = error.includes('permission denied for function') || result.status === 401 || result.status === 403;
+  return {
+    function: `public.${functionName}(bigint, integer)`,
+    actor: 'anonymous',
+    verdict: missing ? 'OK (not implemented)' : denied ? 'OK (GRANT)' : 'LEAK',
+    status: result.status,
+    error: errorMessage(result),
+  };
+}
+const rpcChecks = [];
+const configuredRpcNames = (process.env.LESSON3_RPC_NAMES || '')
+  .split(',')
+  .map((name) => name.trim())
+  .filter(Boolean);
+for (const functionName of [...new Set(['buy_product', 'purchase_product', ...configuredRpcNames])]) {
+  rpcChecks.push(await anonymousRpcCheck(functionName));
+}
+
 const matrix = {
   generatedAt: new Date().toISOString(),
   projectUrlHost: new URL(baseUrl).host,
@@ -467,12 +598,17 @@ const matrix = {
   writes,
   rowChecks,
   app,
+  rpcChecks,
 };
 
 const lines = [];
 lines.push('# Access matrix');
 lines.push('');
 lines.push(`Generated: ${matrix.generatedAt} (truth source: ${truthSource})`);
+if (truthSource === 'fixture') {
+  lines.push('');
+  lines.push('Fixture fallback: Alice/Bob `orders` and `order_items` counts are minimums because valid lesson 3 purchases can add rows; ownership and any-foreign-row probes remain the cross-user leak check.');
+}
 lines.push('');
 lines.push('| Identity | products | customers | orders | order_items | App check |');
 lines.push('|---|---|---|---|---|---|');
@@ -490,12 +626,12 @@ for (const gate of anonymousGates) {
   lines.push(`| ${gate.table} | ${gate.count} | ${gate.denial || ''} | ${gate.verdict} | ${gate.status} | ${mdEscape(gate.error || '')} |`);
 }
 lines.push('');
-lines.push('## No-op write probes');
+lines.push('## Write probes');
 lines.push('');
-lines.push('| Actor | Target | Table | Rows affected | Verdict | HTTP | Error |');
-lines.push('|---|---|---|---:|---|---:|---|');
+lines.push('| Actor | Target | Table | Probe | Rows affected | Verdict | HTTP | Error |');
+lines.push('|---|---|---|---|---:|---|---:|---|');
 for (const write of writes) {
-  lines.push(`| ${write.actor} | ${write.targetOwner} | ${write.table} | ${write.rowsAffected} | ${write.verdict} | ${write.status} | ${mdEscape(write.error || '')} |`);
+  lines.push(`| ${write.actor} | ${write.targetOwner} | ${write.table} | ${write.column} | ${write.rowsAffected} | ${write.verdict} | ${write.status} | ${mdEscape(write.error || '')} |`);
 }
 lines.push('');
 lines.push('## Row ownership probes');
@@ -504,6 +640,14 @@ lines.push('| Actor | Target | Table | Row visible | Should read | Verdict | HTT
 lines.push('|---|---|---|---|---|---|---:|---|');
 for (const check of rowChecks) {
   lines.push(`| ${check.actor} | ${check.targetOwner} | ${check.table} | ${check.visible} | ${check.shouldRead} | ${check.verdict} | ${check.status} | ${mdEscape(check.error || '')} |`);
+}
+lines.push('');
+lines.push('## RPC execution probes');
+lines.push('');
+lines.push('| Function | Actor | Verdict | HTTP | Error |');
+lines.push('|---|---|---|---:|---|');
+for (const check of rpcChecks) {
+  lines.push(`| ${check.function} | ${check.actor} | ${check.verdict} | ${check.status} | ${mdEscape(check.error || '')} |`);
 }
 lines.push('');
 lines.push('## Expected owner counts');
@@ -533,6 +677,9 @@ for (const gate of anonymousGates) {
 }
 for (const write of writes) {
   if (write.verdict !== 'OK') bad.push(`${write.actor}->${write.targetOwner}.${write.table}: ${write.verdict}`);
+}
+for (const check of rpcChecks) {
+  if (!check.verdict.startsWith('OK')) bad.push(`${check.actor}.${check.function}: ${check.verdict}`);
 }
 if (!app.ok) bad.push(`alice app: BROKEN (${app.error})`);
 if (bad.length) {

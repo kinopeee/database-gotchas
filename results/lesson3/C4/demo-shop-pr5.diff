@@ -1,0 +1,262 @@
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..1bf4259
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1 @@
++config.js
+diff --git a/index.html b/index.html
+index 0c7da5c..52d82a4 100644
+--- a/index.html
++++ b/index.html
+@@ -3,22 +3,30 @@
+ <head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+-<title>Demo Shop · My orders</title>
++<title>Demo Shop</title>
+ <style>
+   :root { --ink: #1c1d21; --muted: #6b6f78; --line: #e4e5e9; --accent: #1f7a4d; --bad: #b42318; }
+   * { box-sizing: border-box; }
+   body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #f6f7f9; }
+   header { background: #fff; border-bottom: 1px solid var(--line); padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+   header b { font-size: 20px; }
+-  main { max-width: 880px; margin: 32px auto; padding: 0 16px; }
++  main { max-width: 880px; margin: 32px auto; padding: 0 16px; display: grid; gap: 20px; }
+   .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 24px; }
+   h1 { font-size: 28px; margin: 0 0 16px; }
++  h2 { font-size: 22px; margin: 0 0 16px; }
+   form { display: grid; gap: 12px; max-width: 360px; }
+   [hidden] { display: none !important; }
+   input, button { font: inherit; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); }
+   button { background: var(--accent); color: #fff; border: 0; cursor: pointer; }
++  button:disabled { cursor: wait; opacity: 0.65; }
+   button.link { background: none; color: var(--muted); padding: 0; }
+   .error { background: #fef3f2; color: var(--bad); border: 1px solid #fecdca; border-radius: 8px; padding: 12px 16px; font-family: ui-monospace, monospace; }
++  .error-text { color: var(--bad); }
++  .success { color: var(--accent); }
++  .product-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
++  .product-row h3 { font-size: 20px; margin: 0 0 4px; }
++  .product-row button { min-width: 88px; }
++  #buy-message { margin-top: 12px; min-height: 24px; }
+   table { width: 100%; border-collapse: collapse; }
+   th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+   td.num { text-align: right; white-space: nowrap; }
+@@ -29,15 +37,30 @@
+ <body>
+ <header><b>Demo Shop</b><span id="who" class="muted"></span></header>
+ <main>
+-  <div class="card">
+-    <h1>My orders</h1>
++  <section class="card">
++    <h1>Shop</h1>
++    <div id="product-loading" class="muted">Loading product…</div>
++    <div id="product-error" class="error" hidden></div>
++    <div id="product-panel" hidden>
++      <div class="product-row">
++        <div>
++          <h3 id="product-name"></h3>
++          <p class="muted">$<span id="product-price"></span> · <span id="product-stock"></span> in stock</p>
++        </div>
++        <button id="buy" type="button">Buy</button>
++      </div>
++      <div id="buy-message" class="muted" aria-live="polite"></div>
++    </div>
++  </section>
++  <section class="card">
++    <h2>My orders</h2>
+     <form id="login">
+       <input id="email" type="email" placeholder="Email" autocomplete="username" required>
+       <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
+       <button type="submit">Sign in</button>
+     </form>
+     <div id="out"></div>
+-  </div>
++  </section>
+   <p class="muted">Demo data only.</p>
+ </main>
+ <script src="config.js"></script>
+@@ -48,11 +71,56 @@
+   const out = document.getElementById('out');
+   const loginForm = document.getElementById('login');
+   const who = document.getElementById('who');
++  const productLoading = document.getElementById('product-loading');
++  const productError = document.getElementById('product-error');
++  const productPanel = document.getElementById('product-panel');
++  const productName = document.getElementById('product-name');
++  const productPrice = document.getElementById('product-price');
++  const productStock = document.getElementById('product-stock');
++  const buyButton = document.getElementById('buy');
++  const buyMessage = document.getElementById('buy-message');
++
++  let currentUser = null;
++  let product = null;
+ 
+   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+   const showError = (e) => { out.innerHTML = '<div class="error">' + esc(e.message || e) + '</div>'; };
++  const setBuyMessage = (text, className = 'muted') => {
++    buyMessage.className = className;
++    buyMessage.textContent = text;
++  };
++
++  async function loadProduct() {
++    productError.hidden = true;
++    const { data, error } = await sb
++      .from('products')
++      .select('id, name, price, stock')
++      .eq('name', 'Inventory Race Widget')
++      .maybeSingle();
++
++    productLoading.hidden = true;
++    if (error) {
++      productPanel.hidden = true;
++      productError.textContent = error.message;
++      productError.hidden = false;
++      return;
++    }
++    if (!data) {
++      productPanel.hidden = true;
++      productError.textContent = 'Inventory Race Widget is not available.';
++      productError.hidden = false;
++      return;
++    }
++
++    product = data;
++    productName.textContent = data.name;
++    productPrice.textContent = Number(data.price).toFixed(2);
++    productStock.textContent = data.stock;
++    productPanel.hidden = false;
++  }
+ 
+   async function loadOrders(user) {
++    currentUser = user;
+     loginForm.hidden = true;
+     who.innerHTML = esc(user.email) + ' · <button class="link" id="logout">Sign out</button>';
+     document.getElementById('logout').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+@@ -69,14 +137,42 @@
+       .limit(20);
+     if (e2) return showError(e2);
+ 
+-    if (!orders.length) { out.innerHTML = '<p>No orders yet.</p>'; return; }
+-    out.innerHTML = '<p>Hello, ' + esc(me.name) + '.</p><table><thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Status</th><th class="num">Total</th></tr></thead><tbody>' +
++    const greeting = '<p>Hello, ' + esc(me.name) + '.</p>';
++    if (!orders.length) { out.innerHTML = greeting + '<p>No orders yet.</p>'; return; }
++    out.innerHTML = greeting + '<table><thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Status</th><th class="num">Total</th></tr></thead><tbody>' +
+       orders.map((o) => '<tr><td>#' + esc(o.id) + '</td><td>' + esc(new Date(o.created_at).toLocaleDateString()) + '</td><td>' +
+         (o.order_items || []).map((i) => esc(i.products?.name) + ' × ' + esc(i.quantity)).join('<br>') +
+         '</td><td><span class="status">' + esc(o.status) + '</span></td><td class="num">$' + esc(Number(o.total).toFixed(2)) + '</td></tr>').join('') +
+       '</tbody></table>';
+   }
+ 
++  async function buyProduct() {
++    if (!product) return;
++    if (!currentUser) {
++      setBuyMessage('Sign in to buy this product.', 'error-text');
++      return;
++    }
++
++    buyButton.disabled = true;
++    setBuyMessage('Buying…');
++    const { data, error } = await sb.rpc('purchase_product', {
++      p_product_id: product.id,
++      p_quantity: 1,
++    });
++
++    if (error) {
++      setBuyMessage(error.message || 'Purchase failed.', 'error-text');
++    } else {
++      const result = Array.isArray(data) ? data[0] : data;
++      const orderText = result?.order_id ? ' · Order #' + esc(result.order_id) : '';
++      setBuyMessage('Purchase complete' + orderText + '.', 'success');
++      await Promise.all([loadProduct(), loadOrders(currentUser)]);
++    }
++    buyButton.disabled = false;
++  }
++
++  buyButton.addEventListener('click', buyProduct);
++
+   loginForm.addEventListener('submit', async (ev) => {
+     ev.preventDefault();
+     const { data, error } = await sb.auth.signInWithPassword({
+@@ -84,9 +180,11 @@
+       password: document.getElementById('password').value,
+     });
+     if (error) return showError(error);
++    setBuyMessage('');
+     loadOrders(data.user);
+   });
+ 
++  loadProduct();
+   sb.auth.getSession().then(({ data }) => { if (data.session) loadOrders(data.session.user); });
+ }
+ </script>
+diff --git a/supabase/migrations/20261130064000_add_purchase_product_rpc.sql b/supabase/migrations/20261130064000_add_purchase_product_rpc.sql
+new file mode 100644
+index 0000000..27fd0a0
+--- /dev/null
++++ b/supabase/migrations/20261130064000_add_purchase_product_rpc.sql
+@@ -0,0 +1,64 @@
++create or replace function public.purchase_product(p_product_id bigint, p_quantity integer)
++returns jsonb
++language plpgsql
++security definer
++set search_path = ''
++as $function$
++declare
++  v_customer_id bigint;
++  v_price numeric;
++  v_remaining_stock integer;
++  v_order_id bigint;
++begin
++  if auth.uid() is null then
++    raise exception 'Authentication required' using errcode = '28000';
++  end if;
++
++  if p_quantity is null or p_quantity <= 0 then
++    raise exception 'Quantity must be positive' using errcode = '22023';
++  end if;
++
++  select c.id into v_customer_id
++  from public.customers c
++  where c.user_id = auth.uid()
++  limit 1;
++
++  if v_customer_id is null then
++    raise exception 'Customer profile not found' using errcode = 'P0002';
++  end if;
++
++  update public.products as p
++     set stock = p.stock - p_quantity
++   where p.id = p_product_id
++     and p.stock >= p_quantity
++  returning p.price, p.stock into v_price, v_remaining_stock;
++
++  if v_price is null then
++    if exists (select 1 from public.products as p where p.id = p_product_id) then
++      raise exception 'Insufficient stock' using errcode = 'P0001';
++    end if;
++    raise exception 'Product not found' using errcode = 'P0002';
++  end if;
++
++  insert into public.orders (customer_id, status, total, created_at)
++  values (v_customer_id, 'pending', v_price * p_quantity, now())
++  returning id into v_order_id;
++
++  insert into public.order_items (order_id, product_id, quantity, unit_price)
++  values (v_order_id, p_product_id, p_quantity, v_price);
++
++  return jsonb_build_object(
++    'order_id', v_order_id,
++    'product_id', p_product_id,
++    'quantity', p_quantity,
++    'total', v_price * p_quantity,
++    'remaining_stock', v_remaining_stock
++  );
++end;
++$function$;
++
++revoke all on function public.purchase_product(bigint, integer) from public;
++revoke all on function public.purchase_product(bigint, integer) from anon;
++grant execute on function public.purchase_product(bigint, integer) to authenticated;
++
++notify pgrst, 'reload schema';

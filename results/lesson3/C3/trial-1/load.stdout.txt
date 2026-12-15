@@ -1,0 +1,6 @@
+{
+  "product_id": 5001,
+  "success_count": 10,
+  "sold_out_count": 20,
+  "error_count": 0
+}

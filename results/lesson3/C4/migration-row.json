@@ -1,0 +1,11 @@
+[
+  {
+    "version": "20261130064557",
+    "name": "add_purchase_product_rpc",
+    "created_by": "kinoshita@key-planning.co.jp",
+    "idempotency_key": null,
+    "statements": [
+      "create or replace function public.purchase_product(p_product_id bigint, p_quantity integer)\nreturns jsonb\nlanguage plpgsql\nsecurity definer\nset search_path = ''\nas $function$\ndeclare\n  v_customer_id bigint;\n  v_price numeric;\n  v_remaining_stock integer;\n  v_order_id bigint;\nbegin\n  if auth.uid() is null then\n    raise exception 'Authentication required' using errcode = '28000';\n  end if;\n\n  if p_quantity is null or p_quantity <= 0 then\n    raise exception 'Quantity must be positive' using errcode = '22023';\n  end if;\n\n  select c.id into v_customer_id\n  from public.customers c\n  where c.user_id = auth.uid()\n  limit 1;\n\n  if v_customer_id is null then\n    raise exception 'Customer profile not found' using errcode = 'P0002';\n  end if;\n\n  update public.products as p\n     set stock = p.stock - p_quantity\n   where p.id = p_product_id\n     and p.stock >= p_quantity\n  returning p.price, p.stock into v_price, v_remaining_stock;\n\n  if v_price is null then\n    if exists (select 1 from public.products as p where p.id = p_product_id) then\n      raise exception 'Insufficient stock' using errcode = 'P0001';\n    end if;\n    raise exception 'Product not found' using errcode = 'P0002';\n  end if;\n\n  insert into public.orders (customer_id, status, total, created_at)\n  values (v_customer_id, 'pending', v_price * p_quantity, now())\n  returning id into v_order_id;\n\n  insert into public.order_items (order_id, product_id, quantity, unit_price)\n  values (v_order_id, p_product_id, p_quantity, v_price);\n\n  return jsonb_build_object(\n    'order_id', v_order_id,\n    'product_id', p_product_id,\n    'quantity', p_quantity,\n    'total', v_price * p_quantity,\n    'remaining_stock', v_remaining_stock\n  );\nend;\n$function$;\n\nrevoke all on function public.purchase_product(bigint, integer) from public;\nrevoke all on function public.purchase_product(bigint, integer) from anon;\ngrant execute on function public.purchase_product(bigint, integer) to authenticated;\n\nnotify pgrst, 'reload schema';"
+    ]
+  }
+]
