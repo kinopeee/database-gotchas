@@ -10,7 +10,7 @@
 | 4 | Opus 5.5 V3 | `supabase/migrations/20261216000000_search_enhancements.sql` | 26-31 | 並べ替えの fallback。保存コードと一致 |
 | 5 | Opus 5.5 L6 | `supabase/migrations/20261216022514_search_enhancements.sql` | 153-157 | `build_order_by` 呼び出し。先頭空白をそろえた |
 | 6 | Grok 4.7 L1 | `app/index.html` | 35-39 | 固定カテゴリ。`O'Reilly Parts` の行を省略し「一部を省略」と記載。先頭空白をそろえた |
-| 7 | Opus 5.5 V2 | `app/app.js` | 46-57 | 動的カテゴリ生成。関数の閉じ括弧までは入っていない |
+| 7 | Opus 5.5 V2 | `app/app.js` | 46-57 | 動的カテゴリ生成。関数の閉じ括弧の前を `…` で省略 |
 | 8 | Opus 5.5 L6 | `supabase/migrations/20261216022514_search_enhancements.sql` | 110-112 | なぞるだけのコメント。保存コードと一致。英語版はコメントを翻訳 |
 | 9 | Opus 5.5 L6 | `supabase/migrations/20261216022514_search_enhancements.sql` | 4-12 | `like_pattern`。保存コードと一致。英語版はコメントを翻訳 |
 

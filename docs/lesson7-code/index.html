@@ -33,6 +33,7 @@
 <ol><li>Make the customer search also match on address</li><li>Make the order list sortable, the same way as the invoice list</li><li>Make the product search filterable by multiple selected categories</li></ol>
 <p>What was read: the database functions, the screen code, the tests, and the PR description. A PR bundles a change with its description so that a person can review it.</p>
 <p>The reading was done by another AI agent, Devin. I fixed the yardstick and the counting rules in advance, had it write down its criteria first, and had it apply them to the 13 runs in the same order.</p>
+<p>The quoted code is as saved. Only the indentation is aligned, and omitted parts are marked with &quot;…&quot;.</p>
 <p>Run names are the same as in the previous extra edition. L is a run given only the old code, V is a run also given a check command, and the number is the run&#x27;s sequence.</p>
 <p>Three things to state up front.</p>
 <ul><li>The code was not executed. Everything below is the result of reading.</li><li>There are 5 runs and 8 runs. Reasoning effort (the setting for how deeply the model thinks) also differs: High for Grok 4.7, Medium for Opus 5.5.</li><li>The reading and counting were done by an AI. I give no overall score and no ranking. The reason is at the end.</li></ul>
@@ -117,7 +118,8 @@
       checkbox.type = &#x27;checkbox&#x27;;
       checkbox.value = category;
       label.append(checkbox, category);
-      return label;</code></pre>
+      return label;
+      …</code></pre>
 <p>(Opus 5.5, V2)</p>
 <h3>The other side: Opus 5.5&#x27;s tests break more easily</h3>
 <p>I also looked at whether the added tests break under the changes above. The tests Grok 4.7 added do not break under any of them. In 6 runs, the tests Opus 5.5 added break when a category is added. They check the current data with fixed counts, such as &quot;the category list is these 3&quot;.</p>
