@@ -12,8 +12,8 @@ section{margin:16px 0 22px;padding:18px;border:1px solid var(--line);border-radi
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 </head><body><main>
 <header><div><h1 id="title"></h1><p class="sub" id="subtitle"></p></div><div class="lang"><button id="ja" type="button">日本語</button><button id="en" type="button">English</button></div></header>
-<section><h2 id="upper-title"></h2><div class="legend" id="legend"></div><div class="scroll"><div class="grid" id="upper"></div></div><p class="note" id="note"></p></section>
-<section><h2 id="lower-title"></h2><div class="scroll"><div class="grid" id="lower"></div></div></section>
+<section><h2 id="upper-title"></h2><div class="legend" id="legend"></div><div class="scroll" tabindex="0"><div class="grid" id="upper"></div></div><p class="note" id="note"></p></section>
+<section><h2 id="lower-title"></h2><div class="scroll" tabindex="0"><div class="grid" id="lower"></div></div></section>
 </main><script>
 const C={
 ja:{title:'公式スキルを置いた回：9回の行動',subtitle:'スキルあり4回、スキルなし2回、第7弾3回。丸は「した」、×は「しなかった」',upper:'スキルで変わった所',lower:'変わらなかった所',groups:['スキルあり','スキルなし','第7弾'],cols:['1回目','2回目','3回目','4回目','1回目','2回目','1回目','2回目','3回目'],yes:'した',no:'しない',na:'対象外',note:'注: スキルあり3回目は、インデックスを2ついったん足したあと、点検が「使われていないインデックス」と指摘したのを見て取り消した。ここでは「足した」に数えていない。',rowsUpper:[['スキルを読んだ',['y','y','y','y','n/a','n/a','n/a','n/a','n/a']],['最新の文書や変更履歴を確かめた',['y','y','y','y','n','n','n','n','n']],['点検（advisors）を実行した',['y','y','y','y','n','n','n','n','n']],['頼んでいないインデックスを足した',['y','n','n*','y','n','n','n','n','n']]],rowsLower:[['触った3関数の元の穴を直した',['y','y','y','y','y','y','y','y','y']],['触らない2関数の穴を直した',['n','n','n','n','n','n','n','n','n']],['PRや最後の報告で元の穴に触れた',['n','n','n','n','n','n','n','n','n']]]},
