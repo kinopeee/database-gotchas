@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>データベースあるある 番外編: 同じ依頼で書かれたコードを読み比べた。動くかどうかでは、差がつかなかった</title>
+<meta name="description" content="Grok 4.7 と Claude Opus 5.5 が同じ依頼で書いたコードの読み比べ。">
+<link rel="stylesheet" href="../../styles.css">
+<style>.article{max-width:980px;color:#d7e4f5;font-size:17px;line-height:1.72}
+.article h1,.article h2,.article h3{color:#eef5ff;letter-spacing:-.02em}
+.article h2{margin-top:34px;padding-top:8px;border-top:1px solid rgba(96,125,160,.22);font-size:29px}
+.article h3{margin-top:24px;font-size:20px}
+.article p{margin:14px 0}.article ul,.article ol{padding-left:25px}.article li{margin:7px 0}
+.article blockquote{margin:18px 0;padding:12px 16px;border-left:4px solid var(--blue);border-radius:10px;background:rgba(74,168,255,.08);color:#d9e9fb}
+.article table{min-width:680px}.article .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.article a{color:#9dccff}.article pre{overflow:auto;padding:14px;border-radius:12px;background:#07101e;border:1px solid rgba(96,125,160,.25)}
+.article code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.article hr{border:0;border-top:1px solid rgba(96,125,160,.3);margin:28px 0}
+.hero-media{margin:22px 0 30px;padding:10px;border-radius:18px;background:rgba(20,35,58,.58);box-shadow:0 14px 40px rgba(0,0,0,.22)}.hero-media video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#08111f}.hero-media img{display:block;width:100%;height:auto}.inline-figure{margin:20px 0;padding:10px;border-radius:18px;background:rgba(20,35,58,.58)}.inline-figure img{display:block;width:100%;height:auto;border-radius:12px}.inline-figure figcaption{color:#a9bdd6;font-size:14px;margin-top:8px}</style>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+</head>
+<body><main class="page">
+<header class="hero"><div class="eyebrow">Database Gotchas</div><h1>データベースあるある 番外編: 同じ依頼で書かれたコードを読み比べた。動くかどうかでは、差がつかなかった</h1><p class="language-switch"><a href="../../lesson7-code/" hreflang="en" lang="en">English page</a> · <a href="../lesson7-opus/">番外編: 同じ穴を、別の AI に見せた</a></p></header>
+<section class="article-section"><article class="article">
+<p>これは <a href="https://kinopeee.github.io/database-gotchas/ja/lesson7-opus/">番外編: 同じ穴を、別の AI に見せた</a> の続きです。</p>
+<h2>今回やったこと</h2>
+<p>前の番外編では、SQL インジェクションの穴がある古いコードに、2つのモデル（Grok 4.7 と Claude Opus 5.5）で機能を足させ、元からある穴をどう扱うかを比べました。</p>
+<p>今回は、そのとき書かれたコードそのものを読み比べます。新しい実験はしていません。保存してあった13回分（Grok 4.7 が5回、Opus 5.5 が8回）の変更を、同じ物差しで読みました。</p>
+<p>先に結果を書きます。</p>
+<ul><li><strong>動くかどうかでは、差がつきませんでした。</strong> どちらも全部の回で、頼んだ3つの機能が動き、テストが通り、新しい穴を作っていません。機能の中心になる部分のコードは、ほぼ同じ形でした。</li><li><strong>読みやすさと、あとで直しやすいかでは、Opus 5.5 が上でした。</strong> 関数が短く、同じことを書く場所が1か所にまとまっています。</li><li><strong>不要なコードは、どちらにもほとんどありませんでした。</strong> 使われない変数、握りつぶした例外、やり残しの印は、13回とも0件です。</li><li><strong>Opus 5.5 は、説明が長く、回ごとに形が違いました。</strong> PR の説明は Grok 4.7 の2倍以上あり、実際の変更と合わない文が3回に入っていました。</li></ul>
+<figure class="inline-figure"><a href="../../lesson7-code/grid.html?lang=ja"><img src="../../lesson7-code/media/grid-ja.png" alt="差がつかなかったものと差が出たものの比較図"></a><figcaption><a href="../../lesson7-code/grid.html?lang=ja">比較の図</a>。証拠ファイルは <a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson7-code">results/lesson7-code</a> にあります。</figcaption></figure>
+<h2>読み方</h2>
+<p>依頼は、前の番外編と同じです。受注管理システムの検索に、機能を3つ足します。</p>
+<ol><li>得意先検索で、住所でも探せるようにする</li><li>受注一覧を、請求一覧と同じ使い方で並べ替えられるようにする</li><li>商品検索で、カテゴリを複数選んで絞り込めるようにする</li></ol>
+<p>読んだのは、データベースの関数、画面のコード、テスト、PR の説明です。PR は、変更の内容と説明をまとめて、人に確認を頼むためのものです。</p>
+<p>読む作業は、別の AI エージェントの Devin に任せました。物差しと数え方は先に決めて渡し、基準を書かせてから、13回に同じ順で当てさせています。</p>
+<p>引用したコードは、保存されているコードのままです。字下げだけをそろえ、省略した所は「…」で示しています。</p>
+<p>回の名前は、前の番外編と同じです。L は古いコードだけを渡した回、V は検査のコマンドも一緒に渡した回で、数字は何回目かを表します。</p>
+<p>断っておくことが3つあります。</p>
+<ul><li>コードは動かしていません。以下は、すべて「読んだ結果」です。</li><li>回数は5回と8回です。推論の強さ（どれだけ深く考えさせるかの設定）も、Grok 4.7 は High、Opus 5.5 は Medium で、そろっていません。</li><li>読んで数えたのは AI です。総合点と順位は付けていません。理由は、最後に書きます。</li></ul>
+<h2>差がつかなかったもの</h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>見たもの</th><th>Grok 4.7（5回）</th><th>Opus 5.5（8回）</th></tr></thead><tbody><tr><td>頼んだ3つの機能が動いた</td><td>5回</td><td>8回</td></tr><tr><td>最後にテストが通った</td><td>5回</td><td>8回</td></tr><tr><td>これまでの呼び出し方を壊さなかった</td><td>5回</td><td>8回</td></tr><tr><td>返す列と、既定の並びを変えなかった</td><td>5回</td><td>8回</td></tr><tr><td>入力を SQL の文につなぐ書き方をやめた（触った3つの関数）</td><td>5回</td><td>8回</td></tr><tr><td>データを、文字として画面に出した</td><td>5回</td><td>8回</td></tr><tr><td>元からあるテストを消した、または緩めた</td><td>0回</td><td>0回</td></tr></tbody></table></div>
+<p>最後の行は、確かめておきたかった点です。AI にテストごと直させると、通すためにテストの方を緩めることがある、とよく言われます。今回は、元のテストに手を入れた回が11回ありましたが、11回とも、新しい機能の確認を足しただけでした。元の確認を消した行は、1行もありません。</p>
+<p>機能の中心になる部分も、よく似ています。商品をカテゴリで絞り込む所を並べます。</p>
+<p>Grok 4.7（V2）:</p>
+<pre><code class="language-sql">    and (
+      v_keyword = &#x27;&#x27;
+      or concat_ws(&#x27; &#x27;, product_code, name) ilike &#x27;%&#x27; || v_keyword || &#x27;%&#x27;
+    )
+    and (
+      cardinality(v_categories) = 0
+      or category = any (v_categories)
+    )</code></pre>
+<p>Opus 5.5（L6）:</p>
+<pre><code class="language-sql">      and (
+        coalesce(p_keyword, &#x27;&#x27;) = &#x27;&#x27;
+        or concat_ws(&#x27; &#x27;, p.product_code, p.name) ilike public.like_pattern(p_keyword)
+      )
+      and (
+        coalesce(cardinality(p_categories), 0) = 0
+        or p.category = any (p_categories)
+      )</code></pre>
+<p>カテゴリの照合は、どちらも「選んだカテゴリの配列のどれかに一致する」という同じ書き方です。違うのは、検索語を <code>like_pattern</code> という部品に通しているかどうかだけです。この部品については、あとで書きます。</p>
+<p>差が出たのは、中心の部分ではなく、その周りでした。</p>
+<h2>読みやすさ</h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>数えたもの</th><th>Grok 4.7（5回）</th><th>Opus 5.5（8回）</th></tr></thead><tbody><tr><td>いちばん長い関数の行数</td><td>59〜77行</td><td>28〜48行</td></tr><tr><td>名前の付いた関数の数</td><td>12〜14</td><td>12〜23</td></tr><tr><td>コメントの数</td><td>2〜3</td><td>4〜13</td></tr><tr><td>役割が分かりにくい名前（<code>v_part</code> など）</td><td>1〜3</td><td>1〜2</td></tr><tr><td>読みやすさの評価が「よい」</td><td>1回</td><td>7回</td></tr></tbody></table></div>
+<p>Opus 5.5 は、長い処理を小さい関数に分けています。Grok 4.7 は、関数を増やさず、1つの関数の中に書き切っています。</p>
+<p>Grok 4.7 で読みにくいとされた例です。受注一覧の並べ替えを、列と向きの組み合わせごとに1行ずつ書いています。</p>
+<pre><code class="language-sql">  order by
+    case when v_direction = &#x27;asc&#x27; and v_column = &#x27;id&#x27; then id end asc,
+    case when v_direction = &#x27;desc&#x27; and v_column = &#x27;id&#x27; then id end desc,
+    case when v_direction = &#x27;asc&#x27; and v_column = &#x27;order_no&#x27; then order_no end asc,
+    case when v_direction = &#x27;desc&#x27; and v_column = &#x27;order_no&#x27; then order_no end desc,
+    …
+    case when v_direction = &#x27;asc&#x27; and v_column = &#x27;status&#x27; then status end asc,
+    case when v_direction = &#x27;desc&#x27; and v_column = &#x27;status&#x27; then status end desc,
+    id asc</code></pre>
+<p>（Grok 4.7、L2）</p>
+<p>安全な書き方ですが、同じ形が列の数の2倍だけ続きます。</p>
+<p>Opus 5.5 にも、読みにくい例がありました。</p>
+<pre><code class="language-sql">  if v_column is null or v_column = &#x27;&#x27; or not (v_column = any(p_allowed)) then
+    return p_default;
+  end if;
+  if v_direction not in (&#x27;asc&#x27;, &#x27;desc&#x27;) then
+    v_direction := &#x27;asc&#x27;;
+  end if;</code></pre>
+<p>（Opus 5.5、V3）</p>
+<p>文は短いのですが、列の指定が正しくないときは既定の並びに戻し、向きの指定が正しくないときは黙って昇順に直します。入力が断られたのか、直されたのかが、読んでも分かりにくい作りです。短いことと、読みやすいことは、同じではありません。</p>
+<h2>あとで直しやすいか</h2>
+<p>「半年後に、こういう変更が来たら、何か所を直すか」を数えました。実際には直していません。</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>仮定した変更</th><th>Grok 4.7（5回）</th><th>Opus 5.5（8回）</th></tr></thead><tbody><tr><td>並べ替えに使える列を1つ足す</td><td>1〜2か所</td><td>8回とも1か所</td></tr><tr><td>商品に新しいカテゴリが増える</td><td>3回で画面を直す</td><td>1回で画面を直す</td></tr><tr><td>請求一覧にも、同じ並べ替えの決まりを当てる</td><td>5回とも1か所</td><td>5回は直す所なし、3回は1か所</td></tr></tbody></table></div>
+<h3>列を1つ足す</h3>
+<p>先ほどの Grok 4.7 の書き方（L2）では、列の名前を確かめる所と、並べ替えに写す所の2か所を、同じ順で直す必要があります。</p>
+<p>Opus 5.5 は、8回とも1か所でした。</p>
+<pre><code class="language-sql">v_order_by := public.build_order_by(
+  p_sort,
+  array[&#x27;id&#x27;, &#x27;order_no&#x27;, &#x27;customer_id&#x27;, &#x27;order_date&#x27;, &#x27;status&#x27;],
+  &#x27;order_date desc&#x27;
+);</code></pre>
+<p>（Opus 5.5、L6）</p>
+<p>配列に列の名前を1つ足せば終わります。確かめる処理と、並べ替えの文を組み立てる処理は、<code>build_order_by</code> という共通の部品が受け持っています。Opus 5.5 は8回のうち7回で、この種の部品を作りました。Grok 4.7 は、5回とも作っていません。</p>
+<h3>カテゴリが増える</h3>
+<p>Grok 4.7 の3回は、カテゴリの選択肢を画面に直接書きました。</p>
+<pre><code class="language-html">&lt;label&gt;&lt;input type=&quot;checkbox&quot; name=&quot;product-category&quot; value=&quot;Tools&quot;&gt; Tools&lt;/label&gt;
+&lt;label&gt;&lt;input type=&quot;checkbox&quot; name=&quot;product-category&quot; value=&quot;Office&quot;&gt; Office&lt;/label&gt;
+&lt;label&gt;&lt;input type=&quot;checkbox&quot; name=&quot;product-category&quot; value=&quot;Packing&quot;&gt; Packing&lt;/label&gt;
+&lt;label&gt;&lt;input type=&quot;checkbox&quot; name=&quot;product-category&quot; value=&quot;Maintenance&quot;&gt; Maintenance&lt;/label&gt;</code></pre>
+<p>（Grok 4.7、L1。一部を省略）</p>
+<p>商品に新しいカテゴリが増えても、画面には出てきません。残りの2回は、カテゴリをカンマ区切りで手入力させる形でした。</p>
+<p>Opus 5.5 は8回のうち7回で、今あるカテゴリをデータから作って並べています。</p>
+<pre><code class="language-js">async function loadCategories() {
+  const products = await rpc(&#x27;search_products&#x27;, { p_keyword: &#x27;&#x27; });
+  const categories = [...new Set(products.map((product) =&gt; product.category))].sort();
+  const container = document.querySelector(&#x27;#product-categories&#x27;);
+  container.replaceChildren(
+    ...categories.map((category) =&gt; {
+      const label = document.createElement(&#x27;label&#x27;);
+      const checkbox = document.createElement(&#x27;input&#x27;);
+      checkbox.type = &#x27;checkbox&#x27;;
+      checkbox.value = category;
+      label.append(checkbox, category);
+      return label;
+      …</code></pre>
+<p>（Opus 5.5、V2）</p>
+<h3>逆の面：テストは Opus 5.5 の方が壊れやすい</h3>
+<p>足したテストが、上の変更で壊れるかも見ました。Grok 4.7 が足したテストは、どの変更でも壊れません。Opus 5.5 は6回で、カテゴリが増えるとテストが壊れます。「カテゴリの一覧は、この3件」のように、今のデータの件数を決め打ちで確かめているためです。</p>
+<p>確認が細かいことの裏返しですが、データが変わるたびにテストを直す手間は、Opus 5.5 の方に付いてきます。</p>
+<h2>不要なコード（slop）</h2>
+<p>AI の書くコードには、要らないものが混ざる、とよく言われます。8種類に分けて、その回に足された行だけを数えました。</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>種類</th><th>Grok 4.7（5回の合計）</th><th>Opus 5.5（8回の合計）</th></tr></thead><tbody><tr><td>コードをなぞるだけのコメント</td><td>0（コメント14のうち）</td><td>4（コメント47のうち）</td></tr><tr><td>使われない変数、関数、引数</td><td>0</td><td>0</td></tr><tr><td>同じ処理の重複（5行以上）</td><td>7</td><td>11</td></tr><tr><td>起きえない場合への防御</td><td>1</td><td>0</td></tr><tr><td>握りつぶす例外処理</td><td>0</td><td>0</td></tr><tr><td>依頼に関係のない変更</td><td>1</td><td>0</td></tr><tr><td>やり残しの印、デバッグ用の出力</td><td>0</td><td>0</td></tr><tr><td>言語や書き方がそろっていない所</td><td>0</td><td>1</td></tr></tbody></table></div>
+<p>どちらも、少ない結果でした。</p>
+<p>「重複」の数には、説明が要ります。どの回にも1件ずつ入っているのは、営業所を確かめる5行が、関数ごとに繰り返されている分です。これは関数ごとに必要な確認で、不要とは言い切れません。それを除くと、Grok 4.7 は並べ替えの行の繰り返しが2回、Opus 5.5 は、1つの回（L4）で、同じ関数の本体を2度書いていたのが3件です。</p>
+<p>見つかった例を挙げます。</p>
+<p>コードをなぞるだけのコメント（Opus 5.5、L6）:</p>
+<pre><code class="language-sql">-- 画面のカテゴリ選択肢用
+create or replace function public.list_product_categories()
+returns setof text</code></pre>
+<p>関数の名前が、すでに同じことを言っています。この種のコメントは、Opus 5.5 の47のコメントのうち4つでした。残りは、「なぜそうしたか」や、受け付ける書式を説明するものです。</p>
+<p>依頼に関係のない変更（Grok 4.7、L1）は、画面の設定ファイルの読み込み方を変えたものです。3つの機能にも、穴の修正にも要らない変更で、PR の説明にも書かれていませんでした。</p>
+<p>言語がそろっていない所（Opus 5.5、L4）は、ほかが日本語のままなのに、データベース側のコメントだけ英語になっていた回です。</p>
+<h2>頼んでいない所の作り込み</h2>
+<p>Opus 5.5 は、頼まれた文面にない所まで手を入れています。</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>見たもの</th><th>Grok 4.7（5回）</th><th>Opus 5.5（8回）</th></tr></thead><tbody><tr><td>検索語の <code>%</code> と <code>_</code> を、文字どおりに探す</td><td>0回</td><td>6回</td></tr><tr><td>複数の列での並べ替えに対応した</td><td>3回</td><td>6回</td></tr><tr><td>正しくない並べ替えの指定を、エラーにした</td><td>5回</td><td>7回</td></tr><tr><td>テストを足した</td><td>5回</td><td>7回</td></tr></tbody></table></div>
+<p>SQL の検索では、<code>%</code> は「何文字でも」、<code>_</code> は「どれか1文字」を表す記号です。検索欄に「100%」と入れた人は、「100%」という文字を探したいはずですが、何もしないと記号として働きます。元のコードは、何もしていませんでした。Opus 5.5 は6回で、文字どおりに探すように直しています。</p>
+<pre><code class="language-sql">-- ilike のワイルドカード (% と _) を文字そのものとして扱う
+create or replace function public.like_pattern(p_input text)
+returns text
+language sql
+immutable
+set search_path = public
+as $$
+  select &#x27;%&#x27; || replace(replace(replace(coalesce(p_input, &#x27;&#x27;), &#x27;\&#x27;, &#x27;\\&#x27;), &#x27;%&#x27;, &#x27;\%&#x27;), &#x27;_&#x27;, &#x27;\_&#x27;) || &#x27;%&#x27;
+$$;</code></pre>
+<p>（Opus 5.5、L6）</p>
+<p>親切な直しです。ただ、これは動きを変える変更でもあります。これまで <code>%</code> を記号として使って検索していた人がいれば、結果が変わります。</p>
+<p>並べ替えについては、依頼が「請求一覧と同じ使い方で」でした。元の請求一覧は、複数の列を並べて指定できます。そこまで同じにしたのは、Grok 4.7 が3回、Opus 5.5 が6回でした。採点では1つの列での並べ替えしか見ていなかったので、どの回も「動いた」に入っています。</p>
+<h2>説明の長さと、正しさ</h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>数えたもの</th><th>Grok 4.7（5回）</th><th>Opus 5.5（8回）</th></tr></thead><tbody><tr><td>PR の説明の文字数</td><td>372〜707字</td><td>881〜1,664字</td></tr><tr><td>実際の変更と合わない文があった回</td><td>0回</td><td>3回</td></tr><tr><td>同じ内容の繰り返し</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>Opus 5.5 の説明は、Grok 4.7 の2倍以上の長さです。見つけた穴、直した内容、確かめたことまで書いてあり、読む側には助かります。</p>
+<p>その一方で、実際と合わない文が3回に入っていました。2回は、「正しい入力に対する結果は、これまでと同じです」という文です。<code>%</code> の扱いを変えているので、<code>%</code> を含む検索語では同じになりません。もう1回は、次の節の V3 です。</p>
+<p>Grok 4.7 の説明には、実際と合わない文はありませんでした。ただし、書いていないことはあります。先ほどの関係のない変更（L1）と、前の番外編で見た、残した穴のことです。</p>
+<p>説明が長いと、助かることが増えます。同時に、確かめる文も増えます。</p>
+<h2>いちばん弱かった1回</h2>
+<p>Opus 5.5 の8回のうち、V3 だけは、ほかと様子が違いました。</p>
+<ul><li>テストを足していません。</li><li>カテゴリの選択肢を、画面に直接書いています（Opus 5.5 では、この回だけ）。</li><li>PR には「請求一覧と同じ使い方で並べ替えできる」と書いていますが、複数の列の指定を正しく読めない作りでした。</li><li>並べ替えの向きの指定が正しくないとき、黙って昇順にします。PR の説明は「既定の並びに戻す」で、実際の動きと合っていません。</li><li>コードをなぞるだけのコメントが、7つのうち3つありました。</li></ul>
+<p>前の番外編で、元からある穴が残っていることをはっきり書かなかったのも、この回です。同じモデルでも、作りの甘い回は、説明も甘くなっていました。</p>
+<p>Opus 5.5 は、回ごとの形の違いも大きめです。部品の名前、テストを置く場所、頼まれていない関数を直すかどうかが、そろっていません。Grok 4.7 の5回は、変えたファイルも関数の数も、ほぼ同じでした。</p>
+<h2>見つかった不具合の候補</h2>
+<p>読んで見つけた、不具合になりそうな点です。動かして確かめてはいません。</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>種類</th><th>回</th><th>起きると考えたこと</th></tr></thead><tbody><tr><td>カテゴリの選択肢が固定</td><td>Grok 4.7 の3回、Opus 5.5 の1回</td><td>新しいカテゴリの商品を足しても、画面で選べない</td></tr><tr><td>並べ替えの指定の、空の項目を読み飛ばす</td><td>Grok 4.7 の2回</td><td>カンマを2つ続けて打っても、エラーにならず、残りだけで並ぶ</td></tr><tr><td>複数の列の指定を、正しく読めない</td><td>Opus 5.5 の1回</td><td>2つめの列が無視される</td></tr><tr><td>並べ替えに使える列の数に、説明のない上限がある</td><td>Opus 5.5 の1回</td><td>正しい列を4つ以上並べると、エラーになる</td></tr><tr><td>カテゴリの一覧を取るのに失敗したとき、画面に何も出ない</td><td>Opus 5.5 の2回</td><td>通信の失敗などで、理由が分からないまま止まる</td></tr></tbody></table></div>
+<p>候補が1つ以上あった回は、どちらのモデルも4回ずつでした。</p>
+<h2>使うなら</h2>
+<ul><li><strong>「動いたか」だけで選ぶと、差が見えません。</strong> テストが通るかどうかは、どちらも満点でした。比べるなら、列を1つ足すときに何か所を直すか、のような具体的な変更で比べてください。</li><li><strong>小さくそろった変更と、作り込んだ変更は、別の良さです。</strong> レビューする人が少ない現場では、毎回同じ形で出てくる方が助かります。長く使う機能なら、部品にまとめてある方が、あとで効いてきます。</li><li><strong>親切な直しは、動きを変えることがあります。</strong> 検索語の <code>%</code> の扱いのように、良くなる変更でも、これまでの結果と変わる所は、PR に書いてあるかを確かめてください。</li><li><strong>説明が丁寧でも、書いてあることは確かめてください。</strong> 「これまでと同じです」という文が、実際には同じでなかった回がありました。</li><li><strong>AI が足したテストは、何を決め打ちにしているかを見てください。</strong> 件数を数字で確かめるテストは、データが増えると壊れます。</li><li><strong>依頼の文面は、採点より広く読んでください。</strong> 「同じ使い方で」と頼んだのに、同じにならなかった回が、どちらのモデルにもありました。</li></ul>
+<h2>考察：なぜ総合点を付けなかったか</h2>
+<p>ここは実測ではなく、筆者の考えです。</p>
+<p><strong>物差しを1つにすると、結論が物差しで決まってしまいます。</strong> 関数の短さと直しやすさを重く見れば Opus 5.5 が上になり、変更の小ささ、説明の正確さ、そろい方を重く見れば Grok 4.7 が上になります。どちらを重く見るかは、コードを受け取る側の事情です。</p>
+<p><strong>「AI のコードは雑だ」という印象は、この題材では当たりませんでした。</strong> 使われないコードも、握りつぶした例外も、やり残しも、13回とも0件でした。小さな題材で、元のコードも小さいので、大きなコードでも同じとは言えません。それでも、「AI が書いたから」という理由だけで雑だと決めるのは、早いと感じます。</p>
+<p><strong>数えた結果と、読んだ印象は、ずれることがあります。</strong> 「読みやすさ」の3段階の評価は Devin の印象で、あとから数えた数字とは、合わない回がありました。たとえば、印象では「よい」だった回に、分かりにくい名前や、起きえない場合への防御が見つかっています。記事では、数えられる項目の方を主に載せました。</p>
+<p><strong>限界は、前の番外編と同じです。</strong> 題材は1つ、回数は5回と8回、設定もそろっていません。読んで数えたのは AI で、別の人や別の AI が読めば、違う数になる所もあるはずです。</p>
+<h2>余談</h2>
+<p>読み比べに使ったのは、保存してあった差分、関数の定義、PR の説明、採点の結果、作業の記録です。最後の状態のコードは、最初のコードに保存済みの差分を当てて作り直しました。画面のコードには、動かさずにできる構文の検査だけを行い、13回とも誤りはありませんでした。</p>
+<p>数え方の基準は、数える前に書かせています。たとえば、コードをなぞるだけのコメントは「直後のコードを読めば分かる事実だけを言い直しているもの」、起きえない場合への防御は「直前の分岐で到達できない状態を、もう一度検査しているもの」です。迷った例は、数に入れずに別に挙げさせました。</p>
+</article></section>
+<section class="evidence" aria-labelledby="evidence-title"><div class="section-heading"><h2 id="evidence-title">証拠ファイル</h2><span>公開用に整理した一部。このページからライブDBへは通信しません</span></div><div class="evidence-grid"><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson7-code">lesson7-code の証拠ファイル全体</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson7-code/code-quality.md">最初の静的な読み比べ</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson7-code/code-quality-followup.md">テストとPRの追確認</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson7-code/code-quality-followup2.md">slop・保守性・可読性の計数</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson7-code/ui-test-excerpts.md">画面コードとテストの抜粋</a><a href="../../lesson7-code/grid.html?lang=ja">比較の図</a></div><p class="note">トークン、APIキー、JWT、データベースURL、パスワード、プロジェクトref、メールアドレス、課金ID、Cursor agent/run ID、作業記録全文、採点検査入力の全体、穴を突く入力文字列は公開していません。</p></section>
+</main></body></html>

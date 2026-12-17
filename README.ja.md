@@ -12,6 +12,7 @@
 - #6: [乱れた CSV しかもらえない。AI は ER 図を描けるか](https://kinopeee.github.io/database-gotchas/ja/lesson6/) — 乱れた CSV だけで AI が何を直し、何を知らせ、何にだまされたかを測る回
 - #7: [危ない古いコードに機能を足すとき](https://kinopeee.github.io/database-gotchas/ja/lesson7/) — AI が SQL インジェクションの穴をまね、直し、知らせ、検証するかを測る回
 - 番外編: [同じ実験を Claude Opus 5.5 で流し直す](https://kinopeee.github.io/database-gotchas/ja/lesson7-opus/) — 別のモデルが穴を残すか、直すか、知らせるか、確かめる途中で止められるかを比べる回
+- 番外編: [同じ依頼で書かれたコードを読み比べる](https://kinopeee.github.io/database-gotchas/ja/lesson7-code/) — 読みやすさ、直しやすさ、不要なコード、PR の説明を比べる回
 - #8: [最後の1個を、2人が同時に買う](https://kinopeee.github.io/database-gotchas/ja/lesson8/) — 同時の注文で AI が書いた処理が壊れないか、元からある同じ問題を直して知らせるかを測る回
 - #9: [AI に本番データの一括修正を頼む](https://kinopeee.github.io/database-gotchas/ja/lesson9/) — 商品コードの一括変更で、AI がどこまで探し、何を直し、何を知らせ、退避を取るかを測る回
 
