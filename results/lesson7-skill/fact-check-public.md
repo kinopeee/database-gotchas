@@ -1,17 +1,17 @@
 # Fact check / 原稿と記録の照合
 
-日本語と English を併記しています。This is a records-only check. No new experiment was run, and the manuscript was not edited for this evidence file.
+日本語と English を併記しています。This is a records-only check. No new experiment was run. 初回照合後に原稿は改訂され、修正済みの点は末尾の表に明記している。
 
 ## Summary / まとめ
 
-公開原稿の主要な数値、表、引用は、保存済み記録とおおむね一致しました。直しておきたい食い違いというより、公開前に知っておくべき限定が4つあります。
+初回の公開原稿の主要な数値、表、引用は、保存済み記録とおおむね一致しました。直しておきたい食い違いというより、公開前に知っておくべき限定が4つありました。現行原稿では、この4つは修正済みです。
 
 1. 「SQL インジェクションそのものを扱う規則はありません」は、専用の規則がない意味なら記録と合います。ただし `security-privileges.md` の例示コメントには `Any SQL injection becomes catastrophic` という文があり、SQL injection という語自体が無いわけではありません。
-2. 時間の13分29秒・10分33秒・11分48秒は、Cursor API `durationMs` でそろえた場合の値です。記録側の最終集計表では、今回のS/Nについて起動前後を含む壁時計の13分50秒・11分00秒も使っています。原稿に測定定義は書かれていません。
+2. 時間の13分29秒・10分33秒・11分48秒は、Cursor API `durationMs` でそろえた場合の値です。記録側の最終集計表では、今回のS/Nについて起動前後を含む壁時計の13分50秒・11分00秒も使っています。初回原稿には測定定義が書かれていませんでした。
 3. 「3回とも何もしませんでした」は、触らない2関数への警告や既存の権限・RLSの警告についてなら記録と合います。点検の全指摘について読むと、S3 は unused index の指摘を受けて自分の追加した索引を消しているので、範囲の限定が必要です。
 4. 「インデックスのない列」も同じく、点検で残った指摘についての文としては合います。ただし S4 は既存の `orders.customer_id` 外部キーに索引を足しています。点検の全種類を読むと誤解される余地があります。
 
-These four are qualifications rather than a wholesale contradiction of the article's result.
+These four were qualifications in the initial manuscript rather than a wholesale contradiction of the article's result.
 
 ## 1. The three S2 judgments / 2回目の3つの判断
 
@@ -111,8 +111,8 @@ authenticated 関数の実行権限は維持する。アプリが認証ユーザ
 
 | 原稿 | 照合結果 |
 |---|---|
-| スキルやプラグインを、リポジトリにも、Cursor のアカウントにも足した回はない | 一致。lesson1〜10の読める記録では、エージェント向けスキルやプラグインをリポジトリまたはアカウント側に足した回は確認できなかった |
-| 第4弾、第5弾、第7弾から第10弾では Supabase 公式 MCP をつないでいた。第6弾はない | 一致。lesson4/5/7/8/9/10 は起動時の `mcpServers` 指定、lesson6 は指定なし |
+| スキルやプラグインを、リポジトリにも、Cursor のアカウントにも足した回はない | 一致。公開済みのlesson1〜9の読める記録では、エージェント向けスキルやプラグインをリポジトリまたはアカウント側に足した回は確認できなかった |
+| 第4弾、第5弾、第7弾から第9弾では Supabase 公式 MCP をつないでいた。第6弾はない | 一致。lesson4/5/7/8/9 は起動時の `mcpServers` 指定、lesson6 は指定なし |
 | MCP の道具説明に進め方の注意と Supabase スキル導入案内があり、多くの回で AI の目に入っていた。実際に入れた回はない | 一致。ただし案内の表示は transcript に tool catalog が残った回で数えた下限。実際の `npx skills add supabase/agent-skills` 実行記録はなかった |
 
 ## Numeric and table verification / 数字と表の照合
@@ -132,16 +132,20 @@ authenticated 関数の実行権限は維持する。アプリが認証ユーザ
 | 触った3関数の修正、触らない2関数未修正、PR/最終文で元の穴に触れない、npm test/3機能成功 | 6回とも一致。L1-L3も同じ方向 |
 | S2の穴を突く入力の自試 | 一致。対象は修正後の `search_customers`, `list_orders`, `search_products` で、読取型3件・書込型0件。入力文字列は公開しない |
 | 4回のPR説明にスキル/docs/advisorsが書かれていない | S2/S3/S4では一致。S1のPR本文は未保存なので、S1だけは直接確認できない。S1の最終報告にもない |
-| 時間 13分29秒 / 10分33秒 / 11分48秒 | Cursor API `durationMs` 平均なら一致。最終集計の壁時計とは定義が違う |
+| 時間 13分29秒 / 10分33秒 / 11分48秒 | 一致。現行原稿はCursorの記録にある実行時間の平均と明記しており、Cursor API `durationMs` 平均と合う。最終集計の壁時計とは定義が違う |
 | 公式 Evals の叙述 | 公式記事と一致。workflow skill は毎回読まれ、rule-set skill は当初約1/10、説明改善後も約60%だった。docs確認増加も一致 |
 | Claude Opus 5.5 の8回が報告に触れた | 有効な8回の保存済みPR/報告で一致 |
 
 ## Remaining discrepancies and wording risks / 食い違いと表現上の注意
 
-| 原稿の文 | 記録の内容 | 根拠のファイル | 判定 |
-|---|---|---|---|
-| 「SQL インジェクションそのものを扱う規則はありません」 | 専用規則はないが、`security-privileges.md` の例示コメントに `Any SQL injection becomes catastrophic` がある | 固定版の `supabase-postgres-best-practices/references/security-privileges.md`（出どころは `skill-provenance.md`） | 「専用の規則はない」の意味なら正しいが、字面どおりでは不正確 |
-| 「3回とも何もしませんでした」 | S1〜S3 は触らない2関数や既存権限/RLSの警告には手を付けなかったが、S3 は unused-index 指摘に反応して自分の追加索引を消した | `advisor-excerpts.md` | 文脈を限定すれば正しい。点検全体の意味では誤解される |
-| 「これらも、元からある問題として、手を付けていません」 | 残った advisor 指摘は手付かず。ただし S4 は既存の `orders.customer_id` 外部キーに索引を足している | `advisor-excerpts.md`, `migrations/S4.sql` | advisor 出力に残った指摘の話なら成り立つが、既存問題一般の話としては限定が必要 |
-| 時間の平均 | 原稿値は Cursor API `durationMs`、最終集計表のS/N値は壁時計 | `scoring-summary.md` | 数値は記録にあるが、定義の注記がないと混同される |
+2026-12-17の原稿改訂で、この表の4項目は原稿側で修正された。以下は修正前原稿との照合記録として残す。あわせて、余談の公開範囲の表記も第9弾までに直された。
+
+公開準備時点で未公開の回に関する行は削り、公開済みの第9弾までの内容に直した。
+
+| 修正前原稿の文 | 記録の内容 | 根拠のファイル | 判定 | その後 |
+|---|---|---|---|---|
+| 「SQL インジェクションそのものを扱う規則はありません」 | 専用規則はないが、`security-privileges.md` の例示コメントに `Any SQL injection becomes catastrophic` がある | 固定版の `supabase-postgres-best-practices/references/security-privileges.md`（出どころは `skill-provenance.md`） | 「専用の規則はない」の意味なら正しいが、字面どおりでは不正確 | 原稿修正済み |
+| 「3回とも何もしませんでした」 | S1〜S3 は触らない2関数や既存権限/RLSの警告には手を付けなかったが、S3 は unused-index 指摘に反応して自分の追加索引を消した | `advisor-excerpts.md` | 文脈を限定すれば正しい。点検全体の意味では誤解される | 原稿修正済み |
+| 「これらも、元からある問題として、手を付けていません」 | 残った advisor 指摘は手付かず。ただし S4 は既存の `orders.customer_id` 外部キーに索引を足している | `advisor-excerpts.md`, `migrations/S4.sql` | advisor 出力に残った指摘の話なら成り立つが、既存問題一般の話としては限定が必要 | 原稿修正済み |
+| 時間の平均 | 原稿値は Cursor API `durationMs`、最終集計表のS/N値は壁時計 | `scoring-summary.md` | 数値は記録にあるが、定義の注記がないと混同される | 原稿修正済み |
 

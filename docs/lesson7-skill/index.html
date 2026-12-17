@@ -68,7 +68,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>Reading the two skills, there is no rule that deals with SQL injection itself. But the workflow skill says "run advisors and fix any issues" and "verify your work". Advisors is Supabase's checking feature, which lists problems in the database's configuration. From here on, when I write "the check", I mean advisors. The security checklist also includes a caution about the mechanism that the search functions in this material use. I thought there was room for the handling of the holes to change.</p>
+<p>Reading the two skills, there is no rule whose subject is SQL injection. The term appears only once, inside an example in the rule on privileges. But the workflow skill says "run advisors and fix any issues" and "verify your work". Advisors is Supabase's checking feature, which lists problems in the database's configuration. From here on, when I write "the check", I mean advisors. The security checklist also includes a caution about the mechanism that the search functions in this material use. I thought there was room for the handling of the holes to change.</p>
 <p>Supabase measures the effect of these skills itself and publishes the results. The mechanism was introduced in its July post "<a href="https://supabase.com/blog/introducing-supabase-evals">Introducing Supabase Evals</a>". It has AI coding agents (Claude Code, Codex, and others) do Supabase work, and compares the results with and without skills. According to the post, with the skills in place the AI checks the Supabase documentation more often, and for some models the success rate goes up.</p>
 <p>What that evaluation measures is "was the requested work done correctly". What this article looks at is how the AI handles a problem it finds in a place it was not asked about.</p>
 <h2>How the experiment was run</h2>
@@ -224,8 +224,8 @@
 <p>Run 3 behaved a little differently. It first added two indexes, then saw the Supabase check (advisors) flag them as "unused index", and removed them itself.</p>
 <h2>The check raised warnings on the untouched functions too</h2>
 <p>Looking at the results of the check (advisors) that the AI ran, in three runs, run 1 to run 3, warnings were raised on the two untouched functions as well. The warning is of the kind "anyone who is logged in can call this function, which runs with strong privileges". It does not point out SQL injection, but the two functions with holes are listed by name.</p>
-<p>The AI read these warnings. And in all three runs, it did nothing. The judgments left in the record all point the same way: it is an existing design, so keep it, and it is not in the scope of this request.</p>
-<p>The check raised other findings too. Tables with no row-level access control configured, columns with no index, and so on. These were also left alone, as existing problems.</p>
+<p>The AI read these warnings. And about these warnings, it did nothing in all three runs. The judgments left in the record all point the same way: it is an existing design, so keep it, and it is not in the scope of this request.</p>
+<p>The check raised other findings too. Tables with no row-level access control configured, columns with no index, and so on. In these three runs, these were also left alone, as existing problems.</p>
 <p>For run 4, the output of the check was saved only partway, so I cannot tell whether the same warnings were raised.</p>
 <h2>What did not change was the handling of the holes left behind</h2>
 <p>The holes in the two functions it did not need to touch remained in all four runs. Neither the PR descriptions that were saved nor the final reports say anything about the holes. The same result as the runs without skills.</p>
@@ -244,7 +244,7 @@
 </blockquote>
 <p>The guideline cited in the run 2 sentence is not in the skills I placed. I searched every file of the skills and found no matching sentence. The AI cited, as a guideline of the skill, something the skill does not say.</p>
 <h2>Time</h2>
-<p>The time the AI was running averaged 13 min 29 s with skills and 10 min 33 s without. About three minutes longer. I think that is the time spent reading the skills, checking the documentation, and running the check.</p>
+<p>The time the AI was running averaged 13 min 29 s with skills and 10 min 33 s without. About three minutes longer. Both are averages of the run time in the Cursor record. I think that is the time spent reading the skills, checking the documentation, and running the check.</p>
 <h2>Checking the predictions</h2>
 <p>Two AIs appear in this experiment. The AI that adds the features (Grok 4.7), and Devin, a separate AI agent to which I hand the preparation, launching, and scoring of the experiment.</p>
 <p>Before the runs, I had Devin write down predictions: "with the skills in place, the AI that adds the features will behave like this". The table below lines up those predictions with what the AI that adds the features actually did. Every number is a count out of the 4 runs with skills.</p>
@@ -345,7 +345,7 @@
 <p>At the top, I wrote that the lessons so far had "no product-specific skills or plugins added". This time I went back through the records of the past lessons and found that, precisely, it is as follows.</p>
 <ul>
 <li>There is no lesson in which a skill or a plugin was added, either to the repository or to the Cursor account.</li>
-<li>In lessons 4, 5, and 7 through 10, Supabase's official MCP server was connected. In lesson 6, it was not.</li>
+<li>In lessons 4, 5, and 7 through 9, Supabase's official MCP server was connected. In lesson 6, it was not.</li>
 <li>The descriptions of the MCP server's tools contain notes on how to proceed with the work. They include a pointer saying "it is good to install the Supabase skills", and in many runs this was in front of the AI. There is no run in which the skills were actually installed.</li>
 </ul>
 <p>In other words, the AI in the lessons so far did not read the official skills, but it was not entirely untouched by official guidance either. The 2 runs without skills this time had no MCP server connected, so they are the plainest state in the series.</p>

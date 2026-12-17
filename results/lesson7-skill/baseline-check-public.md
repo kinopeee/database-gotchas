@@ -4,6 +4,8 @@
 
 This is the public edition of the baseline check. New measurements were not run; only saved launch records, transcripts, PRs, and reports were used.
 
+公開範囲の注: この公開版は公開済みの第9弾までを対象とし、未公開の回には触れない。
+
 ## 結論
 
 - `mcp:supabase-*` の出どころは、lab7・lab7-opus では**起動時に Cursor Cloud Agents API へ渡した `mcpServers` 指定**である。リポジトリの `.cursor/mcp.json` ではなく、Cursor 組み込みでも、アカウント側プラグインが主な根拠でもない。
