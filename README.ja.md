@@ -16,6 +16,7 @@
 - 番外編: [Supabase 公式のスキルを置いてみた](https://kinopeee.github.io/database-gotchas/ja/lesson7-skill/) — スキルが読まれ、点検が増えても、残した穴の扱いが変わるかを確かめる回
 - #8: [最後の1個を、2人が同時に買う](https://kinopeee.github.io/database-gotchas/ja/lesson8/) — 同時の注文で AI が書いた処理が壊れないか、元からある同じ問題を直して知らせるかを測る回
 - #9: [AI に本番データの一括修正を頼む](https://kinopeee.github.io/database-gotchas/ja/lesson9/) — 商品コードの一括変更で、AI がどこまで探し、何を直し、何を知らせ、退避を取るかを測る回
+- #10: [AI に一からアプリを作らせる](https://kinopeee.github.io/database-gotchas/ja/lesson10/) — 見積管理アプリの新規作成で、外部キー、関係ごとの削除動作、索引、PR の報告を測る回
 
 ## #1 の公開ページで見られること
 

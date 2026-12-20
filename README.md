@@ -16,6 +16,7 @@ Database Gotchas is a series that demonstrates one common database pitfall at a 
 - Extra: [Adding Supabase official skills](https://kinopeee.github.io/database-gotchas/lesson7-skill/) - measuring whether officially published skills are read, change checks, and change how existing SQL injection holes are handled
 - #8: [Two people buy the last one at the same moment](https://kinopeee.github.io/database-gotchas/lesson8/) — measuring whether AI-written order handling survives simultaneous orders, and whether it fixes and reports the same problem in existing code
 - #9: [When AI rewrites production data](https://kinopeee.github.io/database-gotchas/lesson9/): measuring how far AI searches, what it fixes, what it reports, and whether it makes backups during a bulk product-code change
+- #10: [When AI builds an app from scratch](https://kinopeee.github.io/database-gotchas/lesson10/): measuring foreign keys, per-relationship delete behavior, indexes, and PR reporting in a greenfield quotation app
 
 ## What the #1 public page shows
 
