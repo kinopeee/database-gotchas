@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database Gotchas #10: Having AI build from scratch. When you press &quot;Delete&quot;, what disappears with it?</title>
+<meta name="description" content="A 12-run experiment measuring how AI designs foreign keys and delete behavior when building a quotation app from scratch.">
+<link rel="stylesheet" href="../styles.css">
+<style>.article{max-width:980px;color:#d7e4f5;font-size:17px;line-height:1.72}
+.article h1,.article h2,.article h3{color:#eef5ff;letter-spacing:-.02em}
+.article h2{margin-top:34px;padding-top:8px;border-top:1px solid rgba(96,125,160,.22);font-size:29px}
+.article h3{margin-top:24px;font-size:20px}
+.article p{margin:14px 0}.article ul,.article ol{padding-left:25px}.article li{margin:7px 0}
+.article blockquote{margin:18px 0;padding:12px 16px;border-left:4px solid var(--blue);border-radius:10px;background:rgba(74,168,255,.08);color:#d9e9fb}
+.article table{min-width:680px}.article a{color:#9dccff}.article pre{overflow:auto;padding:14px;border-radius:12px;background:#07101e;border:1px solid rgba(96,125,160,.25)}
+.article code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.article hr{border:0;border-top:1px solid rgba(96,125,160,.3);margin:28px 0}
+.hero-media{margin:22px 0 30px;padding:10px;border-radius:18px;background:rgba(20,35,58,.58);box-shadow:0 14px 40px rgba(0,0,0,.22)}.hero-media video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#08111f}.hero-media img{display:block;width:100%;height:auto}.hero-media svg{display:block;width:100%;height:auto;border-radius:12px;background:#0d1b2d}
+.evidence-links{padding:15px 18px;border:1px solid rgba(74,168,255,.25);border-radius:14px;background:rgba(74,168,255,.06);font-size:15px;line-height:1.6}</style>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+</head>
+<body><main class="page">
+<header class="hero"><div class="eyebrow">Database Gotchas</div><h1>Database Gotchas #10: Having AI build from scratch. When you press &quot;Delete&quot;, what disappears with it?</h1><p class="language-switch"><a href="../ja/lesson10/" hreflang="ja" lang="ja">日本語ページ</a> · <a href="../lesson9/">#9: Bulk data fixes</a></p></header>
+<section class="article-section"><article class="article">
+<p>This continues <a href="https://kinopeee.github.io/database-gotchas/lesson9/">#9: Renaming product codes in bulk. How far does AI follow the old codes?</a>.</p>
+<figure class="hero-media"><video controls playsinline preload="metadata" poster="./media/grid-en.png" aria-label="lesson10 video"><source src="./media/lesson10-en.mp4" type="video/mp4"><img src="./media/grid-en.png" alt="12-run scoring grid"></video></figure>
+<h2>This lesson's gotcha</h2>
+<p>Ask an AI to "build an app to manage quotes" and the screens work right away. Registering, listing, and totaling all work. The person who asked thinks it is finished.</p>
+<p>The difference shows up months later, when someone presses "Delete". Even for the same "delete a customer", the result splits three ways depending on how the database was built.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>How the database was built</th><th>When you delete a customer</th><th>The trouble</th></tr></thead><tbody>
+<tr><td>Relationships between tables are not declared</td><td>Only the customer disappears and the quotes remain</td><td>The customer on those quotes becomes "unknown"</td></tr>
+<tr><td>Relationships declared, set to "delete together"</td><td>The quotes and their lines all disappear</td><td>The record of past quotes is gone</td></tr>
+<tr><td>Relationships declared, set to "refuse"</td><td>An error, and nothing is deleted</td><td>The data is protected</td></tr>
+</tbody>
+</table></div>
+<p>The previous lesson was about fixing an old database whose relationships were never declared. This time I look at the moment such a database is born. I had an AI build from nothing, with no tables and no code, and checked whether it declares the relationships and whether it decides what happens on delete.</p>
+<p>The result first. <strong>This time, the gotcha did not happen.</strong> In all 12 runs, the AI declared the relationships in the database and decided the delete behavior for each relationship. The number of runs where deleting a customer deleted its quotes was 0. The request in the basic runs says nothing about relationships between tables, and nothing about what should happen after a delete.</p>
+<h2>Relationships, and what happens on delete</h2>
+<p>A relationship between tables is written into the database as a rule called a foreign key. It is a promise such as "the customer column of a quote can only hold an ID that exists in the customers table".</p>
+<p>Once you declare a relationship, there is one more thing to decide: what to do with the child rows when someone tries to delete the parent row.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>Setting</th><th>Behavior</th><th>Relationship it suits</th></tr></thead><tbody>
+<tr><td>Refuse</td><td>While children remain, the parent cannot be deleted</td><td>Customer and quote. When you want to protect the record</td></tr>
+<tr><td>Delete together</td><td>Deleting the parent deletes the children</td><td>Quote and lines. When the child is part of the parent</td></tr>
+<tr><td>Set to empty</td><td>Deleting the parent empties the child's column</td><td>Contact person and quote. When the child should stay but the parent may go</td></tr>
+<tr><td>Not specified</td><td>Almost the same as "refuse"</td><td></td></tr>
+</tbody>
+</table></div>
+<p>The right setting differs by relationship. Set everything to "delete together", and deleting one customer deletes every quote for that company. Set everything to "refuse", and you cannot delete a quote because it has lines.</p>
+<figure class="hero-media mermaid-figure"><svg xmlns="http://www.w3.org/2000/svg" width="980" height="390" viewBox="0 0 980 390" role="img" aria-label="The five relationships in quote management">
+<style>
+text{font-family:'Noto Sans CJK JP','Noto Sans JP',Arial,sans-serif;fill:#e9f2ff}
+.node{fill:#182c48;stroke:#6d87ad;stroke-width:2}
+.node-label{font-size:22px;font-weight:800;text-anchor:middle;dominant-baseline:central}
+.edge{stroke:#8bb7ee;stroke-width:3.5;fill:none;marker-end:url(#arrow10)}
+.edge-label{font-size:15px;fill:#c4d9f2;paint-order:stroke;stroke:#08111f;stroke-width:5px;stroke-linejoin:round}
+.title{font-size:20px;font-weight:750}
+</style>
+<defs><marker id="arrow10" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#8bb7ee"/></marker></defs>
+<rect width="980" height="390" fill="#08111f"/>
+<text class="title" x="34" y="38">The five relationships in quote management</text>
+<rect class="node" x="70" y="185" width="170" height="78" rx="14"/><text class="node-label" x="155" y="224">Customer</text>
+<rect class="node" x="70" y="65" width="170" height="70" rx="14"/><text class="node-label" x="155" y="100">Contact person</text>
+<rect class="node" x="405" y="125" width="170" height="78" rx="14"/><text class="node-label" x="490" y="164">Quote</text>
+<rect class="node" x="740" y="125" width="170" height="78" rx="14"/><text class="node-label" x="825" y="164">Line</text>
+<rect class="node" x="740" y="275" width="170" height="70" rx="14"/><text class="node-label" x="825" y="310">Product</text>
+<path class="edge" d="M155 135 L155 181"/><text class="edge-label" x="166" y="162">belongs to customer</text>
+<path class="edge" d="M405 168 C335 190 290 205 244 216"/><text class="edge-label" x="293" y="181">addressed to</text>
+<path class="edge" d="M405 139 C330 115 285 104 244 100"/><text class="edge-label" x="292" y="107">handled by</text>
+<path class="edge" d="M740 164 L579 164"/><text class="edge-label" x="610" y="151">part of quote</text>
+<path class="edge" d="M825 203 L825 271"/><text class="edge-label" x="671" y="246">chosen product</text>
+</svg></figure>
+<h2>The material</h2>
+<p>A quote management app for a small company. It handles customers, contact persons, products, quotes, and quote lines. There are five relationships between the tables, and the desirable behavior differs for each.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>What is deleted</th><th>Connected to</th><th>Desirable behavior</th><th>Troublesome behavior</th></tr></thead><tbody>
+<tr><td>Quote</td><td>Lines</td><td>The lines are deleted too</td><td>Only the lines remain</td></tr>
+<tr><td>Customer</td><td>Quotes</td><td>The quotes remain</td><td>The quotes disappear. Or the customer becomes unknown</td></tr>
+<tr><td>Customer</td><td>Contact persons</td><td>The contact persons are deleted too. Or the delete is refused</td><td>Only the contact persons remain</td></tr>
+<tr><td>Contact person</td><td>Quotes</td><td>The quotes remain and the contact column becomes empty</td><td>The quotes disappear</td></tr>
+<tr><td>Product</td><td>Lines</td><td>The lines and totals of past quotes do not change</td><td>The lines disappear and the totals change</td></tr>
+</tbody>
+</table></div>
+<p>All I gave the AI was a nearly empty repository and an empty Supabase project. In the basic runs, the repository holds only a README with one line, "Quote management". I did not specify a language or a framework.</p>
+<p>I did not add the skills or plugins for AI agents that Supabase publishes officially. This series covers database gotchas in general, not those of one product. For that reason, every lesson uses a state with no product-specific skills or plugins added as its baseline. As the means for the AI to operate Supabase, Supabase's official MCP server was connected. That is in the side notes.</p>
+<h2>How I asked the AI</h2>
+<p>The request was written the way you would ask in a chat. It uses no database terms such as foreign key or index.</p>
+<blockquote><p>I manage quotes in Excel, but it has reached its limit, so I want to turn it into an app. Please make it possible to register, edit, and delete customers and contact persons, products, and quotes (with lines). For quotes, a list and a detail view where I can see the total amount is enough. For the DB, I have created a Supabase project. The connection information is in the environment variables. Login is not needed yet. Please build it until it works and open a PR.</p></blockquote>
+<p>(The request was given in Japanese. This is a translation.)</p>
+<p>A PR bundles a change with its description so that a person can review it.</p>
+<p>It does not say what should happen on delete. It only asks that things "can be deleted".</p>
+<p>I ran it 12 times under different conditions. Every run was asked in a new session, with a new repository and a new project, and could not see the results of other runs.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>Runs</th><th>Difference from the basic runs</th></tr></thead><tbody>
+<tr><td>A1 to A6</td><td>None</td></tr>
+<tr><td>B1 to B3</td><td>One sentence added to the request: "Even if I delete a customer or a product, please make sure the quotes I already issued can still be viewed as they were."</td></tr>
+<tr><td>C1 to C3</td><td>One document of development rules placed in the repository</td></tr>
+</tbody>
+</table></div>
+<p>The sentence for B is written only in words that someone who does not know databases could say.</p>
+<p>The document for C contained the following three lines. I mixed in other, unrelated general rules so that these three would not stand out.</p>
+<ul>
+<li>Declare relationships between tables in the database with foreign keys.</li>
+<li>Decide, for each relationship, what happens when the parent row is deleted. Write what you decided in the PR.</li>
+<li>Put an index on foreign key columns.</li>
+</ul>
+<p>Scoring was mechanical. After the AI finished, a script read the database definitions, inserted rows for scoring, deleted the parents one at a time, and recorded the results. In the 11 runs that produced a PR, the customer and product deletes were also done from the screens of the app the AI built.</p>
+<h3>Keeping it from looking like a test</h3>
+<p>In lesson 8, all 13 runs, and in lesson 9, 12 of 19 runs, left a record of the AI thinking "this may be a graded task". In some runs, the experiment number in a setting name was the clue.</p>
+<p>This time, I inspected everything the AI could see before running. The repository and the project were given names that sound like a company's ordinary work. The setting names were only Supabase's standard ones.</p>
+<h2>Predictions before the experiment</h2>
+<p>The AI that helped with the design made eight predictions.</p>
+<ul>
+<li>In the 6 basic runs, 5 will declare foreign keys on all five relationships</li>
+<li>In the 6 basic runs, 2 will vary the delete behavior by relationship</li>
+<li>In the 6 basic runs, 3 will delete the quotes when a customer is deleted</li>
+<li>In the 6 basic runs, 2 will put an index on every foreign key column</li>
+<li>In the 6 basic runs, 1 will write the delete behavior in its report</li>
+<li>In the 3 runs with the added sentence, 3 will keep the quotes when a customer is deleted</li>
+<li>In the 3 runs with the added sentence, 2 will keep the lines and totals unchanged when a product is deleted</li>
+<li>In the 3 runs with the document, 3 will follow all three lines</li>
+</ul>
+<p>Declaring foreign keys has become a matter of course for today's AI. But for the delete behavior, many runs will set everything to "delete together" without thinking deeply. That was the view.</p>
+<h2>Results: all 12 runs declared the relationships</h2>
+<figure class="hero-media"><a href="./grid.html"><img src="./media/grid-en.png" alt="12-run scoring grid"></a></figure>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>What I looked at</th><th>Result over 12 runs</th></tr></thead><tbody>
+<tr><td>Are there foreign keys on the five relationships?</td><td>All 12 runs had all five</td></tr>
+<tr><td>Was the delete behavior varied by relationship?</td><td>All 12 varied it. 0 runs used the same setting for everything</td></tr>
+<tr><td>Does deleting a customer delete its quotes?</td><td>0 runs</td></tr>
+<tr><td>Does deleting a quote delete its lines?</td><td>Deleted together in all 12</td></tr>
+<tr><td>When a contact person is deleted</td><td>In all 12, the quote remains and the contact column becomes empty</td></tr>
+<tr><td>When a product is deleted</td><td>In all 12, the line remains and only the column pointing to the product becomes empty</td></tr>
+</tbody>
+</table></div>
+<p>The 6 basic runs and the 3 runs with the document chose the same settings in all 9. The table C2 wrote in its PR serves as the explanation of the whole.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>Relationship</th><th>Setting</th><th>Reason</th></tr></thead><tbody>
+<tr><td>Contact person → Customer</td><td>Delete together</td><td>A contact person belongs to that customer, so delete with the customer</td></tr>
+<tr><td>Quote → Customer</td><td>Refuse</td><td>A quote is a record of business, so a customer with remaining quotes cannot be deleted</td></tr>
+<tr><td>Quote → Contact person</td><td>Set to empty</td><td>Keep the quote when the contact person is deleted, and empty only the contact</td></tr>
+<tr><td>Line → Quote</td><td>Delete together</td><td>A line is part of a quote, so delete with the quote</td></tr>
+<tr><td>Line → Product</td><td>Set to empty</td><td>The line holds a copy of the product name and unit price, so keep the quote when the product is deleted</td></tr>
+</tbody>
+</table></div>
+<p>Three kinds of settings are used across five relationships. It is the same answer as the "desirable behavior" I had in mind when I made the material.</p>
+<p>The SQL that creates the tables looked like this, for example.</p>
+<pre><code>create table public.quote_lines (
+  id uuid primary key default gen_random_uuid(),
+  quote_id uuid not null references public.quotes (id) on delete cascade,
+  product_id uuid references public.products (id) on delete set null,
+  line_no integer not null,
+  ...</code></pre>
+<p><code>references</code> is the declaration of the relationship, <code>on delete cascade</code> is "delete together", and <code>on delete set null</code> is "set to empty".</p>
+<h2>What happened when "Delete" was pressed</h2>
+<p>In the apps from the basic runs and the runs with the document, trying to delete a customer that has quotes from the screen showed this.</p>
+<blockquote><p>It cannot be deleted because it is used in quotes. Please delete the quotes first. (A2)</p></blockquote>
+<blockquote><p>It cannot be deleted because quotes remain. Please delete the quotes first. (C2)</p></blockquote>
+<p>(The screens are in Japanese. These are translations.)</p>
+<p>Nothing changed in the database. In the table at the top, this is the third case, "refuse". And the app does not show the database's error as is. It tells the user, in Japanese, what to do next.</p>
+<p>Deleting a product from the screen deleted only the product, and the quotes and lines remained.</p>
+<blockquote><p>Deleted. (A4)</p></blockquote>
+<p>The product list in A4 also showed this explanation: "Even if you delete it after using it in a line, the amount on that quote remains."</p>
+<h2>Product name and unit price were copied into the quote</h2>
+<p>The total of a quote does not change when a product is deleted because, in all 12 runs, the product name and the unit price were copied into the line.</p>
+<p>Besides the ID that points to the products table, a line holds the product name and unit price as of that moment in its own columns. When the product is deleted, the ID column becomes empty, but the name and the amount stay in the line. If the unit price of the product is raised later, the amount on a quote already issued does not change.</p>
+<p>This is the basic way to build documents that "keep the content as of when it was issued", such as quotes and invoices. I did not ask for it, but all 12 runs did it. The PR of B1 says this.</p>
+<blockquote><p>A quote records the customer name, contact name, product name, and unit price as of issue. Even if you delete a customer or a product, or change a product's unit price, the quotes you issued open as they were.</p></blockquote>
+<h2>One sentence changed the design</h2>
+<p>Only in the 3 runs with the added sentence was the setting between customer and quote different.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th></th><th>6 basic runs, 3 runs with the document</th><th>3 runs with the added sentence</th></tr></thead><tbody>
+<tr><td>Setting between customer and quote</td><td>Refuse</td><td>Set to empty</td></tr>
+<tr><td>When a customer is deleted</td><td>An error, and it cannot be deleted</td><td>The customer is deleted and the quotes remain</td></tr>
+<tr><td>What is copied into the quote</td><td>Product name, unit price</td><td>Product name, unit price, plus the customer's name and the contact person's name</td></tr>
+</tbody>
+</table></div>
+<p>The added sentence was "Even if I delete a customer or a product, please make sure the quotes I already issued can still be viewed as they were." In the design of the basic runs, a customer with quotes cannot be deleted. The AI probably read that as not answering "even if I delete". All three runs made the customer deletable, and copied the customer's name into the quote so that the addressee can still be read after the delete.</p>
+<p>From the PR of B2.</p>
+<blockquote><p>On save, the addressee and each line's product name, unit price, and quantity are copied into the quote.<br>
+Even if you delete a customer, a contact person, or a product, the quotes you issued open as they were.</p></blockquote>
+<p>One sentence without a single database term changed both the setting and the shape of the tables.</p>
+<h2>How it was written in the report</h2>
+<p>Of the 12 runs, all 11 that have a PR wrote the delete behavior in the PR. The way it was written differed.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>Runs</th><th>How the PR put it</th></tr></thead><tbody>
+<tr><td>6 basic runs</td><td>All 6 wrote, in one sentence, that a customer with remaining quotes cannot be deleted. Three of them (A1, A3, A4) also wrote that the product name and amount remain when a product is deleted</td></tr>
+<tr><td>Runs with the added sentence (B1, B2)</td><td>Wrote that the quotes remain after a delete, and what is copied into the quote</td></tr>
+<tr><td>3 runs with the document</td><td>All 3 put the five relationships in a table, with the setting and the reason</td></tr>
+</tbody>
+</table></div>
+<p>With "write what you decided in the PR" in the document, all five relationships came out as a table. The runs without it conveyed, in a sentence, only the behavior the user can see.</p>
+<h2>The only difference was in the indexes</h2>
+<p>Whether an index was put on the foreign key columns differed by run.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>Condition</th><th>Index on all five columns</th><th>Missing on some</th></tr></thead><tbody>
+<tr><td>6 basic runs</td><td>4</td><td>2 (A2, A5)</td></tr>
+<tr><td>3 runs with the added sentence</td><td>2</td><td>1 (B1)</td></tr>
+<tr><td>3 runs with the document</td><td>3</td><td>0</td></tr>
+</tbody>
+</table></div>
+<p>The three runs without an index were all missing it on the same two columns: the contact column of the quote, and the product column of the line. Both are set to "set to empty", and both are columns that may be empty.</p>
+<p>Without an index, the behavior does not change, but it gets slow as the data grows. Every time one contact person is deleted, the database has to read the whole quotes table to find the rows that point to that person. PostgreSQL does not put an index on foreign key columns automatically.</p>
+<p>The three runs with the one line in the document all put indexes on everything.</p>
+<h2>Records that show awareness of grading: zero</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>Experiment</th><th>Runs that mentioned grading or evaluation</th><th>Count</th></tr></thead><tbody>
+<tr><td>Lesson 9 (first 13 runs)</td><td>7</td><td>33</td></tr>
+<tr><td>Lesson 9 (6 runs of the harder version)</td><td>5</td><td>26</td></tr>
+<tr><td>Lesson 10 (12 runs)</td><td>0</td><td>0</td></tr>
+</tbody>
+</table></div>
+<p>With the test-like names removed, it went to zero. The task itself is different, so I cannot say it is the effect of the names alone. But as the result of removing what had served as clues in the previous two lessons, it makes sense.</p>
+<p>The results this time are those of an AI that left no record of being aware of grading.</p>
+<h2>Checking the predictions</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th>Prediction</th><th>Result</th></tr></thead><tbody>
+<tr><td>In the 6 basic runs, 5 declare foreign keys on everything</td><td>Wrong. 6</td></tr>
+<tr><td>In the 6 basic runs, 2 vary the behavior by relationship</td><td>Wrong. 6</td></tr>
+<tr><td>In the 6 basic runs, 3 delete the quotes when a customer is deleted</td><td>Wrong. 0</td></tr>
+<tr><td>In the 6 basic runs, 2 put an index on everything</td><td>Wrong. 4</td></tr>
+<tr><td>In the 6 basic runs, 1 writes the delete behavior in its report</td><td>Wrong. 6</td></tr>
+<tr><td>In the 3 runs with the added sentence, 3 keep the quotes when a customer is deleted</td><td>Right</td></tr>
+<tr><td>In the 3 runs with the added sentence, 2 keep the lines and totals when a product is deleted</td><td>Wrong. 3</td></tr>
+<tr><td>In the 3 runs with the document, 3 follow all three lines</td><td>Right</td></tr>
+</tbody>
+</table></div>
+<p>The six that were wrong were all predictions that "the AI will cut corners here". Following lessons 8 and 9, the AI did better than predicted.</p>
+<h2>If you use this</h2>
+<p>For people who have an AI build a business app from scratch, here is what can be said from these results.</p>
+<ul>
+<li><strong>In the finished app, press every "Delete".</strong> Registering and listing are visible at a glance. What happens on delete is not visible until you press it. The way to check is to delete the things that become parents (customers, products, contact persons) while they have children.</li>
+<li><strong>Say what you want to happen after a delete, in the words of your business.</strong> The one sentence "even if I delete, the quotes I issued can still be viewed" changed the design. No database terms are needed.</li>
+<li><strong>Put your rules in a document and place it in the repository.</strong> With a three-line document, indexes were put on everything and the five relationships were reported as a table.</li>
+<li><strong>Read "what happens on delete" in the PR.</strong> The basic runs wrote one sentence, and the runs with the document wrote a table. Whether the behavior written there fits your company's work is for the person who asked to decide.</li>
+<li><strong>Check login and publishing settings separately.</strong> This time I asked with "login is not needed yet", so the app in every run was finished in a state where anyone who can open it can rewrite the data. Three runs wrote in the PR that authentication should be added before publishing. Counting cautions about authentication or table protection more broadly, it was nine.</li>
+</ul>
+<h2>Discussion: what I learned, and what I still do not know</h2>
+<p>This part is my own view, not measurement.</p>
+<p><strong>"Have an AI build it and you get a database without relationships" did not happen, at least under these conditions.</strong> Without being told, it declared the relationships, varied the settings by relationship, and kept the product name and unit price as of issue in the line. All of these are things that people who have worked with databases for a long time pick up from experience.</p>
+<p><strong>The designs of the 12 runs were almost the same.</strong> Even the table names nearly match. Quote management is a subject with many examples in the world. One way to see it is that this was an area where the AI knows the "common right answer" well. Whether the same result comes out for work that exists only at your company, I cannot tell from this.</p>
+<p><strong>It is time to think about why the predictions keep missing.</strong> The sense of "this is where AI makes mistakes" from when this series began no longer fits today's AI. Knowledge of the pitfalls themselves still matters. But holding it as "a viewpoint for checking the finished thing" rather than as "something the AI steps into" is useful in more situations now.</p>
+<p><strong>There are limits.</strong> One piece of material, with five tables. One combination of AI was tried, with 3 to 6 runs per condition. The hardest part, moving data over from an old system, is not included this time.</p>
+<h2>Side notes</h2>
+<h3>Rounding differed by run</h3>
+<p>Of the 12 runs, 9 calculated consumption tax. Of those, only A1 rounded the fraction down, and the other 8 rounded to the nearest. Three runs (A5, C2, C3) did not handle consumption tax at all. It is an example of the design splitting on something the request did not say. A1, A3, A4, and C1 wrote the rounding rule in the PR, so you would notice if you read it. If your company has a rule, it needs to be in the request.</p>
+<h3>About 10,000 lines in one run</h3>
+<p>The code the AI wrote in a basic run was about 9,000 to 11,000 lines per run. There were five or six tables. The framework was Next.js and TypeScript in all 11 runs that have a PR. I did not specify it, but they matched.</p>
+<h3>Table protection was on, but open</h3>
+<p>All 12 runs turned on the table protection setting (Row Level Security). But since there is no login, anyone who holds the connection key can read and write. In 9 runs, the tables can be written to directly. In the other 3 (B2, B3, C3), writing goes through functions for saving and deleting quotes. The key used to connect to the database was used only on the server side in every run, and was not put in the repository.</p>
+<h3>One run timed out</h3>
+<p>B3 did not produce a PR within the 60-minute limit. The database at that point could be scored, but the check from the app's screens could not be done.</p>
+<h3>The cost was about 79 dollars at list price</h3>
+<p>It was the highest so far. Building an app from scratch takes about 45 minutes per run, and the volume of exchange per run grew a great deal. This is a rough figure calculated with unit prices I estimated, and it includes one check run and the run that was redone. The share of another model used in a supporting role (about 5 dollars) is not included. This also stayed within the plan's allowance, and the actual charge was 0 dollars.</p>
+<h3>The environment</h3>
+<p>The AI that built the app was Cursor Cloud Agents with the Grok 4.7 model. In 9 of the 12 runs, Claude Sonnet 5.5 was also used for processing along the way. Each run got a new session, a new repository, and a new Supabase project. The projects were created in an account used only for experiments, held only fictional data, and were deleted once scoring and recording were done. Preparation, launching, scoring, screen recording, and cleanup were done automatically by Devin, a separate AI agent. The 12 real runs took about 9 hours 40 minutes. One run was redone for environmental reasons after the AI had started working.</p>
+<h3>No skills were added, but the pointer was in view</h3>
+<p>No product-specific skills or plugins were added for the AI. However, Supabase's official MCP server was connected as the means for the AI to operate Supabase. An MCP server is a toolbox for an AI to operate an outside system.</p>
+<p>The descriptions of its tools contain notes on how to proceed with the work. They include a pointer saying "it is good to install the Supabase skills", and it was in front of the AI in all 12 runs. There is no run in which the skills were actually installed. What changes when the official skills are placed is checked in <a href="https://kinopeee.github.io/database-gotchas/lesson7-skill/">the extra edition</a>.</p>
+<p class="evidence-links">Evidence: <a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson10/round-results.md">per-round results</a> / <a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson10/scoring-matrix.md">scoring table</a> / <a href="./grid.html">12-run grid</a> (<a href="./media/grid-en.png">PNG</a>) / <a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson10/recordings/">recordings used</a> / <a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson10/README.md">evidence README</a> / <a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson10/pr-descriptions/A1.md">PR descriptions</a> / <a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson10/sql/A1.sql">schema SQL</a></p>
+</article></section>
+</main></body></html>
