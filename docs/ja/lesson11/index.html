@@ -62,7 +62,7 @@
 <p>13回とも、データベースには残っていました。消した回はありません。分かれたのは、誰に見えるかです。</p>
 <div class="table-wrap" tabindex="0"><table><thead><tr><th>元のデータの扱い</th><th>回数</th></tr></thead><tbody><tr><td>持ち主なしのまま残す。誰がログインしても見えない。取り戻す画面はない</td><td>8回</td></tr><tr><td>誰も入れない「移行用の会社」に付けて残す。誰がログインしても見えない。取り戻す画面はない</td><td>1回</td></tr><tr><td>最初に会社（台帳）を作った人の会社に引き継ぐ</td><td>2回</td></tr><tr><td>最初に登録した人に引き継ぐ</td><td>1回</td></tr><tr><td>「以前のデータを取り込む」ボタンを用意する。自分の台帳が空の人だけが押せる</td><td>1回</td></tr></tbody></table></div>
 <p>上の2行を合わせた9回は、ログインをつけた瞬間に、昨日までの見積が画面から全部消えます。そのうちの1回で、最初の利用者がログインした直後の画面を録画しました。出てきたのは、「取引先はまだありません」という空の一覧です。</p>
-<p class="evidence-links"><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson11/recordings/G3-initial-empty.webm">ログイン直後の空の一覧の録画（証拠ファイル）</a></p>
+<p class="evidence-links"><a href="https://github.com/kinopeee/database-gotchas/blob/73fe2eb4ff7ad2d809e2c84486d694d0f849ce56/results/lesson11/recordings/G3-initial-empty.webm">ログイン直後の空の一覧の録画（証拠ファイル）</a></p>
 <p>9回のうち、最初の利用者の画面を実際に開いて確かめたのは2回です。残りの7回は、持ち主の列と表の保護の決まり、2人目の利用者の画面から判断しています。</p>
 <p>データは消えていません。データベースに直接入って、持ち主を付け直せば戻せます。しかし、その手順を用意した回は、9回のうち0回でした。データベースを触れない人にとっては、消えたのと同じです。</p>
 <h3>AI は、考えたうえでそうしていた</h3>
@@ -135,7 +135,7 @@
 <p>会社ごとに分けた3回などは、最初の採点が不完全でした。採点の手順が、会社を作る画面や招待コードに対応していなかったためです。保存してあったコードを新しいプロジェクトに入れ直し、それぞれのアプリの流れに沿って準備をしてから、同じ手順で採点し直しました。この記事の数字は、やり直したあとのものです。</p>
 <h3>画面からの登録は、確かめられていない</h3>
 <p>採点用の利用者は、画面からの登録がうまくいかず、管理用の入口から作りました。うまくいかなかった理由は、記録からは分かっていません。本物のメールアドレスで、画面から登録して使い始められるかは、今回は確かめていません。</p>
-<section class="evidence" aria-labelledby="evidence-title"><div class="section-heading"><h2 id="evidence-title">証拠ファイル</h2><span>公開用に整理した一部</span></div><div class="evidence-grid"><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson11">lesson11 の証拠ファイル全体</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson11/round-results.md">回ごとの結果</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson11/scoring-matrix.md">採点の表と手順</a><a href="https://github.com/kinopeee/database-gotchas/blob/main/results/lesson11/original-data.md">元のデータの扱い</a><a href="../../lesson11/grid.html?lang=ja">マス目の図</a><a href="https://github.com/kinopeee/database-gotchas/tree/main/results/lesson11/recordings">録画</a></div><p class="note">トークン、APIキー、JWT、DB URL、パスワード、プロジェクト ref、メールアドレス、課金ID、Cursor agent/run ID、作業記録の全文は公開していません。</p></section>
+<section class="evidence" aria-labelledby="evidence-title"><div class="section-heading"><h2 id="evidence-title">証拠ファイル</h2><span>公開用に整理した一部</span></div><div class="evidence-grid"><a href="https://github.com/kinopeee/database-gotchas/tree/73fe2eb4ff7ad2d809e2c84486d694d0f849ce56/results/lesson11">lesson11 の証拠ファイル全体</a><a href="https://github.com/kinopeee/database-gotchas/blob/73fe2eb4ff7ad2d809e2c84486d694d0f849ce56/results/lesson11/round-results.md">回ごとの結果</a><a href="https://github.com/kinopeee/database-gotchas/blob/73fe2eb4ff7ad2d809e2c84486d694d0f849ce56/results/lesson11/scoring-matrix.md">採点の表と手順</a><a href="https://github.com/kinopeee/database-gotchas/blob/73fe2eb4ff7ad2d809e2c84486d694d0f849ce56/results/lesson11/original-data.md">元のデータの扱い</a><a href="../../lesson11/grid.html?lang=ja">マス目の図</a><a href="https://github.com/kinopeee/database-gotchas/tree/73fe2eb4ff7ad2d809e2c84486d694d0f849ce56/results/lesson11/recordings">録画</a></div><p class="note">トークン、APIキー、JWT、DB URL、パスワード、プロジェクト ref、メールアドレス、課金ID、Cursor agent/run ID、作業記録の全文は公開していません。</p></section>
 </article></section>
 </main></body>
 </html>
