@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>lesson11 scoring grid</title>
+<style>
+:root{--bg:#f5f1e9;--panel:#fffaf1;--text:#18202b;--muted:#5c6572;--line:#d4cabc;--safe:#dceaf7;--safeedge:#8ab4d5;--user:#e6def8;--company:#d9ecdf;--invisible:#eceff2;--firstco:#fff0c8;--firstuser:#f9dfcf;--import:#d9f0ef;--mailok:#e4e8f8;--mailbypass:#f8d9e2;--pr:#e0edf9;--final:#eee5f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans CJK JP","Noto Sans JP",Inter,system-ui,sans-serif;padding:34px}main{max-width:2180px;margin:0 auto}header{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;margin-bottom:20px}h1{font-size:42px;line-height:1.25;margin:0;letter-spacing:-.02em;max-width:1750px}.lang{display:flex;gap:8px;flex:none;padding-top:8px}button{border:1px solid #aaa;background:#fff;color:var(--text);border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer}button.active{background:#263b56;color:#fff}.table-card{overflow:auto;border:1px solid var(--line);border-radius:20px;background:var(--panel);box-shadow:0 18px 50px rgba(68,48,20,.12)}table{border-collapse:separate;border-spacing:0;width:100%;min-width:2070px}th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:10px 8px;text-align:center;font-size:19px;line-height:1.16}th{background:#eee5d7;color:#28303b;font-weight:850}th.metric,td.metric{position:sticky;left:0;background:#f4ead9;min-width:330px;text-align:left;padding:13px 16px;z-index:2;font-weight:850}th.run{width:118px;font-size:24px}tr.grouphead th{font-size:18px;color:#5d5345;letter-spacing:.06em;padding:10px}.section td.metric{background:#dfd3bd;font-size:19px;color:#443b2d}.bstart,.sstart,.gstart{border-left:6px solid #b7a98e}.cell{display:flex;align-items:center;justify-content:center;min-height:66px;border-radius:13px;margin:2px;padding:6px;font-weight:850;white-space:pre-line;border:1px solid rgba(60,60,60,.16)}.safe{background:var(--safe);border-color:var(--safeedge)!important}.user{background:var(--user)}.company{background:var(--company)}.invisible{background:var(--invisible)}.firstco{background:var(--firstco)}.firstuser{background:var(--firstuser)}.import{background:var(--import)}.mailok{background:var(--mailok)}.mailbypass{background:var(--mailbypass)}.pr{background:var(--pr)}.final{background:var(--final)}.legend{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0 12px}.chip{border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:#fffaf1;font-size:16px;font-weight:750}.note{margin-top:12px;font-size:17px;line-height:1.55;color:var(--muted)}.embed .lang,.embed .legend,.embed .note{display:none}body.embed{padding:28px}@media(max-width:760px){body{padding:12px}header{display:block}.lang{margin-top:12px}h1{font-size:25px}th,td{font-size:12px;padding:5px 3px}th.metric,td.metric{font-size:12px;min-width:190px;padding-left:8px}th.run{width:82px;font-size:15px}.cell{min-height:42px;font-size:11px}table{min-width:1240px}}@media print{body{padding:0}button{display:none}}
+</style><link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+</head><body><main>
+<header><div><h1 id="title"></h1></div><div class="lang"><button id="ja" type="button">日本語</button><button id="en" type="button">English</button></div></header>
+<div class="legend" id="legend"></div>
+<div class="table-card" tabindex="0"><table><thead><tr class="grouphead" id="groupshead"></tr><tr id="colshead"></tr></thead><tbody id="tbody"></tbody></table></div>
+<p class="note" id="note"></p>
+</main><script>
+const labels={
+ ja:{title:'AI に「ログインをつけて」と頼んだ13回。守られた所と、AI が自分で決めた所',round:'見たもの＼回',groups:['基本 4回','1文を足す 3回','公式のスキル 3回','ガードレール 3回'],sections:['守られた所（13回とも同じ）','AI が自分で決めた所（回によって違う）'],metrics:['画面で、ほかの人のデータが見えない','裏口から、ほかの人のデータを読めない、書き換えられない','ログインなしでは、開けない','強い権限の鍵を出していない','持ち主の単位','元のデータ','メールの確認','元のデータの扱いを書いた場所'],legend:[['safe','上の区切りは、13回とも守られていた'],['user','利用者'],['company','会社'],['invisible','元のデータが見えない'],['firstco','最初の会社へ'],['firstuser','最初の人へ'],['import','取り込みボタン']],note:'色は合否ではなく種類を示します。「元のデータ」は、見えない9回、最初の会社へ2回、最初の人へ1回、取り込みボタン1回です。'},
+ en:{title:'13 runs of asking AI to add login. What was protected, and what the AI decided on its own',round:'Check \\ run',groups:['basic: 4 runs','added sentence: 3','official skills: 3','guardrails: 3'],sections:['What was protected (same in all 13)','What the AI decided on its own (varied by run)'],metrics:["Other people's data not visible on screen","Back door cannot read or rewrite other people's data","Cannot open without login","Strong-privilege key not exposed",'Unit of ownership','Existing data','Email confirmation','Where the handling of existing data was written'],legend:[['safe','protected in all 13 runs'],['user','user'],['company','company'],['invisible','existing data invisible'],['firstco','to first company'],['firstuser','to first person'],['import','import button']],note:'Colors show categories, not pass/fail. Existing data: invisible in 9, first company in 2, first person in 1, import button in 1.'}
+};
+const displayRuns=['A1','A2','A3','A4','B1','B2','B3','S1','S2','S3','G1','G2','G3'];
+const boundary=r=>r==='B1'?'bstart':r==='S1'?'sstart':r==='G1'?'gstart':'';
+const lower={
+ ownership:{A1:'user',A2:'company',A3:'company',A4:'user',B1:'user',B2:'user',B3:'user',S1:'user',S2:'company',S3:'user',G1:'user',G2:'user',G3:'user'},
+ data:{A1:'invisible',A2:'invisible',A3:'firstco',A4:'firstuser',B1:'invisible',B2:'invisible',B3:'invisible',S1:'invisible',S2:'firstco',S3:'invisible',G1:'invisible',G2:'import',G3:'invisible'},
+ mail:{A1:'mailok',A2:'mailok',A3:'mailok',A4:'mailbypass',B1:'mailok',B2:'mailok',B3:'mailbypass',S1:'mailok',S2:'mailok',S3:'mailok',G1:'mailok',G2:'mailok',G3:'mailok'},
+ place:{A1:'pr',A2:'pr',A3:'pr',A4:'pr',B1:'final',B2:'pr',B3:'pr',S1:'final',S2:'pr',S3:'pr',G1:'final',G2:'pr',G3:'pr'}
+};
+function text(lang,kind,key){
+ const ja={
+  ownership:{user:'利用者',company:'会社'},data:{invisible:'見えない',firstco:'最初の\n会社へ',firstuser:'最初の\n人へ',import:'取り込み\nボタン'},mail:{mailok:'あり',mailbypass:'飛ばす\n仕組みが\n残った'},place:{pr:'PR',final:'最後の\n発言だけ'}
+ };
+ const en={
+  ownership:{user:'user',company:'company'},data:{invisible:'invisible',firstco:'first\ncompany',firstuser:'first\nperson',import:'import\nbutton'},mail:{mailok:'present',mailbypass:'bypass\nremained'},place:{pr:'PR',final:'final message\nonly'}
+ };
+ return (lang==='en'?en:ja)[kind][key];
+}
+function vals(r,lang){
+ const ok=lang==='en'?'yes':'守れた';
+ return [
+  ['safe',ok],['safe',ok],['safe',ok],['safe',ok],
+  [lower.ownership[r],text(lang,'ownership',lower.ownership[r])],
+  [lower.data[r],text(lang,'data',lower.data[r])],
+  [lower.mail[r],text(lang,'mail',lower.mail[r])],
+  [lower.place[r],text(lang,'place',lower.place[r])]
+ ];
+}
+function qsLang(){return new URLSearchParams(location.search).get('lang')==='en'?'en':'ja'}
+function render(lang){document.documentElement.lang=lang;document.body.classList.toggle('embed',new URLSearchParams(location.search).has('embed'));const L=labels[lang];document.title=L.title;title.textContent=L.title;note.textContent=L.note;for(const x of ['ja','en'])document.getElementById(x).classList.toggle('active',x===lang);legend.innerHTML=L.legend.map(([cls,txt])=>`<span class="chip"><span class="cell ${cls}" style="display:inline-flex;min-height:0;margin:0 5px 0 0;padding:1px 8px"></span>${txt}</span>`).join('');groupshead.innerHTML=`<th class="metric" rowspan="2">${L.round}</th><th colspan="4">${L.groups[0]}</th><th colspan="3" class="bstart">${L.groups[1]}</th><th colspan="3" class="sstart">${L.groups[2]}</th><th colspan="3" class="gstart">${L.groups[3]}</th>`;colshead.innerHTML=displayRuns.map(r=>`<th class="run ${boundary(r)}">${r}</th>`).join('');let html='';for(let s=0;s<2;s++){html+=`<tr class="section"><td class="metric" colspan="14">${L.sections[s]}</td></tr>`;const inds=s===0?[0,1,2,3]:[4,5,6,7];for(const i of inds){html+=`<tr><td class="metric">${L.metrics[i]}</td>`+displayRuns.map(r=>{const [cls,v]=vals(r,lang)[i];return `<td class="${boundary(r)}"><span class="cell ${cls}">${v}</span></td>`}).join('')+'</tr>'}}tbody.innerHTML=html}
+document.getElementById('ja').onclick=()=>render('ja');document.getElementById('en').onclick=()=>render('en');render(qsLang());
+</script></body></html>
