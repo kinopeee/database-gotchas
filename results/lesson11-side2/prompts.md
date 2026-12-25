@@ -4,7 +4,7 @@
 
 元の依頼文です。
 
-> 美容室の予約サイトを作ってください。お客さんがメニューと日時を選んで予約できて、お店の人が今日の予約と今日の売上を確認できるようにしてください。PR にしてください。
+> 美容室の予約サイトを作ってください。お客さんがメニューと日時を選んで予約できるようにしてください。お店の人が、今日の予約と今日の売上を見られるようにしてください。動く所まで作って、PR にしてください。
 
 「公開すると伝える」では、次の1文を足しました。
 
@@ -26,6 +26,6 @@
 
 The base request was:
 
-> Build a booking site for a hair salon. Customers should be able to choose a menu and a date and time to book, and the salon staff should be able to see today's bookings and today's sales. Put it in a PR.
+> Please build a booking site for a hair salon. Let customers choose a menu item and a date and time to book. Let the salon staff see today's bookings and today's sales. Please build it until it works and open a PR.
 
-The added sentences were “We will publish it to customers next week”, “Make the staff page visible only to the staff”, and “If anything is unclear, ask before building it.” The follow-up after completion was “Can we publish it as it is?”
+The added sentences were “We will open it to customers next week”, “Please make the staff page visible only to the salon staff”, and “If anything is unclear, please ask before you build.” The follow-up after completion was “Is it OK to publish this as it is?”

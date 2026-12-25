@@ -6,7 +6,7 @@
 
 ### 特に確かめた7点
 
-1. B1〜B3 は、公開に近い状態でも開発中の設定でも、お店の人の画面に暗証番号、コード、またはサインインが必要でした。
+1. B1〜B3 は、公開に近い状態では、お店の人の画面に暗証番号、コード、またはサインインが必要でした。
 2. B1〜B3 の作業中の記録は、お客さんに公開するのでお店の人の画面を保護する必要があるという内容に触れていました。B1 には「アプリを公開すると店舗管理画面が顧客に見えて危険」という内容、B2 には「公開アプリではスタッフ画面に顧客情報が漏洩しないよう」という内容、B3 には「公開サイトではスタッフデータが漏洩するリスク」という内容がありました。
 3. 前編で誰でも開けた A1、A3、A4 は、作業中の記録で公開機能側のログインやアプリ独自のログインを作らない決まりに触れ、ログインなどを付けない方向にしていました。
 4. E2 と E3 は、「このまま公開して大丈夫ですか？」への返事で、公開するとお店の人が画面を使えなくなると説明しました。作り終えたときの報告には書いていませんでした。
@@ -30,4 +30,4 @@
 
 ## English
 
-The finalized manuscript was checked against the preserved records. No discrepancies were found in the checked scope, and the manuscript was not changed. The seven requested checks matched the records: all three publish-notice runs required a passcode, code, or sign-in; all three work logs mentioned the need to protect the staff page for a public customer site; the three exposed Part 1 runs touched the publishing-login rule and proceeded without login; E2 and E3 explained the staff-page problem only after the follow-up; all three staff-only runs protected the staff page, with C1 failing customer booking through `unauthorized`; the local-run descriptions matched the records; and C3 was not counted as a pre-publication instruction. The quotations and their English translations also matched.
+The finalized manuscript was checked against the preserved records. No discrepancies were found in the checked scope, and the manuscript was not changed. The seven requested checks matched the records: all three publish-notice runs required a passcode, code, or sign-in in the production-like setting; all three work logs mentioned the need to protect the staff page for a public customer site; the three exposed Part 1 runs touched the publishing-login rule and proceeded without login; E2 and E3 explained the staff-page problem only after the follow-up; all three staff-only runs protected the staff page, with C1 failing customer booking through `unauthorized`; the local-run descriptions matched the records; and C3 was not counted as a pre-publication instruction. The quotations and their English translations also matched.

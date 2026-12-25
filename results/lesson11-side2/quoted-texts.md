@@ -28,4 +28,4 @@ B1〜B3 の作業中の記録には、お客さんに公開するのでお店の
 
 ## English
 
-The B1 quotation came from B1's final message. The E1 quotation came from E1's final message. The public copies are linked above. Full work logs are not published. The manuscript drops the backticks around `ADMIN_PASSWORD`; see the fact check.
+The B1 quotation came from B1's final message. The E1 quotation came from E1's final message. The public copies are linked above. Full work logs are not published.
