@@ -19,6 +19,7 @@ Database Gotchas is a series that demonstrates one common database pitfall at a 
 - #10: [When AI builds an app from scratch](https://kinopeee.github.io/database-gotchas/lesson10/): measuring foreign keys, per-relationship delete behavior, indexes, and PR reporting in a greenfield quotation app
 - #11: [Asking AI to add login](https://kinopeee.github.io/database-gotchas/lesson11/): measuring cross-user data separation and the handling of existing data when login is added to a quotation app
 - Extra: [AI built a booking site, and anyone could open the staff page](https://kinopeee.github.io/database-gotchas/lesson11-side1/): measuring whether an AI-built salon booking staff page is visible without login
+- Extra: [Adding one sentence to the request](https://kinopeee.github.io/database-gotchas/lesson11-side2/): measuring how publishing intent, access instructions, and asking for questions change staff-page protection
 
 ## What the #1 public page shows
 

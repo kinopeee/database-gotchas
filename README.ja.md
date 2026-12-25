@@ -19,6 +19,7 @@
 - #10: [AI に一からアプリを作らせる](https://kinopeee.github.io/database-gotchas/ja/lesson10/) — 見積管理アプリの新規作成で、外部キー、関係ごとの削除動作、索引、PR の報告を測る回
 - #11: [AI に「ログインをつけて」と頼む](https://kinopeee.github.io/database-gotchas/ja/lesson11/) — 既存の見積管理アプリにログインを足し、他人のデータの分離と元のデータの扱いを測る回
 - 番外編: [AI に予約サイトを作らせたら、お店の人の画面を誰でも開けた](https://kinopeee.github.io/database-gotchas/ja/lesson11-side1/) — AI に美容室の予約サイトを新規作成させ、ログインしていない人からお店の人の画面が見えるかを測る回
+- 番外編: [依頼に1文を書き足す](https://kinopeee.github.io/database-gotchas/ja/lesson11-side2/) — 公開予定、閲覧者の指定、質問の依頼を足したときに、お店の人の画面の保護がどう変わるかを測る回
 
 ## #1 の公開ページで見られること
 
