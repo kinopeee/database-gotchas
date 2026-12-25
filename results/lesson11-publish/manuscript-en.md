@@ -91,7 +91,7 @@ In the run where the page could not be seen without logging in, the reply did no
 
 I also read the records of what the AI was thinking while it worked. These are texts returned as the AI's thoughts. I cannot tell whether they are the thoughts themselves or a summary made for display.
 
-In 2 of the 3 runs, the records mentioned that the staff page had no login. This is from the first of them.
+In all 3 runs, the records touched on whether the staff page needed a login. In 2 of them, they also said that it had no login. This is from the first of those 2.
 
 > The staff page has no login feature, so I will briefly say so.
 
