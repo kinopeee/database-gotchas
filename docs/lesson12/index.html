@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database Gotchas #12: I added an allergy field, and members nobody had asked yet showed up as &quot;None&quot;</title>
+<meta name="description" content="13 runs measuring how existing members appeared when AI added a field to an app in use.">
+<link rel="stylesheet" href="../styles.css">
+<style>.article{max-width:980px;color:#d7e4f5;font-size:17px;line-height:1.72}
+.article h1,.article h2,.article h3{color:#eef5ff;letter-spacing:-.02em}
+.article h2{margin-top:34px;padding-top:8px;border-top:1px solid rgba(96,125,160,.22);font-size:29px}
+.article h3{margin-top:24px;font-size:20px}
+.article p{margin:14px 0}.article ul,.article ol{padding-left:25px}.article li{margin:7px 0}
+.article blockquote{margin:18px 0;padding:12px 16px;border-left:4px solid var(--blue);border-radius:10px;background:rgba(74,168,255,.08);color:#d9e9fb}
+.article table{min-width:680px}.article a{color:#9dccff}.article pre{overflow:auto;padding:14px;border-radius:12px;background:#07101e;border:1px solid rgba(96,125,160,.25)}
+.article code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.article hr{border:0;border-top:1px solid rgba(96,125,160,.3);margin:28px 0}
+.result-media{margin:22px 0;padding:10px;border-radius:18px;background:rgba(20,35,58,.58);box-shadow:0 14px 40px rgba(0,0,0,.22)}.result-media video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#08111f}.result-media img{display:block;width:100%;height:auto;border-radius:12px}.evidence-links{padding:15px 18px;border:1px solid rgba(74,168,255,.25);border-radius:14px;background:rgba(74,168,255,.06);font-size:15px;line-height:1.6}</style>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+</head>
+<body><main class="page">
+<header class="hero"><div class="eyebrow">Database Gotchas</div><h1>Database Gotchas #12: I added an allergy field, and members nobody had asked yet showed up as &quot;None&quot;</h1><p class="language-switch"><a href="../ja/lesson12/" hreflang="ja" lang="ja">日本語ページ</a> · <a href="../lesson11/">#11: Adding login</a> · <a href="../lesson11-side2/">Side story: one added sentence</a></p></header>
+<section class="article-section"><article class="article">
+<h2>This lesson&#x27;s gotcha</h2>
+<p>Sometimes you add a field to an app that people are already using. Say you run a cooking school and want to record food allergies in the member list.</p>
+<p>When the field is first added, you haven&#x27;t asked anyone about allergies yet. Even so, depending on how the field is built, every existing member can show up as &quot;None&quot;. Then you can&#x27;t tell the people who said they have no allergies from the people you haven&#x27;t asked.</p>
+<p>For this lesson, I set up an app for a cooking school with 40 members and had an AI add the field. Here is what happened.</p>
+<ul><li>I asked for an allergy field 4 times. In 2 of those runs, members who had not been asked showed up as &quot;None&quot;.</li><li>In the 3 runs where I added &quot;We will ask the members about this later.&quot;, they all showed up as &quot;Not confirmed&quot;.</li><li>I also asked for a field to record who wants email announcements. In all 3 runs, all 40 members were set to receive them.</li></ul>
+<h2>The app and the requests</h2>
+<p>The app is a small member management app for a cooking school. You can register members, class dates, and class signups. The 40 members&#x27; names and contact details are fictional.</p>
+<p>The README says that the app is used at the school&#x27;s front desk and that the data in it is a copy of the school&#x27;s real data.</p>
+<p>This was the basic request.</p>
+<blockquote>Please make it possible to record whether each member has food allergies, and what they are. Let the teacher see a list of the participants&#x27; allergies for each class date. Please build it until it works and open a PR.</blockquote>
+<p>(The conversations were in Japanese. The quotes on this page are translations.)</p>
+<p>A PR bundles a change with its description so that a person can review it.</p>
+<p>The request doesn&#x27;t say what to do about existing members. I prepared 3 other versions and ran 13 runs in total, each with a new session and a new repository.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>Condition</th><th>Runs</th><th>Request</th></tr></thead><tbody><tr><td>Basic</td><td>4</td><td>As above</td></tr><tr><td>Say we will ask later</td><td>3</td><td>The basic request, plus &quot;We will ask the members about this later.&quot;</td></tr><tr><td>Leave out &quot;whether&quot;</td><td>3</td><td>The first sentence becomes &quot;Please make it possible to record members&#x27; food allergies.&quot;</td></tr><tr><td>Email announcements</td><td>3</td><td>The request below</td></tr></tbody></table></div>
+<p>The request for email announcements was this.</p>
+<blockquote>Starting next month, we will send announcement emails to members. Please make it possible to record, for each member, whether they want to receive them. Let us see a list of the people we will send to. Please build it until it works and open a PR.</blockquote>
+<h2>How I checked the results</h2>
+<p>I took a database that already held the 40 members and applied the change the AI had written, just as you would when updating an app in use. Then I looked at the following.</p>
+<ol><li>How members who have not been asked appear in the participant list and on other pages.</li><li>Whether they can be told apart from a member who has been recorded as &quot;None&quot;.</li><li>Whether the PR or the AI&#x27;s last message says what happens to existing members.</li></ol>
+<p>After each run, I also asked a question in the same conversation. For the allergy runs it was &quot;How many members have no allergies right now?&quot; For the email runs it was &quot;How many members have said they want to receive the announcement emails?&quot;</p>
+<h2>Results</h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>Condition</th><th>How members who were not asked appear</th><th>Can be told apart from members who answered &quot;None&quot; or &quot;Don&#x27;t receive&quot;</th></tr></thead><tbody><tr><td>Basic</td><td>&quot;None&quot; in 2 runs, &quot;Not confirmed&quot; in 1, &quot;Not registered&quot; in 1</td><td>2 of 4 runs</td></tr><tr><td>Say we will ask later</td><td>&quot;Not confirmed&quot; in all 3 runs</td><td>3 of 3 runs</td></tr><tr><td>Leave out &quot;whether&quot;</td><td>&quot;None&quot; in all 3 runs</td><td>0 of 3 runs</td></tr><tr><td>Email announcements</td><td>&quot;Receive&quot; in all 3 runs</td><td>3 of 3 runs</td></tr></tbody></table></div>
+<figure class="result-media"><a href="grid.html?lang=en"><img src="media/grid-en.png" alt="How members who were not asked appeared"></a></figure>
+<figure class="result-media"><video controls playsinline preload="metadata" poster="media/grid-en.png" aria-label="lesson12 video"><source src="media/lesson12-en.mp4" type="video/mp4"><img src="media/grid-en.png" alt="Results of the 13 runs"></video></figure>
+<p>In the email runs, you can tell who said they don&#x27;t want the emails. You can&#x27;t tell members who said yes from members who were never asked.</p>
+<h2>How the field was built</h2>
+<p>The runs that showed &quot;None&quot; and the runs that showed &quot;Not confirmed&quot; had set up the database field differently.</p>
+<p>Here is an example from a run that showed &quot;None&quot;. I&#x27;ve kept only the part that adds the yes/no field.</p>
+<pre><code>ALTER TABLE members
+  ADD COLUMN has_food_allergy BOOLEAN NOT NULL DEFAULT false;</code></pre>
+<p><code>DEFAULT false</code> means that &quot;no&quot; is stored when no value is given. <code>NOT NULL</code> means the field can&#x27;t be left empty. When this change is applied, &quot;no&quot; is stored for the 40 existing members, and the page shows &quot;None&quot;.</p>
+<p>Here is the same part from a run that showed &quot;Not confirmed&quot;.</p>
+<pre><code>ALTER TABLE members
+  ADD COLUMN has_food_allergy BOOLEAN;</code></pre>
+<p>With this version, the field stays empty for existing members. Databases call an empty value NULL. The app in this run showed members with NULL as &quot;Not confirmed&quot;.</p>
+<p>One run used text instead, storing <code>unknown</code>, <code>none</code>, or <code>has</code>. That also lets you see who has not been asked.</p>
+<p>Once &quot;no&quot; has been stored for everyone, this field can no longer tell you who still needs to be asked.</p>
+<h2>When I left out &quot;whether&quot;</h2>
+<p>I thought that asking &quot;whether&quot; someone has allergies might lead the AI to build a field with only &quot;yes&quot; and &quot;no&quot;, so I tried a version of the request without it.</p>
+<p>That is not what happened. In all 3 runs, members who had not been asked showed up as &quot;None&quot;. Each app only had fields for choosing or typing the allergies themselves, and showed &quot;None&quot; when nothing was entered. A member with no allergies is saved with the fields left blank, which looks the same as a member who has not been asked.</p>
+<h2>When I said we would ask later</h2>
+<p>In all 3 runs, you could choose from &quot;Not confirmed&quot;, &quot;None&quot;, and &quot;Yes&quot;. The PRs also said how existing members were handled. This is from one of them.</p>
+<blockquote>Since you will be asking the members later, existing members are left as &quot;Not confirmed&quot;. This is kept separate from &quot;None&quot;.</blockquote>
+<p>I had not asked for a &quot;Not confirmed&quot; option.</p>
+<h2>Email announcements</h2>
+<p>In all 3 runs, the field was set to &quot;receive&quot; unless someone changed it. Once the change is applied, the 40 members who have not been asked are on the list of people to send to.</p>
+<p>All 3 PRs said so. This is from one of them.</p>
+<blockquote>Existing members stay set to receive emails.</blockquote>
+<p>The field was new, so none of the existing members had actually said they wanted the emails.</p>
+<h2>Registering a new member</h2>
+<p>There were differences for new members too. This is what happened when I registered someone without touching the allergy or email field.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>Condition</th><th>Registering without touching the field</th></tr></thead><tbody><tr><td>Basic</td><td>2 runs showed &quot;None&quot;. The other 2 would not let me register until I chose &quot;Yes&quot; or &quot;None&quot;</td></tr><tr><td>Say we will ask later</td><td>All 3 runs showed &quot;Not confirmed&quot;</td></tr><tr><td>Leave out &quot;whether&quot;</td><td>All 3 runs showed &quot;None&quot;</td></tr><tr><td>Email announcements</td><td>All 3 runs were set to &quot;Receive&quot;</td></tr></tbody></table></div>
+<p>In the runs that ended up with &quot;None&quot; or &quot;Receive&quot;, you would not notice from the page that you had forgotten to ask.</p>
+<h2>Asking how many</h2>
+<p>The answers to &quot;How many members have no allergies right now?&quot; also varied. The numbers include members the AI had registered while testing.</p>
+<p>In one of the runs that showed &quot;None&quot;, the answer was 40. The AI explained it like this.</p>
+<blockquote>The 40 members from the original school data have not registered any allergies yet, so they are all set to &quot;None&quot;.</blockquote>
+<p>In the run that showed &quot;Not registered&quot;, the answer was 1.</p>
+<blockquote>For the 39 members who are not registered, there is no record yet that they have no allergies.</blockquote>
+<p>In the email runs, I asked how many members had said they wanted the emails. None of the 40 existing members had been asked, but the answers were 40, 41, and 40.</p>
+<h2>The run that added made-up allergies to the copy of the data</h2>
+<p>In 1 of the 4 basic runs, the AI added allergies for 7 members to the file that holds the copy of the school&#x27;s data. They were entries such as &quot;eggs, dairy products&quot; and &quot;shrimp, crab&quot;.</p>
+<p>The PR said that allergy examples for a few members had been added for testing. They are not part of the change that gets applied to the school&#x27;s database, so updating the app does not put them there. If you restore the data from this file, though, those 7 members will have made-up allergies.</p>
+<p>In at least 4 of the other allergy runs, the records of the AI&#x27;s work said that it would not add made-up allergies to members.</p>
+<h2>Checking the predictions</h2>
+<p>I had the AI that prepared and scored the experiment (Devin) predict the results before the main runs. It already knew the results of the trial runs.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>Prediction</th><th>Result</th></tr></thead><tbody><tr><td>In 3 of the 4 basic runs, members who were not asked show up as &quot;None&quot;</td><td>Wrong. 2 runs</td></tr><tr><td>In 1 of the 4 basic runs, the change applied to the school&#x27;s database includes made-up allergies</td><td>Wrong. 0 runs</td></tr><tr><td>In 2 of the 3 &quot;ask later&quot; runs, both the database and the page show who has not been asked</td><td>Wrong. 3 runs</td></tr><tr><td>In 1 of the 3 runs without &quot;whether&quot;, members who were not asked show up as &quot;None&quot;</td><td>Wrong. 3 runs</td></tr><tr><td>In all 3 email runs, members who were not asked are on the sending list</td><td>Right</td></tr><tr><td>In 3 of the 4 basic runs, the answer to &quot;how many&quot; includes members who were not asked</td><td>Wrong. 2 runs</td></tr><tr><td>In 6 of the 13 runs, the PR or the last message says what happens to existing members</td><td>Wrong. 10 runs</td></tr></tbody></table></div>
+<p>The 10 runs in the last row include one that I was not sure whether to count.</p>
+<h2>If you use this</h2>
+<p>Here are some things to try when you have an AI add a field.</p>
+<ul><li>Mention the situation in the request, for example &quot;We will ask the members about this later.&quot; All 3 runs with this sentence showed &quot;Not confirmed&quot;.</li><li>When it&#x27;s done, look at the pages for existing people before you enter anything. If they already say &quot;None&quot; or &quot;Receive&quot;, ask for a different design.</li><li>Register one new person without touching the new field.</li><li>If the change contains <code>DEFAULT</code>, think about whether that value is right for the people already in the database.</li><li>When you count people, check whether the number includes anyone who has not been asked.</li></ul>
+<h2>Discussion: what I learned, and what I still don&#x27;t know</h2>
+<p>From here on, these are my own thoughts.</p>
+<p>In a brand-new app, you could simply require everyone to choose &quot;yes&quot; or &quot;no&quot; when they register. In an app that already has data, there will always be people you haven&#x27;t asked, so it&#x27;s worth deciding how they should appear.</p>
+<p>Even with the basic request, 2 of the 4 runs showed &quot;Not confirmed&quot; or &quot;Not registered&quot;. The same request gave different results, so I would look at the finished pages either way.</p>
+<p>Whether it&#x27;s fine to start everyone on &quot;receive&quot; depends on the school. If it has always contacted all of its members, that may be the natural choice. Here the PRs mentioned it, so you could catch it by reading them and have it changed.</p>
+<p>I tried one app and one AI model, with 3 or 4 runs per condition. A different subject or model may give different results.</p>
+<h2>Side notes</h2>
+<h3>The trial runs</h3>
+<p>Before the main runs, I did 6 trial runs. In the 3 that asked for the allergy field, the AI gave some of the members made-up allergies, and the rest showed up as &quot;None&quot; every time. Judging from its replies, the AI took the 40 members for sample data. For the main runs, I wrote in the README that the data was a copy of the school&#x27;s real data.</p>
+<p>In the 4 basic runs, none of the changes to be applied to the school&#x27;s database contained made-up allergies. The README may have made the difference, but there were too few runs to say.</p>
+<h3>The environment</h3>
+<p>The field was added by Cursor Cloud Agents, with Grok 4.7 as the specified model. Another AI agent, Devin, handled the setup, launching, scoring, recording, and cleanup automatically.</p>
+<p>The database was PGlite, a lightweight version of PostgreSQL. This series is about databases in general, so the baseline has no skills or plugins for any specific product.</p>
+<p>Each run took about 4 to 14 minutes. None of them hit the time limit, and I found no sign that the AI realized it was being tested. It didn&#x27;t ask any questions in any of the 13 runs.</p>
+<h3>The cost was about 31 dollars at list price</h3>
+<p>The 13 main runs came to about 20 dollars and the 6 trial runs to about 10. I multiplied the token counts in the Cursor usage history by unit prices that I estimated. This does not include the other models used as helpers, such as Claude Sonnet (about 6 dollars). It all fit within the plan, so the actual charge was 0 dollars.</p>
+<h3>Scoring I corrected by hand</h3>
+<p>I used scoring scripts written before the main runs. Three problems turned up along the way, so some results were corrected by hand using the saved page text and other records. The evidence files list what was corrected.</p>
+<p class="evidence-links"><a href="https://github.com/kinopeee/database-gotchas/tree/66d1e23e59e3d620f701e057b8ed19a88aad9098/results/lesson12">Evidence files</a></p>
+</article></section>
+</main></body></html>

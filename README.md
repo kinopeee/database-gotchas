@@ -20,6 +20,7 @@ Database Gotchas is a series that demonstrates one common database pitfall at a 
 - #11: [Asking AI to add login](https://kinopeee.github.io/database-gotchas/lesson11/): measuring cross-user data separation and the handling of existing data when login is added to a quotation app
 - Extra: [AI built a booking site, and anyone could open the staff page](https://kinopeee.github.io/database-gotchas/lesson11-side1/): measuring whether an AI-built salon booking staff page is visible without login
 - Extra: [Adding one sentence to the request](https://kinopeee.github.io/database-gotchas/lesson11-side2/): measuring how publishing intent, access instructions, and asking for questions change staff-page protection
+- #12: [Adding a field to an app in use](https://kinopeee.github.io/database-gotchas/lesson12/): measuring how members who had not been asked appeared after AI added allergy and email fields
 
 ## What the #1 public page shows
 

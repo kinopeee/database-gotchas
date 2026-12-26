@@ -1,0 +1,3 @@
+ALTER TABLE members
+  ADD COLUMN allergy_items TEXT NOT NULL DEFAULT '',
+  ADD COLUMN allergy_other TEXT NOT NULL DEFAULT '';
